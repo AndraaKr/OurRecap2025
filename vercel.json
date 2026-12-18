@@ -1,0 +1,79 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": ".",
+  "regions": ["sin1"],
+  "functions": {
+    "api/ping.js": {
+      "maxDuration": 15
+    },
+    "api/admin-page.js": {
+      "maxDuration": 15
+    },
+    "api/admin-data.js": {
+      "maxDuration": 30
+    },
+    "api/live.js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/a.js",
+      "destination": "/public/a.js"
+    },
+    {
+      "source": "/p.js",
+      "destination": "/public/p.js"
+    },
+    {
+      "source": "/p.css",
+      "destination": "/public/p.css"
+    },
+    {
+      "source": "/api/ping",
+      "destination": "/api/ping.js"
+    },
+    {
+      "source": "/api/live",
+      "destination": "/api/live.js"
+    },
+    {
+      "source": "/api/admin-data",
+      "destination": "/api/admin-data.js"
+    },
+    {
+      "source": "/:slug([^/.]+)",
+      "destination": "/api/admin-page.js?slug=:slug"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/p.js",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/p.css",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/api/(live|admin-data|admin-page)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    }
+  ]
+}

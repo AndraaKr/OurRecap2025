@@ -1,0 +1,13 @@
+{
+  "name": "ourrecap-2025",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.35.0",
+    "@vercel/functions": "^3.10.0"
+  }
+}
