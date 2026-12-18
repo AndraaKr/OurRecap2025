@@ -72,6 +72,32 @@ class MemoryRedis {
     this.expiries.set(k, Date.now() + sec * 1000);
     return 1;
   }
+  async del(...keys) {
+    let count = 0;
+    for (const k of keys.flat()) {
+      const existed = this.kv.delete(k) || this.lists.delete(k) || this.zsets.delete(k);
+      this.expiries.delete(k);
+      if (existed) count++;
+    }
+    return count;
+  }
+  async lrem(k, _count, val) {
+    if (!this._alive(k)) return 0;
+    const list = this.lists.get(k) || [];
+    const next = list.filter((x) => x !== val);
+    this.lists.set(k, next);
+    return list.length - next.length;
+  }
+  async zrem(k, ...members) {
+    if (!this._alive(k)) return 0;
+    const z = this.zsets.get(k);
+    if (!z) return 0;
+    let removed = 0;
+    for (const m of members.flat()) {
+      if (z.delete(String(m))) removed++;
+    }
+    return removed;
+  }
   async lpush(k, ...vals) {
     this._alive(k);
     const list = this.lists.get(k) || [];

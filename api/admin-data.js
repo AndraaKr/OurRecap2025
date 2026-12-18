@@ -393,3 +393,71 @@ export async function GET(req) {
     return notFoundResponse();
   }
 }
+
+async function deleteKeysChunked(redis, keys) {
+  const unique = [...new Set(keys.filter(Boolean))];
+  for (let i = 0; i < unique.length; i += 50) {
+    const chunk = unique.slice(i, i + 50);
+    if (chunk.length) {
+      await redis.del(...chunk);
+    }
+  }
+  return unique.length;
+}
+
+export async function DELETE(req) {
+  try {
+    if (!verifyAdminCookie(req)) {
+      return notFoundResponse();
+    }
+
+    const redis = getRedis();
+    if (!redis) {
+      return jsonResponse({ ok: true, deleted: 0 });
+    }
+
+    const url = new URL(req.url, 'https://localhost');
+    const mode = url.searchParams.get('mode') || 'session';
+
+    if (mode === 'all') {
+      const visitIds = await redis.lrange('visits', 0, -1);
+      const liveIds = await redis.zrange('live:z', 0, -1);
+      const allSids = [
+        ...new Set(
+          [...(Array.isArray(visitIds) ? visitIds : []), ...(Array.isArray(liveIds) ? liveIds : [])]
+            .map((x) => String(x || ''))
+            .filter((x) => /^[a-zA-Z0-9_-]{8,64}$/.test(x))
+        ),
+      ];
+
+      const sessions = await batchGetSessions(redis, allSids);
+      const keysToDelete = ['visits', 'live:z'];
+      for (const sid of allSids) {
+        keysToDelete.push(`sess:${sid}`, `replay:${sid}`);
+      }
+      for (const s of sessions) {
+        if (s.fp) {
+          keysToDelete.push(`fp:cnt:${s.fp}`, `rl:tg:${s.fp}`);
+        }
+      }
+
+      await deleteKeysChunked(redis, keysToDelete);
+      return jsonResponse({ ok: true, mode: 'all', deletedSessions: allSids.length });
+    }
+
+    const sid = String(url.searchParams.get('sid') || '');
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(sid)) {
+      return notFoundResponse();
+    }
+
+    await Promise.all([
+      redis.lrem('visits', 0, sid),
+      redis.zrem('live:z', sid),
+      redis.del(`sess:${sid}`, `replay:${sid}`),
+    ]);
+
+    return jsonResponse({ ok: true, mode: 'session', sid });
+  } catch {
+    return notFoundResponse();
+  }
+}

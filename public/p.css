@@ -144,6 +144,23 @@ body {
   font-weight: 600;
 }
 
+.btn-danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.visit-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
 .live-strip {
   background: var(--panel);
   border: 1px solid var(--border);

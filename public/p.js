@@ -142,6 +142,7 @@
             </select>
             <button id="btn-mark-internal" class="btn-ctrl" type="button"></button>
             <button id="btn-refresh" class="btn-ctrl" type="button">↻ Muat Ulang</button>
+            <button id="btn-clear-all" class="btn-ctrl btn-danger" type="button">🗑 Hapus Semua</button>
           </div>
         </header>
 
@@ -350,6 +351,8 @@
     });
 
     document.getElementById('btn-refresh').addEventListener('click', () => loadOverview());
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => deleteAllData());
 
     document.getElementById('hm-slide').addEventListener('change', (e) => {
       state.hmSlideIdx = Number(e.target.value) || 0;
@@ -586,8 +589,9 @@
                 Depth ${Number(v.maxDepth) || 0}% · Dwell ${Number(v.totalDwellSec) || 0}d · #${esc(v.lastSection)}
               </div>
             </div>
-            <div>
+            <div class="visit-actions">
               <button class="btn-ctrl btn-replay-open" data-sid="${esc(v.sid)}" type="button">▶ Replay</button>
+              <button class="btn-ctrl btn-danger btn-del-visit" data-sid="${esc(v.sid)}" type="button" title="Hapus kunjungan ini">🗑</button>
             </div>
           </div>
         `;
@@ -597,6 +601,54 @@
     box.querySelectorAll('.btn-replay-open').forEach((btn) => {
       btn.addEventListener('click', () => openReplayForSid(btn.dataset.sid));
     });
+
+    box.querySelectorAll('.btn-del-visit').forEach((btn) => {
+      btn.addEventListener('click', () => deleteSingleVisit(btn.dataset.sid));
+    });
+  }
+
+  async function deleteSingleVisit(sid) {
+    if (!sid) return;
+    if (!window.confirm('Hapus data kunjungan ini?')) return;
+    try {
+      const res = await fetch(`/api/admin-data?mode=session&sid=${encodeURIComponent(sid)}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      if (state.replay.sid === sid) {
+        pauseReplay();
+        state.replay.sid = '';
+        state.replay.timeline = [];
+        document.getElementById('rp-meta').textContent = 'Sesi ini telah dihapus.';
+      }
+      await loadOverview();
+    } catch (_) {}
+  }
+
+  async function deleteAllData() {
+    if (
+      !window.confirm(
+        'Hapus SEMUA data kunjungan, heatmap, dwell time, replay, dan reset hitungan "kunjungan ke-1"?'
+      )
+    ) {
+      return;
+    }
+    try {
+      const res = await fetch('/api/admin-data?mode=all', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      pauseReplay();
+      state.replay.sid = '';
+      state.replay.timeline = [];
+      state.online = [];
+      renderLiveBanner();
+      await loadOverview();
+    } catch (_) {}
   }
 
   function ensurePreviewIframe(iframeId, onReady) {
