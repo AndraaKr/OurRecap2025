@@ -58,17 +58,29 @@ async function sendTelegramOpen(sess, isPreview) {
   const prefix = isPreview ? '[PREVIEW] ' : '';
   const text = `${prefix}${place}, ${localTime}, ${deviceLabel}, kunjungan ke-${sess.visitNum || 1}`;
 
+  const bodyObj = {
+    chat_id: chatId,
+    text,
+    disable_web_page_preview: true,
+  };
+
+  const adminPath = process.env.ADMIN_PATH;
+  const adminKey = process.env.ADMIN_KEY;
+  if (adminPath && adminKey) {
+    const host = sess.hostname || process.env.PROD_HOST || 'ourrecap-2025.vercel.app';
+    const panelUrl = `https://${host}/${encodeURIComponent(adminPath)}?key=${encodeURIComponent(adminKey)}`;
+    bodyObj.reply_markup = {
+      inline_keyboard: [[{ text: '📊 Buka Panel', url: panelUrl }]],
+    };
+  }
+
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 4500);
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-        disable_web_page_preview: true,
-      }),
+      body: JSON.stringify(bodyObj),
       signal: ctrl.signal,
     });
     clearTimeout(timer);
