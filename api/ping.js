@@ -6,6 +6,7 @@ import {
   extractGeo,
   extractIp,
   formatLocalTime,
+  getHeader,
   getRedis,
   hashIp,
   parseCookies,
@@ -76,7 +77,7 @@ async function sendTelegramOpen(sess, isPreview) {
   }
 }
 
-async function processTelemetry({ payload, ipHash, geo, serverInternal, isPreview, hostname }) {
+async function processTelemetry({ payload, reqUa, ipHash, geo, serverInternal, isPreview, hostname }) {
   const redis = getRedis();
   if (!redis) return;
 
@@ -105,7 +106,7 @@ async function processTelemetry({ payload, ipHash, geo, serverInternal, isPrevie
         })()
       : rawExisting;
 
-  const ua = cleanStr(payload.ua || existing?.ua || '', 320);
+  const ua = cleanStr(payload.ua || existing?.ua || reqUa || '', 320);
   const isInternal = Boolean(existing?.isInternal || serverInternal || payload.internal === true);
   const isBot = Boolean(existing?.isBot || detectBot(ua, payload.wd === true));
   const { deviceType, deviceModel } = parseDevice(ua);
@@ -364,12 +365,14 @@ export async function POST(req) {
 
     const cookies = parseCookies(req);
     const serverInternal = cookies.internal === '1' || verifyAdminCookie(req);
+    const reqUa = getHeader(req, 'user-agent');
     const ipHash = hashIp(extractIp(req));
     const geo = extractGeo(req);
 
     runWaitUntil(
       processTelemetry({
         payload,
+        reqUa,
         ipHash,
         geo,
         serverInternal,
