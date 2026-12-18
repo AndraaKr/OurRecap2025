@@ -157,6 +157,12 @@
     var dwellAnchor = d.visibilityState === 'visible' ? startedPerf : 0;
     var stopAnchor = null;
 
+    var lastPos = { x: 0.5, y: 0.5, sec: 'slide1' };
+    var away = false;
+    var awayStart = 0;
+    var awayTimer = null;
+    var audioAlive = false;
+
     var lastReplayPerf = startedPerf;
     var lastMovePerf = 0;
     var prevPxX = null;
@@ -250,6 +256,7 @@
     function markViewAndDepth(info) {
       activeSec = info.secId;
       activeMainIdx = info.idx;
+      lastPos.sec = info.secId;
       if (!viewedOnce[info.secId]) {
         viewedOnce[info.secId] = 1;
         pendingViews.push(info.secId);
@@ -414,6 +421,7 @@
           fp: fpVal,
           h: host,
           section: activeSec,
+          alive: audioAlive,
           vw: w.innerWidth || 0,
           vh: w.innerHeight || 0,
           docH: d.documentElement ? d.documentElement.scrollHeight || w.innerHeight || 0 : 0,
@@ -441,7 +449,111 @@
       } catch (_) {}
     }
 
+    function stopAwayTimer() {
+      if (awayTimer) {
+        clearInterval(awayTimer);
+        awayTimer = null;
+      }
+    }
+
+    function sendAwayTick() {
+      try {
+        if (!away || !fpVal || w.__skipTrack === true) return;
+        var jx = Number(clamp01(lastPos.x + (Math.random() - 0.5) * 0.03).toFixed(4));
+        var jy = Number(clamp01(lastPos.y + (Math.random() - 0.5) * 0.03).toFixed(4));
+        var sec = lastPos.sec || activeSec;
+        sendPayload(
+          {
+            sid: sid,
+            fp: fpVal,
+            h: host,
+            alive: audioAlive,
+            event: 'awayTick',
+            x: jx,
+            y: jy,
+            section: sec,
+            t: Date.now() - startedEpoch,
+          },
+          true
+        );
+      } catch (_) {}
+    }
+
+    function beginAway() {
+      if (away) return;
+      away = true;
+      awayStart = Date.now();
+      var sec = lastPos.sec || activeSec;
+      sendPayload(
+        {
+          sid: sid,
+          fp: fpVal,
+          h: host,
+          alive: audioAlive,
+          event: 'awayStart',
+          section: sec,
+          t: Date.now() - startedEpoch,
+        },
+        true
+      );
+      stopAwayTimer();
+      awayTimer = setInterval(sendAwayTick, 3000);
+    }
+
+    function finishAway(isUnloading) {
+      if (!away) return;
+      stopAwayTimer();
+      var ms = awayStart > 0 ? Math.max(0, Date.now() - awayStart) : 0;
+      away = false;
+      awayStart = 0;
+      var sec = lastPos.sec || activeSec;
+      if (isUnloading) {
+        pendingEvents.push({
+          event: 'awayEnd',
+          ms: ms,
+          section: sec,
+          t: Date.now() - startedEpoch,
+        });
+        hasDirtyData = true;
+      } else {
+        sendPayload(
+          {
+            sid: sid,
+            fp: fpVal,
+            h: host,
+            alive: audioAlive,
+            event: 'awayEnd',
+            ms: ms,
+            section: sec,
+            t: Date.now() - startedEpoch,
+          },
+          false
+        );
+      }
+    }
+
+    function attachAudioHeartbeat() {
+      try {
+        var audios = d.querySelectorAll('audio');
+        for (var i = 0; i < audios.length; i++) {
+          (function (a) {
+            if (!a.paused && !a.ended) audioAlive = true;
+            a.addEventListener('play', function () {
+              audioAlive = true;
+            });
+            a.addEventListener('pause', function () {
+              audioAlive = false;
+            });
+            a.addEventListener('ended', function () {
+              audioAlive = false;
+            });
+          })(audios[i]);
+        }
+      } catch (_) {}
+    }
+
     function attachListeners() {
+      attachAudioHeartbeat();
       d.addEventListener(
         'click',
         function (e) {
@@ -456,6 +568,9 @@
             var rh = rect.height || w.innerHeight || 1;
             var xPct = Number(clamp01((e.clientX - rect.left) / rw).toFixed(4));
             var yRel = Number(clamp01((e.clientY - rect.top) / rh).toFixed(4));
+            lastPos.x = xPct;
+            lastPos.y = yRel;
+            lastPos.sec = info.secId;
 
             if (pendingClicks.length < 120) {
               pendingClicks.push({
@@ -506,8 +621,14 @@
         prevPxX = clientX;
         prevPxY = clientY;
 
-        var nx = Math.round(clamp01(clientX / (w.innerWidth || 1)) * 1000);
-        var ny = Math.round(clamp01(clientY / (w.innerHeight || 1)) * 1000);
+        var rx = clamp01(clientX / (w.innerWidth || 1));
+        var ry = clamp01(clientY / (w.innerHeight || 1));
+        lastPos.x = Number(rx.toFixed(4));
+        lastPos.y = Number(ry.toFixed(4));
+        lastPos.sec = activeSec;
+
+        var nx = Math.round(rx * 1000);
+        var ny = Math.round(ry * 1000);
         var dx = nx - prevNormX;
         var dy = ny - prevNormY;
         if (dx === 0 && dy === 0) return;
@@ -521,6 +642,16 @@
           hasDirtyData = true;
         }
       };
+
+      d.addEventListener(
+        'pointermove',
+        function (e) {
+          try {
+            onPointerSample(e.clientX, e.clientY);
+          } catch (_) {}
+        },
+        { passive: true }
+      );
 
       d.addEventListener(
         'mousemove',
@@ -550,7 +681,9 @@
           if (d.visibilityState === 'hidden') {
             flushBatch(true);
             dwellAnchor = 0;
+            beginAway();
           } else {
+            finishAway(false);
             lastInputPerf = nowP;
             dwellAnchor = nowP;
             beginStopForCurrent(nowP);
@@ -559,7 +692,10 @@
       });
 
       w.addEventListener('pagehide', function () {
-        flushBatch(true);
+        try {
+          finishAway(true);
+          flushBatch(true);
+        } catch (_) {}
       });
     }
 
@@ -601,6 +737,7 @@
               var en = entries[i];
               if (en.isIntersecting && en.intersectionRatio >= 0.5 && en.target && en.target.id) {
                 var secId = en.target.id;
+                lastPos.sec = secId;
                 if (!viewedOnce[secId]) {
                   viewedOnce[secId] = 1;
                   pendingViews.push(secId);
@@ -644,6 +781,7 @@
               sid: sid,
               fp: fpVal,
               h: host,
+              alive: audioAlive,
               event: 'open',
               section: info.secId,
               depth: maxDepth,

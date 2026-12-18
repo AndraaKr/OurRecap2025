@@ -272,6 +272,77 @@ export function extractGeo(req) {
   };
 }
 
+export async function resolvePlace(r, lat, lon) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return {};
+  const key = `geo:${lat.toFixed(3)},${lon.toFixed(3)}`;
+  try {
+    const c = await r.get(key);
+    if (c) return typeof c === 'string' ? JSON.parse(c) : c;
+  } catch {}
+  let place = {};
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&accept-language=id&lat=${lat}&lon=${lon}`,
+      {
+        headers: { 'user-agent': 'ourrecap2025/1.0 (personal recap page)' },
+        signal: ctrl.signal,
+      }
+    );
+    clearTimeout(timer);
+    if (res.ok) {
+      const a = (await res.json()).address || {};
+      place = {
+        suburb: a.village || a.suburb || a.neighbourhood || a.hamlet || '',
+        district: a.city_district || a.district || a.county || '',
+        city: a.city || a.town || a.municipality || '',
+        region: a.state || '',
+        country: a.country_code ? a.country_code.toUpperCase() : '',
+      };
+    }
+  } catch {}
+  try {
+    await r.set(key, JSON.stringify(place), { ex: 2592000 });
+  } catch {}
+  return place;
+}
+
+export async function resolveIsp(r, ip) {
+  if (!ip || ip === '0.0.0.0') return '';
+  const key = `isp:${crypto.createHash('sha256').update(ip).digest('hex').slice(0, 16)}`;
+  try {
+    const c = await r.get(key);
+    if (c) return String(c);
+  } catch {}
+  let isp = '';
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const res = await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=isp,as,org`, {
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const j = await res.json();
+      isp = j.isp || j.org || j.as || '';
+    }
+  } catch {}
+  if (isp) {
+    try {
+      await r.set(key, isp, { ex: 2592000 });
+    } catch {}
+  }
+  return isp;
+}
+
+export function placeLabel(p = {}) {
+  const parts = [p.suburb, p.district, p.city, p.region, p.country].filter(Boolean);
+  const out = [];
+  for (const s of parts) if (!out.includes(s)) out.push(s);
+  return out.join(', ') || 'Lokasi tidak diketahui';
+}
+
 export function parseCookies(req) {
   const raw = getHeader(req, 'cookie');
   const out = {};

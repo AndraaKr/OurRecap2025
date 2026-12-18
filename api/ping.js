@@ -11,6 +11,9 @@ import {
   hashIp,
   parseCookies,
   parseDevice,
+  placeLabel,
+  resolveIsp,
+  resolvePlace,
   runWaitUntil,
   verifyAdminCookie,
 } from './_utils.js';
@@ -39,6 +42,30 @@ function cleanSection(val) {
   return /^[a-zA-Z0-9_-]{1,40}$/.test(s) ? s : 'slide1';
 }
 
+function buildTelegram(sess) {
+  const map =
+    sess.lat != null && sess.lon != null
+      ? `https://www.openstreetmap.org/?mlat=${sess.lat}&mlon=${sess.lon}#map=16/${sess.lat}/${sess.lon}`
+      : null;
+  void map;
+  return [
+    sess.visitNum > 1
+      ? `🔁 Kembali lagi — kunjungan ke-${sess.visitNum}`
+      : '🟢 Pertama kali masuk',
+    '',
+    `📍 ${sess.placeLabel || 'Lokasi tidak diketahui'}`,
+    sess.isp ? `📡 ${sess.isp}` : null,
+    `🕒 ${sess.localTimeStr} (${sess.tz})`,
+    `📱 ${sess.deviceModel} · ${sess.screen || '-'} · DPR ${sess.dpr} · ${sess.theme}`,
+    `↩️ ${sess.ref ? sess.ref.slice(0, 80) : 'langsung / tanpa referrer'}`,
+    `🎬 Mulai di slide: ${sess.firstSection || '-'}`,
+    '',
+    `🆔 ${sess.sid.slice(0, 8)}`,
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
+}
+
 async function sendTelegramOpen(sess, isPreview) {
   const token = process.env.TG_TOKEN;
   const chatId = process.env.TG_CHAT;
@@ -50,13 +77,8 @@ async function sendTelegramOpen(sess, isPreview) {
     if (!rl) return;
   }
 
-  const place = sess.city || sess.region || sess.country || 'Lokasi tidak diketahui';
-  const localTime = formatLocalTime(sess.openedAt, sess.tz);
-  const deviceLabel = sess.screen
-    ? `${sess.deviceModel} (${sess.screen})`
-    : sess.deviceModel || 'Device';
   const prefix = isPreview ? '[PREVIEW] ' : '';
-  const text = `${prefix}${place}, ${localTime}, ${deviceLabel}, kunjungan ke-${sess.visitNum || 1}`;
+  const text = `${prefix}${buildTelegram(sess)}`;
 
   const bodyObj = {
     chat_id: chatId,
@@ -70,7 +92,12 @@ async function sendTelegramOpen(sess, isPreview) {
     const host = sess.hostname || process.env.PROD_HOST || 'ourrecap-2025.vercel.app';
     const panelUrl = `https://${host}/${encodeURIComponent(adminPath)}?key=${encodeURIComponent(adminKey)}`;
     bodyObj.reply_markup = {
-      inline_keyboard: [[{ text: '📊 Buka Panel', url: panelUrl }]],
+      inline_keyboard: [
+        [
+          { text: '📊 Panel', url: panelUrl },
+          { text: '🟢 Live', url: `${panelUrl}#live` },
+        ],
+      ],
     };
   }
 
@@ -89,7 +116,16 @@ async function sendTelegramOpen(sess, isPreview) {
   }
 }
 
-async function processTelemetry({ payload, reqUa, ipHash, geo, serverInternal, isPreview, hostname }) {
+async function processTelemetry({
+  payload,
+  reqUa,
+  rawIp,
+  ipHash,
+  geo,
+  serverInternal,
+  isPreview,
+  hostname,
+}) {
   const redis = getRedis();
   if (!redis) return;
 
@@ -135,6 +171,11 @@ async function processTelemetry({ payload, reqUa, ipHash, geo, serverInternal, i
 
   const hasOpen = events.some((e) => e.event === 'open');
   const isNewSession = !existing;
+  const batch = payload.batch && typeof payload.batch === 'object' ? payload.batch : null;
+  const isAwayOnly =
+    events.length > 0 &&
+    events.every((e) => e.event === 'awayStart' || e.event === 'awayTick' || e.event === 'awayEnd') &&
+    !batch;
 
   let visitNum = existing?.visitNum || 1;
   if (isNewSession) {
@@ -147,6 +188,12 @@ async function processTelemetry({ payload, reqUa, ipHash, geo, serverInternal, i
 
   const tz = cleanStr(payload.tz || existing?.tz || 'Asia/Jakarta', 64) || 'Asia/Jakarta';
   const openedAt = existing?.openedAt || now;
+  const firstSection = existing?.firstSection || cleanSection(payload.section || 'slide1');
+  const fallbackLabel = placeLabel({
+    city: geo.city,
+    region: geo.region,
+    country: geo.country,
+  });
 
   const sess = existing
     ? { ...existing }
@@ -177,37 +224,97 @@ async function processTelemetry({ payload, reqUa, ipHash, geo, serverInternal, i
         country: geo.country,
         lat: geo.lat,
         lon: geo.lon,
+        place: {
+          suburb: '',
+          district: '',
+          city: geo.city || '',
+          region: geo.region || '',
+          country: geo.country || '',
+        },
+        placeLabel: fallbackLabel,
+        isp: '',
+        geoSource: 'ip',
+        firstSection,
         maxDepth: 0,
-        lastSection: cleanSection(payload.section || 'slide1'),
+        lastSection: firstSection,
         viewedSections: [],
         dwell: {},
         clicks: [],
         scrollStops: [],
         cursorVar: 0,
         engagementScore: 0,
+        away: false,
+        awayStart: 0,
+        awayTicks: [],
+        awaySegments: [],
+        awayMs: 0,
+        alive: false,
       };
 
   sess.isInternal = isInternal;
   sess.isBot = isBot;
   sess.lastSeenAt = now;
+  if (!sess.firstSection) sess.firstSection = firstSection;
+  if (payload.alive !== undefined) sess.alive = Boolean(payload.alive);
   if (payload.vw) sess.vw = clamp(payload.vw, 0, 10000);
   if (payload.vh) sess.vh = clamp(payload.vh, 0, 10000);
   if (payload.docH) sess.docH = clamp(payload.docH, 0, 100000);
   if (payload.screen) sess.screen = cleanStr(payload.screen, 24);
   if (payload.dpr) sess.dpr = clamp(payload.dpr, 0.5, 6);
   if (payload.theme) sess.theme = payload.theme === 'light' ? 'light' : 'dark';
-  if (payload.section) sess.lastSection = cleanSection(payload.section);
+  if (payload.section && !isAwayOnly) sess.lastSection = cleanSection(payload.section);
   if (!sess.city && geo.city) sess.city = geo.city;
+  if (!sess.region && geo.region) sess.region = geo.region;
   if (!sess.country && geo.country) sess.country = geo.country;
   if (sess.lat === null && geo.lat !== null) {
     sess.lat = geo.lat;
     sess.lon = geo.lon;
   }
+  if (!Array.isArray(sess.awayTicks)) sess.awayTicks = [];
+  if (!Array.isArray(sess.awaySegments)) sess.awaySegments = [];
+  if (typeof sess.awayMs !== 'number') sess.awayMs = Number(sess.awayMs) || 0;
+  if (typeof sess.away !== 'boolean') sess.away = Boolean(sess.away);
 
   const viewedSet = new Set(Array.isArray(sess.viewedSections) ? sess.viewedSections : []);
-  if (sess.lastSection) viewedSet.add(sess.lastSection);
+  if (!isAwayOnly && sess.lastSection) viewedSet.add(sess.lastSection);
 
   for (const ev of events) {
+    if (ev.event === 'awayStart') {
+      sess.away = true;
+      sess.awayStart = now;
+      if (ev.section) sess.lastSection = cleanSection(ev.section);
+      continue;
+    }
+
+    if (ev.event === 'awayTick') {
+      sess.away = true;
+      if (sess.awayTicks.length < 600) {
+        sess.awayTicks.push({
+          x: Number(clamp(ev.x ?? 0.5, 0, 1).toFixed(4)),
+          y: Number(clamp(ev.y ?? 0.5, 0, 1).toFixed(4)),
+          sec: cleanSection(ev.section || sess.lastSection),
+          t: Math.round(clamp(ev.t ?? now - sess.openedAt, 0, 86400000)),
+        });
+      }
+      continue;
+    }
+
+    if (ev.event === 'awayEnd') {
+      sess.away = false;
+      const fallbackDur = sess.awayStart ? Math.max(0, now - sess.awayStart) : 0;
+      const dur = Math.round(clamp(ev.ms ?? fallbackDur, 0, 1800000));
+      sess.awayMs = (Number(sess.awayMs) || 0) + dur;
+      if (dur > 0 && sess.awaySegments.length < 50) {
+        sess.awaySegments.push({
+          start: sess.awayStart || Math.max(sess.openedAt, now - dur),
+          end: now,
+          ms: dur,
+        });
+      }
+      sess.awayStart = 0;
+      continue;
+    }
+
     if (ev.section) {
       const sec = cleanSection(ev.section);
       sess.lastSection = sec;
@@ -233,7 +340,6 @@ async function processTelemetry({ payload, reqUa, ipHash, geo, serverInternal, i
     }
   }
 
-  const batch = payload.batch && typeof payload.batch === 'object' ? payload.batch : null;
   if (batch) {
     if (Array.isArray(batch.views)) {
       for (const secId of batch.views.slice(0, 32)) {
@@ -309,7 +415,12 @@ async function processTelemetry({ payload, reqUa, ipHash, geo, serverInternal, i
         const type = Number(f[0]);
         const dt = Math.round(clamp(f[1], 0, 600000));
         if (type === 0) {
-          cleanFrames.push([0, dt, Math.round(clamp(f[2], -1000, 1000)), Math.round(clamp(f[3], -1000, 1000))]);
+          cleanFrames.push([
+            0,
+            dt,
+            Math.round(clamp(f[2], -1000, 1000)),
+            Math.round(clamp(f[3], -1000, 1000)),
+          ]);
         } else if (type === 1) {
           cleanFrames.push([
             1,
@@ -335,6 +446,48 @@ async function processTelemetry({ payload, reqUa, ipHash, geo, serverInternal, i
         await redis.expire(rKey, 1209600);
       }
     }
+  }
+
+  // Enrich location + ISP ONLY on open, inside waitUntil
+  if (isNewSession && hasOpen) {
+    const [enrichedPlace, resolvedIsp] = await Promise.all([
+      resolvePlace(redis, sess.lat, sess.lon),
+      resolveIsp(redis, rawIp),
+    ]);
+
+    const hasResolvedPlace =
+      enrichedPlace &&
+      typeof enrichedPlace === 'object' &&
+      Boolean(
+        enrichedPlace.suburb ||
+          enrichedPlace.district ||
+          enrichedPlace.city ||
+          enrichedPlace.region ||
+          enrichedPlace.country
+      );
+
+    if (hasResolvedPlace) {
+      sess.place = {
+        suburb: enrichedPlace.suburb || '',
+        district: enrichedPlace.district || '',
+        city: enrichedPlace.city || sess.city || '',
+        region: enrichedPlace.region || sess.region || '',
+        country: enrichedPlace.country || sess.country || '',
+      };
+      sess.placeLabel = placeLabel(sess.place);
+    } else {
+      sess.place = {
+        suburb: '',
+        district: '',
+        city: sess.city || '',
+        region: sess.region || '',
+        country: sess.country || '',
+      };
+      sess.placeLabel = placeLabel(sess.place);
+    }
+
+    sess.isp = resolvedIsp || '';
+    sess.geoSource = 'ip';
   }
 
   sess.viewedSections = [...viewedSet];
@@ -378,13 +531,15 @@ export async function POST(req) {
     const cookies = parseCookies(req);
     const serverInternal = cookies.internal === '1' || verifyAdminCookie(req);
     const reqUa = getHeader(req, 'user-agent');
-    const ipHash = hashIp(extractIp(req));
+    const rawIp = extractIp(req);
+    const ipHash = hashIp(rawIp);
     const geo = extractGeo(req);
 
     runWaitUntil(
       processTelemetry({
         payload,
         reqUa,
+        rawIp,
         ipHash,
         geo,
         serverInternal,

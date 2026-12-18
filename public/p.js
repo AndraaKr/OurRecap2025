@@ -33,11 +33,13 @@
     hmMode: 'both',
     hmViewport: 'mobile',
     hmSlideIdx: 0,
+    hmShowAway: true,
     hmCustomBg: '',
     replay: {
       sid: '',
       session: null,
       timeline: [],
+      awayRanges: [],
       durationMs: 0,
       curMs: 0,
       playing: false,
@@ -77,6 +79,13 @@
     const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
     const ss = String(totalSec % 60).padStart(2, '0');
     return `${mm}:${ss}`;
+  }
+
+  function fmtDurShort(ms, secSuffix = 's') {
+    const totalSec = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${m}m ${s}${secSuffix}`;
   }
 
   function wxText(wx) {
@@ -123,7 +132,7 @@
 
     root.innerHTML = `
       <div class="shell">
-        <header class="topbar">
+        <header id="live" class="topbar">
           <div class="brand-wrap">
             <div class="brand-title">OurRecap 2025 · Panel</div>
             <div id="live-pill" class="live-pill idle">
@@ -220,6 +229,10 @@
                   <option value="mobile">Viewport Mobile (390×844)</option>
                   <option value="desktop">Viewport Desktop (1280×720)</option>
                 </select>
+                <label class="chip-toggle active" id="hm-away-wrap">
+                  <input id="hm-away-cb" type="checkbox" checked style="accent-color:#5a8cff">
+                  Tampilkan aktivitas di luar tab
+                </label>
               </div>
               <div class="controls">
                 <label class="btn-ctrl" style="cursor:pointer">
@@ -263,6 +276,7 @@
               <button id="rp-play" class="btn-ctrl btn-primary" type="button">▶ Play</button>
               <span id="rp-time" class="v-sub" style="min-width:92px;font-variant-numeric:tabular-nums">00:00 / 00:00</span>
               <div class="seek-wrap">
+                <div id="rp-away-track" class="away-timeline-track"></div>
                 <input id="rp-seek" class="seek-input" type="range" min="0" max="1000" value="0">
               </div>
               <select id="rp-speed" class="sel-ctrl">
@@ -380,6 +394,12 @@
     document.getElementById('hm-vp').addEventListener('change', (e) => {
       state.hmViewport = e.target.value;
       syncHeatmapStage();
+    });
+
+    document.getElementById('hm-away-cb').addEventListener('change', (e) => {
+      state.hmShowAway = e.target.checked;
+      document.getElementById('hm-away-wrap').classList.toggle('active', state.hmShowAway);
+      drawHeatmapCanvas();
     });
 
     document.getElementById('hm-bg-file').addEventListener('change', (e) => {
@@ -558,24 +578,27 @@
 
     box.innerHTML = visits
       .map((v) => {
-        const place = v.city || v.region || v.country || 'Lokasi tidak diketahui';
-        const countryTag = v.country && v.city ? `, ${v.country}` : '';
+        const placeText =
+          v.placeLabel || v.city || v.region || v.country || 'Lokasi tidak diketahui';
         const retCls = v.visitNum > 1 ? ' badge-return' : '';
         const scoreCls =
           v.engagementScore >= 60 ? ' badge-score-hi' : v.engagementScore >= 30 ? ' badge-score-mid' : '';
+        const awayLabel = `Total di luar tab: ${fmtDurShort(v.awayMs || 0, 's')}`;
 
         return `
           <div class="visit-row">
             ${renderMockupHtml(v.deviceType, v.theme)}
             <div class="v-main">
               <div class="v-city">
-                <span>${esc(place + countryTag)}</span>
+                <span>${esc(placeText)}</span>
+                <span class="geo-note">(perkiraan IP)</span>
+                ${v.isp ? `<span class="badge badge-isp">ISP: ${esc(v.isp)}</span>` : ''}
                 <span class="badge${retCls}">Kunjungan ke-${Number(v.visitNum) || 1}</span>
                 ${v.isInternal ? '<span class="badge">Internal</span>' : ''}
                 ${v.isBot ? '<span class="badge">Bot</span>' : ''}
               </div>
               <div class="v-sub">
-                ${esc(v.localTimeStr || '-')} · ${esc(relTime(v.openedAt))} · fp:${esc(v.fpShort)}
+                ${esc(v.localTimeStr || '-')} · ${esc(relTime(v.openedAt))} · fp:${esc(v.fpShort)} · ${esc(awayLabel)}
               </div>
             </div>
             <div class="v-main">
@@ -773,54 +796,8 @@
     drawHeatmapCanvas();
   }
 
-  function drawHeatmapCanvas() {
-    const canvas = document.getElementById('hm-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    if (!state.data || !state.data.heatmap) return;
-    const slideIds = Object.keys(SLIDE_META);
-    const targetSec = slideIds[state.hmSlideIdx] || 'slide1';
-
-    const pts = [];
-    let clickCnt = 0;
-    let stopCnt = 0;
-
-    if (state.hmMode === 'both' || state.hmMode === 'clicks') {
-      for (const c of state.data.heatmap.clicks || []) {
-        if (c.sec !== targetSec) continue;
-        clickCnt += 1;
-        pts.push({
-          x: (Number(c.xPct) || 0.5) * w,
-          y: (Number(c.secYPct ?? c.yDocPct) || 0.5) * h,
-          weight: 0.75,
-          radius: Math.round(Math.min(w, h) * 0.085),
-        });
-      }
-    }
-
-    if (state.hmMode === 'both' || state.hmMode === 'stops') {
-      for (const st of state.data.heatmap.scrollStops || []) {
-        if (st.sec !== targetSec) continue;
-        stopCnt += 1;
-        const secDur = Math.min(15, (Number(st.durMs) || 1000) / 1000);
-        pts.push({
-          x: (Number(st.xPct) || 0.5) * w,
-          y: (Number(st.secYPct ?? st.yDocPct) || 0.5) * h,
-          weight: Math.min(1, 0.35 + secDur * 0.06),
-          radius: Math.round(Math.min(w, h) * 0.13),
-        });
-      }
-    }
-
-    document.getElementById('hm-stats').textContent =
-      `#${targetSec}: ${clickCnt} klik · ${stopCnt} scroll-stop (>1d)`;
-
-    if (!pts.length) return;
-
+  function renderThermalLayer(pts, w, h) {
+    if (!pts.length) return null;
     const alphaCanvas = document.createElement('canvas');
     alphaCanvas.width = w;
     alphaCanvas.height = h;
@@ -874,7 +851,83 @@
       px[i + 2] = b;
       px[i + 3] = Math.min(215, Math.round(a * 0.88 + 30));
     }
-    ctx.putImageData(img, 0, 0);
+    aCtx.putImageData(img, 0, 0);
+    return alphaCanvas;
+  }
+
+  function drawHeatmapCanvas() {
+    const canvas = document.getElementById('hm-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (!state.data || !state.data.heatmap) return;
+    const slideIds = Object.keys(SLIDE_META);
+    const targetSec = slideIds[state.hmSlideIdx] || 'slide1';
+
+    const clickPts = [];
+    const stopPts = [];
+    const awayPts = [];
+
+    if (state.hmMode === 'both' || state.hmMode === 'clicks') {
+      for (const c of state.data.heatmap.clicks || []) {
+        if (c.sec !== targetSec) continue;
+        clickPts.push({
+          x: (Number(c.xPct) || 0.5) * w,
+          y: (Number(c.secYPct ?? c.yDocPct) || 0.5) * h,
+          weight: 0.75,
+          radius: Math.round(Math.min(w, h) * 0.085),
+        });
+      }
+    }
+
+    if (state.hmShowAway) {
+      for (const at of state.data.heatmap.awayTicks || []) {
+        if (at.sec !== targetSec) continue;
+        awayPts.push({
+          x: (Number(at.x) || 0.5) * w,
+          y: (Number(at.y) || 0.5) * h,
+        });
+      }
+    }
+
+    if (state.hmMode === 'both' || state.hmMode === 'stops') {
+      for (const st of state.data.heatmap.scrollStops || []) {
+        if (st.sec !== targetSec) continue;
+        const secDur = Math.min(15, (Number(st.durMs) || 1000) / 1000);
+        stopPts.push({
+          x: (Number(st.xPct) || 0.5) * w,
+          y: (Number(st.secYPct ?? st.yDocPct) || 0.5) * h,
+          weight: Math.min(1, 0.35 + secDur * 0.06),
+          radius: Math.round(Math.min(w, h) * 0.13),
+        });
+      }
+    }
+
+    document.getElementById('hm-stats').textContent =
+      `#${targetSec}: ${clickPts.length} klik · ${awayPts.length} di luar tab · ${stopPts.length} scroll-stop (>1d)`;
+
+    // 1) Clicks layer
+    const clickLayer = renderThermalLayer(clickPts, w, h);
+    if (clickLayer) ctx.drawImage(clickLayer, 0, 0);
+
+    // 2) Away ticks layer (AFTER clicks, BELOW scroll-stops)
+    if (awayPts.length) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(90,140,255,0.22)';
+      for (const p of awayPts) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 3) Scroll-stop layer
+    const stopLayer = renderThermalLayer(stopPts, w, h);
+    if (stopLayer) ctx.drawImage(stopLayer, 0, 0);
   }
 
   async function openReplayForSid(sid) {
@@ -944,9 +997,26 @@
       }
     }
 
+    const openedAt = Number(sess.openedAt) || 0;
+    const awayRanges = [];
+    let maxAwayEnd = 0;
+    for (const seg of sess.awaySegments || []) {
+      if (!seg || typeof seg !== 'object') continue;
+      const startMs = Math.max(0, (Number(seg.start) || openedAt) - openedAt);
+      const durMs = Math.max(0, Number(seg.ms) || (Number(seg.end) || 0) - (Number(seg.start) || 0));
+      const endMs = Math.max(startMs + durMs, (Number(seg.end) || 0) - openedAt);
+      if (durMs > 0) {
+        awayRanges.push({ startMs, endMs, ms: durMs });
+        if (endMs > maxAwayEnd) maxAwayEnd = endMs;
+      }
+    }
+
     rp.timeline = timeline;
-    rp.durationMs = Math.max(1000, tAcc);
+    rp.awayRanges = awayRanges;
+    rp.durationMs = Math.max(1000, tAcc, maxAwayEnd);
     rp.curMs = 0;
+
+    renderAwayTimelineBlocks();
 
     const rawW = Math.max(320, Number(sess.vw) || 390);
     const rawH = Math.max(480, Number(sess.vh) || 844);
@@ -959,16 +1029,39 @@
       620
     );
 
-    const place = sess.city || sess.country || 'Unknown';
+    const place = sess.placeLabel || sess.city || sess.country || 'Unknown';
+    const ispPart = sess.isp ? ` · ISP: ${sess.isp}` : '';
+    const awayPart = sess.awayMs ? ` · Total di luar tab: ${fmtDurShort(sess.awayMs, 's')}` : '';
     document.getElementById('rp-title').textContent =
       `Replay · ${place} · ${sess.deviceModel} (Kunjungan ke-${sess.visitNum})`;
     document.getElementById('rp-meta').textContent =
-      `${sess.localTimeStr || '-'} · Viewport ${rawW}×${rawH} · ${timeline.length} event frame · Skor ${sess.engagementScore}`;
+      `${sess.localTimeStr || '-'}${ispPart} · Viewport ${rawW}×${rawH} · ${timeline.length} event frame · Skor ${sess.engagementScore}${awayPart}`;
 
     ensurePreviewIframe('rp-iframe', () => {
       applyReplayFrameAt(0);
     });
     applyReplayFrameAt(0);
+  }
+
+  function renderAwayTimelineBlocks() {
+    const track = document.getElementById('rp-away-track');
+    if (!track) return;
+    const rp = state.replay;
+    const ranges = rp.awayRanges || [];
+    if (!ranges.length || !rp.durationMs) {
+      track.classList.remove('has-away');
+      track.innerHTML = '';
+      return;
+    }
+    track.classList.add('has-away');
+    track.innerHTML = ranges
+      .map((r) => {
+        const leftPct = Math.min(99, Math.max(0, (r.startMs / rp.durationMs) * 100));
+        const widthPct = Math.max(2, Math.min(100 - leftPct, ((r.endMs - r.startMs) / rp.durationMs) * 100));
+        const label = `keluar tab · ${fmtDurShort(r.ms, 'd')}`;
+        return `<div class="away-block" style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%" title="${esc(label)}"><span class="away-block-label">${esc(label)}</span></div>`;
+      })
+      .join('');
   }
 
   function applyReplayFrameAt(targetMs) {
@@ -1064,11 +1157,29 @@
     ctx.strokeStyle = '#090b10';
     ctx.stroke();
     ctx.restore();
+
+    const activeAway = (rp.awayRanges || []).find(
+      (r) => targetMs >= r.startMs && targetMs <= r.endMs
+    );
+    if (activeAway) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(11, 11, 15, 0.72)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#bfdbfe';
+      ctx.font = '700 18px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('di luar tab', w / 2, h / 2 - 12);
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = '500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+      ctx.fillText(`keluar tab · ${fmtDurShort(activeAway.ms, 'd')}`, w / 2, h / 2 + 14);
+      ctx.restore();
+    }
   }
 
   function toggleReplayPlay() {
     const rp = state.replay;
-    if (!rp.timeline.length) return;
+    if (!rp.timeline.length && !(rp.awayRanges && rp.awayRanges.length)) return;
     if (rp.playing) {
       pauseReplay();
       return;
@@ -1087,12 +1198,19 @@
       let nextMs = rp.curMs + dt;
 
       if (rp.skipIdle) {
-        for (let i = 0; i < rp.timeline.length - 1; i++) {
-          const a = rp.timeline[i];
-          const b = rp.timeline[i + 1];
-          if (a.t <= nextMs && b.t > nextMs && b.t - a.t > 5000 && nextMs - a.t > 800) {
-            nextMs = b.t - 200;
-            break;
+        const hitAway = (rp.awayRanges || []).find(
+          (r) => nextMs > r.startMs + 250 && nextMs < r.endMs - 150
+        );
+        if (hitAway) {
+          nextMs = hitAway.endMs;
+        } else {
+          for (let i = 0; i < rp.timeline.length - 1; i++) {
+            const a = rp.timeline[i];
+            const b = rp.timeline[i + 1];
+            if (a.t <= nextMs && b.t > nextMs && b.t - a.t > 5000 && nextMs - a.t > 800) {
+              nextMs = b.t - 200;
+              break;
+            }
           }
         }
       }
@@ -1174,14 +1292,25 @@
     summary.textContent = `${list.length} sedang online`;
     strip.classList.add('visible');
     strip.innerHTML = list
-      .map(
-        (u) =>
-          `<span class="live-user-tag">🟢 <strong>${esc(u.city)}</strong> (${esc(u.deviceModel)}) — sedang online di section <code>#${esc(u.section)}</code> (${u.ageSec}d lalu)</span>`
-      )
+      .map((u) => {
+        const isAway = Boolean(u.away);
+        const cls = isAway ? 'live-user-tag away' : 'live-user-tag';
+        const dotCls = isAway ? 'status-dot away' : 'status-dot online';
+        const statusText = isAway
+          ? `di luar tab (terakhir #${esc(u.section)}, ${u.ageSec}d lalu)`
+          : `sedang online di section <code>#${esc(u.section)}</code> (${u.ageSec}d lalu)`;
+        return `<span class="${cls}"><span class="${dotCls}"></span><strong>${esc(u.city)}</strong> (${esc(u.deviceModel)}) — ${statusText}</span>`;
+      })
       .join('');
   }
 
   buildScaffold();
   loadOverview();
   restartLiveStream();
+  if (window.location.hash === '#live') {
+    const el = document.getElementById('live');
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 })();

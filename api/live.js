@@ -2,6 +2,7 @@ import {
   ADMIN_NO_STORE_HEADERS,
   getRedis,
   notFoundResponse,
+  placeLabel,
   verifyAdminCookie,
 } from './_utils.js';
 
@@ -44,11 +45,16 @@ async function fetchActiveVisitors(redis, hideInternal, hideBot) {
         sid: s.sid,
         visitNum: s.visitNum || 1,
         section: s.lastSection || 'slide1',
-        city: s.city || s.region || s.country || 'Unknown',
+        city:
+          s.placeLabel ||
+          placeLabel(s.place || { city: s.city, region: s.region, country: s.country }),
+        isp: s.isp || '',
         deviceType: s.deviceType || 'mobile',
         deviceModel: s.deviceModel || 'Device',
         ageSec: Math.max(0, Math.round(ageMs / 1000)),
         engagementScore: s.engagementScore || 0,
+        away: Boolean(s.away),
+        alive: Boolean(s.alive),
       });
     }
   }

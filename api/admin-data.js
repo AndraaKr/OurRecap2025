@@ -3,6 +3,7 @@ import {
   SLIDE_ORDER,
   getRedis,
   notFoundResponse,
+  placeLabel,
   verifyAdminCookie,
 } from './_utils.js';
 
@@ -144,7 +145,7 @@ export async function GET(req) {
           avgDwellSec: 0,
         })),
         mapPoints: [],
-        heatmap: { clicks: [], scrollStops: [] },
+        heatmap: { clicks: [], scrollStops: [], awayTicks: [] },
         visits: [],
       });
     }
@@ -173,6 +174,14 @@ export async function GET(req) {
         }
       }
 
+      const fallbackPlace = sess.place || {
+        suburb: '',
+        district: '',
+        city: sess.city || '',
+        region: sess.region || '',
+        country: sess.country || '',
+      };
+
       return jsonResponse({
         session: {
           sid: sess.sid,
@@ -182,6 +191,10 @@ export async function GET(req) {
           localTimeStr: sess.localTimeStr,
           city: sess.city,
           country: sess.country,
+          place: fallbackPlace,
+          placeLabel: sess.placeLabel || placeLabel(fallbackPlace),
+          isp: sess.isp || '',
+          geoSource: sess.geoSource || 'ip',
           deviceType: sess.deviceType,
           deviceModel: sess.deviceModel,
           screen: sess.screen,
@@ -193,6 +206,11 @@ export async function GET(req) {
           engagementScore: sess.engagementScore || 0,
           lastSection: sess.lastSection || 'slide1',
           dwell: sess.dwell || {},
+          away: Boolean(sess.away),
+          awayMs: Number(sess.awayMs) || 0,
+          awayTicks: Array.isArray(sess.awayTicks) ? sess.awayTicks : [],
+          awaySegments: Array.isArray(sess.awaySegments) ? sess.awaySegments : [],
+          alive: Boolean(sess.alive),
         },
         frames,
       });
@@ -236,6 +254,7 @@ export async function GET(req) {
     const mapGroups = new Map();
     const clicks = [];
     const scrollStops = [];
+    const awayTicks = [];
 
     for (const s of filtered) {
       const viewed = new Set(Array.isArray(s.viewedSections) ? s.viewedSections : []);
@@ -263,10 +282,13 @@ export async function GET(req) {
 
       if (Number.isFinite(s.lat) && Number.isFinite(s.lon)) {
         const mKey = `${Number(s.lat).toFixed(2)},${Number(s.lon).toFixed(2)}`;
+        const resolvedName =
+          s.placeLabel ||
+          placeLabel(s.place || { city: s.city, region: s.region, country: s.country });
         const cur = mapGroups.get(mKey) || {
           lat: Number(s.lat),
           lon: Number(s.lon),
-          city: s.city || s.region || s.country || 'Unknown',
+          city: resolvedName,
           country: s.country || '',
           count: 0,
           lastSeenAt: 0,
@@ -307,6 +329,19 @@ export async function GET(req) {
           });
         }
       }
+
+      if (Array.isArray(s.awayTicks)) {
+        for (const at of s.awayTicks) {
+          if (awayTicks.length >= 3000) break;
+          if (!at || typeof at !== 'object') continue;
+          awayTicks.push({
+            x: Number(at.x) || 0.5,
+            y: Number(at.y) || 0.5,
+            sec: at.sec || s.lastSection || 'slide1',
+            t: Number(at.t) || 0,
+          });
+        }
+      }
     }
 
     const dwellBySlide = [...slideStatsMap.values()].map((st) => ({
@@ -338,6 +373,13 @@ export async function GET(req) {
       const totalDwellSec = Math.round(
         Object.values(s.dwell || {}).reduce((acc, v) => acc + (Number(v) || 0), 0) / 1000
       );
+      const fallbackPlace = s.place || {
+        suburb: '',
+        district: '',
+        city: s.city || '',
+        region: s.region || '',
+        country: s.country || '',
+      };
       return {
         sid: s.sid,
         fpShort: String(s.fp || '').slice(0, 8),
@@ -353,6 +395,10 @@ export async function GET(req) {
         country: s.country || '',
         lat: s.lat,
         lon: s.lon,
+        place: fallbackPlace,
+        placeLabel: s.placeLabel || placeLabel(fallbackPlace),
+        isp: s.isp || '',
+        geoSource: s.geoSource || 'ip',
         weather,
         deviceType: s.deviceType || 'mobile',
         deviceModel: s.deviceModel || 'Device',
@@ -367,6 +413,11 @@ export async function GET(req) {
         totalDwellSec,
         engagementScore: s.engagementScore || 0,
         clicksCount: Array.isArray(s.clicks) ? s.clicks.length : 0,
+        away: Boolean(s.away),
+        awayMs: Number(s.awayMs) || 0,
+        awaySegments: Array.isArray(s.awaySegments) ? s.awaySegments : [],
+        awayTicks: Array.isArray(s.awayTicks) ? s.awayTicks : [],
+        alive: Boolean(s.alive),
       };
     });
 
@@ -386,7 +437,7 @@ export async function GET(req) {
       },
       dwellBySlide,
       mapPoints: [...mapGroups.values()],
-      heatmap: { clicks, scrollStops },
+      heatmap: { clicks, scrollStops, awayTicks },
       visits,
     });
   } catch {
