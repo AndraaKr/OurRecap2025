@@ -53,6 +53,9 @@
       ripples: [],
       trail: [],
       activeSec: 'slide1',
+      rawW: 390,
+      rawH: 844,
+      stageScale: 1,
     },
   };
 
@@ -279,6 +282,7 @@
                   <span class="detail-chip">Total di luar tab: <strong id="rp-chip-away-total">0d</strong></span>
                   <span class="detail-chip">Jumlah keluar tab: <strong id="rp-chip-away-count">0×</strong></span>
                 </div>
+                <span id="rp-zoom-badge" class="badge" style="display:none;color:#38bdf8;border-color:rgba(56,189,248,.35)">Zoom: 1.0×</span>
                 <span id="rp-sec-badge" class="badge">Slide: -</span>
               </div>
             </div>
@@ -716,7 +720,7 @@
     const ifr = document.getElementById(iframeId);
     if (!ifr) return;
     if (ifr.dataset.booted === '1') {
-      preparePreviewDoc(ifr, true);
+      preparePreviewDoc(ifr, iframeId === 'hm-iframe');
       if (onReady) onReady();
       return;
     }
@@ -732,18 +736,23 @@
     try {
       const doc = ifr.contentDocument;
       if (!doc) return;
-      doc.querySelectorAll('audio, video').forEach((m) => {
+      doc.querySelectorAll('audio').forEach((a) => {
         try {
-          m.muted = true;
-          m.pause();
+          a.muted = true;
+          a.pause();
         } catch (_) {}
       });
-      const loader = doc.getElementById('loader-wrapper');
-      if (loader) {
-        loader.classList.add('loader-hidden');
-        loader.style.display = 'none';
-      }
+      doc.querySelectorAll('video').forEach((v) => {
+        try {
+          v.muted = true;
+        } catch (_) {}
+      });
       if (dismissOverlayImmediately) {
+        const loader = doc.getElementById('loader-wrapper');
+        if (loader) {
+          loader.classList.add('loader-hidden');
+          loader.style.display = 'none';
+        }
         const ov = doc.getElementById('overlay');
         if (ov) {
           ov.classList.add('hide-overlay');
@@ -754,39 +763,189 @@
   }
 
   function driveIframeToState(ifr, mainIdx, nestedIdx, uiFlags, speedMs) {
+    driveIframeToFullState(
+      ifr,
+      {
+        mi: mainIdx,
+        mp: null,
+        ni: nestedIdx,
+        np: null,
+        ld: 1,
+        ov: (uiFlags & 1) === 1 ? 2 : 0,
+        mc: (uiFlags & 1) === 1 ? 1 : 0,
+        md: (uiFlags & 2) === 2 ? 1 : 0,
+        ms: 0,
+        fv: '',
+        vd: '',
+      },
+      { scale: 1, ox: 0, oy: 0 },
+      1,
+      speedMs,
+      false
+    );
+  }
+
+  function driveIframeToFullState(ifr, ui, zoom, stageScale, speedMs, isPlaying) {
     try {
+      if (!ifr) return;
+      const zScale = Math.max(0.5, Number(zoom?.scale) || 1);
+      const zOx = Number(zoom?.ox) || 0;
+      const zOy = Number(zoom?.oy) || 0;
+      ifr.style.transformOrigin = '0 0';
+      ifr.style.transform = `scale(${(stageScale * zScale).toFixed(5)}) translate(${(-zOx).toFixed(2)}px, ${(-zOy).toFixed(2)}px)`;
+
       const doc = ifr.contentDocument;
+      const win = ifr.contentWindow;
       if (!doc) return;
-      preparePreviewDoc(ifr, false);
+
+      doc.querySelectorAll('audio').forEach((a) => {
+        try {
+          a.muted = true;
+          if (!a.paused) a.pause();
+        } catch (_) {}
+      });
+
+      const loader = doc.getElementById('loader-wrapper');
+      if (loader) {
+        const hideLd = (ui.ld ?? 1) === 1;
+        loader.classList.toggle('loader-hidden', hideLd);
+        loader.style.display = hideLd ? 'none' : 'flex';
+      }
 
       const ov = doc.getElementById('overlay');
       if (ov) {
-        const hideOv = (uiFlags & 1) === 1;
-        ov.style.display = hideOv ? 'none' : 'flex';
-        ov.classList.toggle('hide-overlay', hideOv);
+        const ovState = ui.ov ?? 2;
+        if (ovState === 2) {
+          ov.classList.add('hide-overlay');
+          ov.style.display = 'none';
+        } else if (ovState === 1) {
+          ov.style.display = 'flex';
+          ov.classList.add('hide-overlay');
+        } else {
+          ov.style.display = 'flex';
+          ov.classList.remove('hide-overlay');
+        }
+      }
+
+      const s1 = doc.getElementById('slide1');
+      if (s1) {
+        if ((ui.ov ?? 2) >= 1 && (ui.mi || 0) === 0) {
+          s1.classList.add('start-anim');
+        }
+      }
+
+      const mcEl = doc.getElementById('music-control');
+      if (mcEl) {
+        const mc = ui.mc ?? 0;
+        if (mc === 0) {
+          mcEl.style.display = 'none';
+        } else {
+          mcEl.style.display = 'block';
+          const icon = mc === 2 ? '🔇' : '🎵';
+          if (mcEl.textContent !== icon) mcEl.textContent = icon;
+        }
+      }
+
+      const fvEl = doc.getElementById('fullView');
+      const imgFull = doc.getElementById('imgFull');
+      const dlBtn = doc.getElementById('downloadBtn');
+      if (fvEl && imgFull) {
+        const fvSrc = String(ui.fv || '').trim();
+        if (fvSrc) {
+          if (imgFull.getAttribute('src') !== fvSrc) {
+            imgFull.setAttribute('src', fvSrc);
+          }
+          if (dlBtn && dlBtn.getAttribute('href') !== fvSrc) {
+            dlBtn.setAttribute('href', fvSrc);
+          }
+          fvEl.style.display = 'flex';
+        } else {
+          fvEl.style.display = 'none';
+        }
       }
 
       const mod = doc.getElementById('m');
       if (mod) {
-        const showMod = (uiFlags & 2) === 2;
+        const showMod = (ui.md || 0) === 1;
         mod.style.display = showMod ? 'flex' : 'none';
         mod.classList.toggle('open', showMod);
+        if (showMod) {
+          const paper = mod.querySelector('.modal-paper');
+          if (paper && paper.scrollHeight > paper.clientHeight) {
+            const targetScroll =
+              (Math.max(0, Math.min(10000, Number(ui.ms) || 0)) / 10000) *
+              (paper.scrollHeight - paper.clientHeight);
+            if (Math.abs(paper.scrollTop - targetScroll) > 1) {
+              paper.scrollTop = targetScroll;
+            }
+          }
+        }
       }
 
       const mainEl = doc.querySelector('.mainSwiper');
       const mainSw = mainEl && mainEl.swiper;
+      const targetMainIdx = Math.max(0, Number(ui.mi) || 0);
       if (mainSw && typeof mainSw.slideTo === 'function') {
-        if (mainSw.activeIndex !== mainIdx) {
-          mainSw.slideTo(mainIdx, speedMs);
+        if (mainSw.activeIndex !== targetMainIdx) {
+          mainSw.slideTo(targetMainIdx, speedMs);
         }
-        const activeSlide = mainSw.slides && mainSw.slides[mainIdx];
-        if (activeSlide && nestedIdx >= 0) {
+        const activeSlide = mainSw.slides && mainSw.slides[targetMainIdx];
+        if (activeSlide) {
+          if (
+            activeSlide.classList.contains('s-stat') &&
+            win &&
+            typeof win.startStatsCounters === 'function'
+          ) {
+            try {
+              win.startStatsCounters(activeSlide);
+            } catch (_) {}
+          }
           const nEl = activeSlide.querySelector('.nestedSwiper');
           const nSw = nEl && nEl.swiper;
-          if (nSw && typeof nSw.slideTo === 'function' && nSw.activeIndex !== nestedIdx) {
-            nSw.slideTo(nestedIdx, speedMs);
+          const targetNestedIdx = Number(ui.ni ?? -1);
+          if (nSw && typeof nSw.slideTo === 'function' && targetNestedIdx >= 0) {
+            if (nSw.activeIndex !== targetNestedIdx) {
+              nSw.slideTo(targetNestedIdx, speedMs);
+            }
           }
         }
+      }
+
+      const vdStr = String(ui.vd || '').trim();
+      const videos = doc.querySelectorAll('video');
+      if (!vdStr) {
+        videos.forEach((v) => {
+          try {
+            if (!v.paused) v.pause();
+          } catch (_) {}
+        });
+      } else {
+        const [vSrc, vPlayFlag, vTimeRaw] = vdStr.split('|');
+        const wantPlay = vPlayFlag === '1' && Boolean(isPlaying);
+        const wantTime = Number.parseFloat(vTimeRaw) || 0;
+        videos.forEach((v) => {
+          try {
+            v.muted = true;
+            const rawAttr = (v.getAttribute('src') || '').replace(/^\/+/, '');
+            if (rawAttr && rawAttr === vSrc) {
+              const wrap = v.closest('.video-wrapper');
+              if (wrap) {
+                wrap.classList.toggle('video-playing', vPlayFlag === '1');
+                if (vPlayFlag === '1') v.controls = true;
+              }
+              if (Number.isFinite(wantTime) && Math.abs((v.currentTime || 0) - wantTime) > 0.75) {
+                v.currentTime = wantTime;
+              }
+              if (wantPlay && v.paused) {
+                v.play().catch(() => {});
+              } else if (!wantPlay && !v.paused) {
+                v.pause();
+              }
+            } else if (!v.paused) {
+              v.pause();
+            }
+          } catch (_) {}
+        });
       }
     } catch (_) {}
   }
@@ -909,12 +1068,36 @@
     const stopPts = [];
     const awayPts = [];
 
+    const hmIfr = document.getElementById('hm-iframe');
+    const hmDoc = !state.hmCustomBg && hmIfr ? hmIfr.contentDocument : null;
+    const isDesktop = state.hmViewport === 'desktop';
+    const hmRawW = isDesktop ? 1280 : 390;
+    const hmRawH = isDesktop ? 720 : 844;
+
     if (state.hmMode === 'both' || state.hmMode === 'clicks') {
       for (const c of state.data.heatmap.clicks || []) {
         if (c.sec !== targetSec) continue;
+        let cx = (Number(c.xPct) || 0.5) * w;
+        let cy = (Number(c.secYPct ?? c.yDocPct) || 0.5) * h;
+        if (hmDoc && c.sel) {
+          try {
+            const el = hmDoc.querySelector(c.sel);
+            if (el) {
+              const r = el.getBoundingClientRect();
+              if (r && r.width > 0 && r.height > 0) {
+                const lx = r.left + (Number(c.elRx ?? 0.5) * r.width);
+                const ly = r.top + (Number(c.elRy ?? 0.5) * r.height);
+                if (lx >= 0 && lx <= hmRawW && ly >= 0 && ly <= hmRawH) {
+                  cx = (lx / hmRawW) * w;
+                  cy = (ly / hmRawH) * h;
+                }
+              }
+            }
+          } catch (_) {}
+        }
         clickPts.push({
-          x: (Number(c.xPct) || 0.5) * w,
-          y: (Number(c.secYPct ?? c.yDocPct) || 0.5) * h,
+          x: cx,
+          y: cy,
           weight: 0.75,
           radius: Math.round(Math.min(w, h) * 0.085),
         });
@@ -1004,34 +1187,229 @@
     rp.ripples = [];
     rp.trail = [];
 
+    const slideIds = Object.keys(SLIDE_META);
+    const initW = Math.max(320, Number(sess.vw) || 390);
+    const initH = Math.max(480, Number(sess.vh) || 844);
+
+    const ui = {
+      mi: 0,
+      mp: 0,
+      ni: -1,
+      np: 0,
+      ld: 1,
+      ov: 0,
+      mc: 0,
+      md: 0,
+      ms: 0,
+      fv: '',
+      vd: '',
+      vw: initW,
+      vh: initH,
+    };
+    let zoom = { scale: 1, ox: 0, oy: 0 };
+
     const timeline = [];
     let tAcc = 0;
-    let curX = 500;
-    let curY = 500;
-    let mainIdx = 0;
-    let nestedIdx = -1;
-    let uiFlags = 0;
-    const slideIds = Object.keys(SLIDE_META);
+    let curX = 5000;
+    let curY = 5000;
+    let strokeSeq = 0;
+    let isPressed = false;
 
     for (const f of rawFrames) {
       if (!Array.isArray(f) || f.length < 3) continue;
       const type = Number(f[0]);
       const dt = Math.max(0, Number(f[1]) || 0);
       tAcc += dt;
+
       if (type === 0) {
-        curX = Math.max(0, Math.min(1000, curX + (Number(f[2]) || 0)));
-        curY = Math.max(0, Math.min(1000, curY + (Number(f[3]) || 0)));
-        timeline.push({ t: tAcc, type: 0, x: curX, y: curY, mainIdx, nestedIdx, uiFlags });
+        curX = Math.max(0, Math.min(10000, curX + (Number(f[2]) || 0) * 10));
+        curY = Math.max(0, Math.min(10000, curY + (Number(f[3]) || 0) * 10));
+        timeline.push({
+          t: tAcc,
+          kind: 'hover',
+          phase: 0,
+          strokeId: 0,
+          pressed: false,
+          x: curX,
+          y: curY,
+          ui: { ...ui },
+          zoom: { ...zoom },
+        });
       } else if (type === 1) {
-        curX = Math.max(0, Math.min(1000, Number(f[2]) || curX));
-        curY = Math.max(0, Math.min(1000, Number(f[3]) || curY));
-        const secId = String(f[4] || slideIds[mainIdx] || 'slide1');
-        timeline.push({ t: tAcc, type: 1, x: curX, y: curY, secId, mainIdx, nestedIdx, uiFlags });
+        curX = Math.max(0, Math.min(10000, (Number(f[2]) || 500) * 10));
+        curY = Math.max(0, Math.min(10000, (Number(f[3]) || 500) * 10));
+        const secId = String(f[4] || slideIds[ui.mi] || 'slide1');
+        timeline.push({
+          t: tAcc,
+          kind: 'click',
+          phase: 0,
+          strokeId: 0,
+          pressed: false,
+          x: curX,
+          y: curY,
+          sel: '',
+          elRx: 5000,
+          elRy: 5000,
+          secId,
+          ui: { ...ui },
+          zoom: { ...zoom },
+        });
       } else if (type === 2) {
-        mainIdx = Math.max(0, Math.min(slideIds.length - 1, Number(f[2]) || 0));
-        nestedIdx = Number(f[3] ?? -1);
-        uiFlags = Number(f[4] ?? 0);
-        timeline.push({ t: tAcc, type: 2, x: curX, y: curY, mainIdx, nestedIdx, uiFlags });
+        ui.mi = Math.max(0, Math.min(slideIds.length - 1, Number(f[2]) || 0));
+        ui.ni = Number(f[3] ?? -1);
+        const flags = Number(f[4] ?? 0);
+        ui.ov = (flags & 1) === 1 ? 2 : 0;
+        ui.mc = (flags & 1) === 1 ? 1 : 0;
+        ui.md = (flags & 2) === 2 ? 1 : 0;
+        timeline.push({
+          t: tAcc,
+          kind: 'state',
+          phase: 0,
+          strokeId: isPressed ? strokeSeq : 0,
+          pressed: isPressed,
+          x: curX,
+          y: curY,
+          ui: { ...ui },
+          zoom: { ...zoom },
+        });
+      } else if (type === 3 && f.length >= 5) {
+        const phase = Number(f[2]) || 0;
+        curX = Math.max(0, Math.min(10000, Number(f[3]) || 0));
+        curY = Math.max(0, Math.min(10000, Number(f[4]) || 0));
+        if (phase === 4 && f.length >= 7) {
+          isPressed = false;
+          timeline.push({
+            t: tAcc,
+            kind: 'pinch',
+            phase: 4,
+            strokeId: 0,
+            pressed: false,
+            x: curX,
+            y: curY,
+            x2: Math.max(0, Math.min(10000, Number(f[5]) || curX)),
+            y2: Math.max(0, Math.min(10000, Number(f[6]) || curY)),
+            ui: { ...ui },
+            zoom: { ...zoom },
+          });
+        } else if (phase === 1) {
+          strokeSeq += 1;
+          isPressed = true;
+          timeline.push({
+            t: tAcc,
+            kind: 'stroke',
+            phase: 1,
+            strokeId: strokeSeq,
+            pressed: true,
+            x: curX,
+            y: curY,
+            ui: { ...ui },
+            zoom: { ...zoom },
+          });
+        } else if (phase === 2) {
+          if (!isPressed) {
+            strokeSeq += 1;
+            isPressed = true;
+          }
+          timeline.push({
+            t: tAcc,
+            kind: 'stroke',
+            phase: 2,
+            strokeId: strokeSeq,
+            pressed: true,
+            x: curX,
+            y: curY,
+            ui: { ...ui },
+            zoom: { ...zoom },
+          });
+        } else if (phase === 3) {
+          const endStrokeId = isPressed ? strokeSeq : 0;
+          isPressed = false;
+          timeline.push({
+            t: tAcc,
+            kind: 'stroke',
+            phase: 3,
+            strokeId: endStrokeId,
+            pressed: false,
+            x: curX,
+            y: curY,
+            ui: { ...ui },
+            zoom: { ...zoom },
+          });
+        } else {
+          isPressed = false;
+          timeline.push({
+            t: tAcc,
+            kind: 'hover',
+            phase: 0,
+            strokeId: 0,
+            pressed: false,
+            x: curX,
+            y: curY,
+            ui: { ...ui },
+            zoom: { ...zoom },
+          });
+        }
+      } else if (type === 4 && f.length >= 5) {
+        curX = Math.max(0, Math.min(10000, Number(f[2]) || curX));
+        curY = Math.max(0, Math.min(10000, Number(f[3]) || curY));
+        timeline.push({
+          t: tAcc,
+          kind: 'click',
+          phase: 0,
+          strokeId: 0,
+          pressed: false,
+          x: curX,
+          y: curY,
+          sel: String(f[4] || ''),
+          elRx: Number(f[5] ?? 5000),
+          elRy: Number(f[6] ?? 5000),
+          secId: String(f[7] || slideIds[ui.mi] || 'slide1'),
+          ui: { ...ui },
+          zoom: { ...zoom },
+        });
+      } else if (type === 5 && f[2] && typeof f[2] === 'object') {
+        const st = f[2];
+        if (st.mi !== undefined) ui.mi = Math.max(0, Math.min(slideIds.length - 1, Number(st.mi) || 0));
+        if (st.mp !== undefined) ui.mp = Number(st.mp) || 0;
+        if (st.ni !== undefined) ui.ni = Number(st.ni ?? -1);
+        if (st.np !== undefined) ui.np = Number(st.np) || 0;
+        if (st.ld !== undefined) ui.ld = Number(st.ld);
+        if (st.ov !== undefined) ui.ov = Number(st.ov);
+        if (st.mc !== undefined) ui.mc = Number(st.mc);
+        if (st.md !== undefined) ui.md = Number(st.md);
+        if (st.ms !== undefined) ui.ms = Number(st.ms) || 0;
+        if (st.fv !== undefined) ui.fv = String(st.fv || '');
+        if (st.vd !== undefined) ui.vd = String(st.vd || '');
+        if (st.vw !== undefined && st.vw > 200) ui.vw = Number(st.vw);
+        if (st.vh !== undefined && st.vh > 200) ui.vh = Number(st.vh);
+        timeline.push({
+          t: tAcc,
+          kind: 'state',
+          phase: 0,
+          strokeId: isPressed ? strokeSeq : 0,
+          pressed: isPressed,
+          x: curX,
+          y: curY,
+          ui: { ...ui },
+          zoom: { ...zoom },
+        });
+      } else if (type === 6 && f.length >= 5) {
+        zoom = {
+          scale: Math.max(0.5, Math.min(10, (Number(f[2]) || 1000) / 1000)),
+          ox: (Number(f[3]) || 0) / 10,
+          oy: (Number(f[4]) || 0) / 10,
+        };
+        timeline.push({
+          t: tAcc,
+          kind: 'zoom',
+          phase: 0,
+          strokeId: isPressed ? strokeSeq : 0,
+          pressed: isPressed,
+          x: curX,
+          y: curY,
+          ui: { ...ui },
+          zoom: { ...zoom },
+        });
       }
     }
 
@@ -1053,26 +1431,27 @@
     rp.awayRanges = awayRanges;
     rp.durationMs = Math.max(1000, tAcc, maxAwayEnd);
     rp.curMs = 0;
+    rp.rawW = initW;
+    rp.rawH = initH;
 
     renderAwayTimelineBlocks();
 
-    const rawW = Math.max(320, Number(sess.vw) || 390);
-    const rawH = Math.max(480, Number(sess.vh) || 844);
-    configureStageGeometry(
+    const geom = configureStageGeometry(
       document.getElementById('rp-stage'),
       document.getElementById('rp-iframe'),
       document.getElementById('rp-canvas'),
-      rawW,
-      rawH,
+      initW,
+      initH,
       620
     );
+    rp.stageScale = geom.scale;
 
     const place = sess.placeLabel || sess.city || sess.country || 'Unknown';
     const ispPart = sess.isp ? ` · ISP: ${sess.isp}` : '';
     document.getElementById('rp-title').textContent =
       `Replay · ${place} · ${sess.deviceModel} (Kunjungan ke-${sess.visitNum})`;
     document.getElementById('rp-meta').textContent =
-      `${sess.localTimeStr || '-'}${ispPart} · Viewport ${rawW}×${rawH} · ${timeline.length} event frame · Skor ${sess.engagementScore}`;
+      `${sess.localTimeStr || '-'}${ispPart} · Viewport ${initW}×${initH} · ${timeline.length} event frame · Skor ${sess.engagementScore}`;
 
     const chipsWrap = document.getElementById('rp-detail-chips');
     if (chipsWrap) {
@@ -1150,15 +1529,86 @@
     ctx.restore();
   }
 
+  function drawCatmullRomPath(ctx, pts) {
+    if (!pts || pts.length < 2) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    if (pts.length === 2) {
+      ctx.lineTo(pts[1].x, pts[1].y);
+      return;
+    }
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i === 0 ? 0 : i - 1];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+    }
+  }
+
+  function evalCatmullRomPoint(p0, p1, p2, p3, u) {
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    const inv = 1 - u;
+    const b0 = inv * inv * inv;
+    const b1 = 3 * inv * inv * u;
+    const b2 = 3 * inv * u * u;
+    const b3 = u * u * u;
+    return {
+      x: b0 * p1.x + b1 * cp1x + b2 * cp2x + b3 * p2.x,
+      y: b0 * p1.y + b1 * cp1y + b2 * cp2y + b3 * p2.y,
+    };
+  }
+
+  function resolveAnchoredCanvasPos(clickFrame, ifr, zoom, rawW, rawH, w, h) {
+    const zKey = `${zoom.scale.toFixed(3)}:${zoom.ox.toFixed(1)}:${zoom.oy.toFixed(1)}:${w}x${h}`;
+    if (clickFrame.sel && ifr && ifr.contentDocument) {
+      try {
+        const el = ifr.contentDocument.querySelector(clickFrame.sel);
+        if (el) {
+          const r = el.getBoundingClientRect();
+          if (r && r.width > 0 && r.height > 0) {
+            const lx = r.left + (Number(clickFrame.elRx ?? 5000) / 10000) * r.width;
+            const ly = r.top + (Number(clickFrame.elRy ?? 5000) / 10000) * r.height;
+            const sx = (((lx - zoom.ox) * zoom.scale) / (rawW || 1)) * w;
+            const sy = (((ly - zoom.oy) * zoom.scale) / (rawH || 1)) * h;
+            if (
+              Number.isFinite(sx) &&
+              Number.isFinite(sy) &&
+              sx >= -20 &&
+              sx <= w + 20 &&
+              sy >= -20 &&
+              sy <= h + 20
+            ) {
+              clickFrame._cx = sx;
+              clickFrame._cy = sy;
+              clickFrame._zk = zKey;
+              return { x: sx, y: sy };
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    if (clickFrame._zk === zKey && Number.isFinite(clickFrame._cx)) {
+      return { x: clickFrame._cx, y: clickFrame._cy };
+    }
+    return {
+      x: ((Number(clickFrame.x) || 5000) / 10000) * w,
+      y: ((Number(clickFrame.y) || 5000) / 10000) * h,
+    };
+  }
+
   function applyReplayFrameAt(targetMs) {
     const rp = state.replay;
     const canvas = document.getElementById('rp-canvas');
     const ifr = document.getElementById('rp-iframe');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
 
     document.getElementById('rp-time').textContent =
       `${fmtClock(targetMs)} / ${fmtClock(rp.durationMs)}`;
@@ -1173,7 +1623,9 @@
     );
 
     if (!rp.timeline.length) {
-      if (activeAway) drawAwayCanvasBadge(ctx, w, h);
+      const ctxEmpty = canvas.getContext('2d');
+      ctxEmpty.clearRect(0, 0, canvas.width, canvas.height);
+      if (activeAway) drawAwayCanvasBadge(ctxEmpty, canvas.width, canvas.height);
       return;
     }
 
@@ -1185,71 +1637,245 @@
 
     const cur = rp.timeline[lastIdx];
     const next = rp.timeline[lastIdx + 1];
-    let interpX = cur.x;
-    let interpY = cur.y;
-    if (next && next.t > cur.t && next.t - cur.t <= 400) {
-      const ratio = (targetMs - cur.t) / (next.t - cur.t);
-      interpX = cur.x + (next.x - cur.x) * ratio;
-      interpY = cur.y + (next.y - cur.y) * ratio;
+
+    // Dynamic viewport resize check (e.g. mobile address bar collapse or rotation)
+    const targetVw = cur.ui.vw || rp.rawW || 390;
+    const targetVh = cur.ui.vh || rp.rawH || 844;
+    if (targetVw !== rp.rawW || targetVh !== rp.rawH) {
+      rp.rawW = targetVw;
+      rp.rawH = targetVh;
+      const geom = configureStageGeometry(
+        document.getElementById('rp-stage'),
+        ifr,
+        canvas,
+        targetVw,
+        targetVh,
+        620
+      );
+      rp.stageScale = geom.scale;
+    }
+
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Smooth pinch-zoom & pan interpolation
+    let liveZoom = cur.zoom || { scale: 1, ox: 0, oy: 0 };
+    if (next && next.zoom && next.t > cur.t && next.t - cur.t <= 320) {
+      const zr = (targetMs - cur.t) / (next.t - cur.t);
+      liveZoom = {
+        scale: liveZoom.scale + (next.zoom.scale - liveZoom.scale) * zr,
+        ox: liveZoom.ox + (next.zoom.ox - liveZoom.ox) * zr,
+        oy: liveZoom.oy + (next.zoom.oy - liveZoom.oy) * zr,
+      };
+    }
+
+    const zoomBadge = document.getElementById('rp-zoom-badge');
+    if (zoomBadge) {
+      if (liveZoom.scale > 1.03) {
+        zoomBadge.style.display = 'inline-flex';
+        zoomBadge.textContent = `🔍 Zoom: ${liveZoom.scale.toFixed(1)}×`;
+      } else {
+        zoomBadge.style.display = 'none';
+      }
     }
 
     const slideIds = Object.keys(SLIDE_META);
-    const secId = slideIds[cur.mainIdx] || 'slide1';
-    document.getElementById('rp-sec-badge').textContent = `Slide: #${secId}`;
+    const secId = slideIds[cur.ui.mi] || 'slide1';
+    const extraState = cur.ui.fv
+      ? ' · 🖼 Foto'
+      : cur.ui.md === 1
+        ? ' · ✉️ Surat'
+        : cur.ui.vd && cur.ui.vd.split('|')[1] === '1'
+          ? ' · ▶ Video'
+          : '';
+    document.getElementById('rp-sec-badge').textContent = `Slide: #${secId}${extraState}`;
 
-    driveIframeToState(ifr, cur.mainIdx, cur.nestedIdx, cur.uiFlags, 220);
+    driveIframeToFullState(ifr, cur.ui, liveZoom, rp.stageScale, rp.playing ? 220 : 0, rp.playing);
 
-    const trailPts = [];
-    for (let j = Math.max(0, lastIdx - 12); j <= lastIdx; j++) {
-      const f = rp.timeline[j];
-      if (targetMs - f.t <= 900) {
-        trailPts.push({ x: (f.x / 1000) * w, y: (f.y / 1000) * h });
+    // Interpolate pointer/finger head position smoothly along Catmull-Rom curve
+    let cx = (cur.x / 10000) * w;
+    let cy = (cur.y / 10000) * h;
+
+    if (cur.kind === 'click' && (!next || targetMs - cur.t < 240)) {
+      const anchored = resolveAnchoredCanvasPos(cur, ifr, liveZoom, rp.rawW, rp.rawH, w, h);
+      cx = anchored.x;
+      cy = anchored.y;
+    } else if (next && next.t > cur.t && next.t - cur.t <= 400) {
+      const u = (targetMs - cur.t) / (next.t - cur.t);
+      if (cur.strokeId > 0 && next.strokeId === cur.strokeId) {
+        const prevF = lastIdx > 0 && rp.timeline[lastIdx - 1].strokeId === cur.strokeId ? rp.timeline[lastIdx - 1] : cur;
+        const next2F =
+          lastIdx + 2 < rp.timeline.length && rp.timeline[lastIdx + 2].strokeId === cur.strokeId
+            ? rp.timeline[lastIdx + 2]
+            : next;
+        const pt = evalCatmullRomPoint(
+          { x: (prevF.x / 10000) * w, y: (prevF.y / 10000) * h },
+          { x: (cur.x / 10000) * w, y: (cur.y / 10000) * h },
+          { x: (next.x / 10000) * w, y: (next.y / 10000) * h },
+          { x: (next2F.x / 10000) * w, y: (next2F.y / 10000) * h },
+          u
+        );
+        cx = pt.x;
+        cy = pt.y;
+      } else if (next.kind === 'hover' || next.kind === 'pinch') {
+        cx = ((cur.x + (next.x - cur.x) * u) / 10000) * w;
+        cy = ((cur.y + (next.y - cur.y) * u) / 10000) * h;
       }
     }
-    const cx = (interpX / 1000) * w;
-    const cy = (interpY / 1000) * h;
-    trailPts.push({ x: cx, y: cy });
 
-    if (trailPts.length > 1) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(trailPts[0].x, trailPts[0].y);
-      for (let k = 1; k < trailPts.length; k++) {
-        ctx.lineTo(trailPts[k].x, trailPts[k].y);
+    // Group recent movement points into distinct strokes & render smooth Catmull-Rom curves
+    const TRAIL_WINDOW_MS = 1800;
+    const strokeGroups = [];
+    let activeGroup = null;
+
+    for (let j = lastIdx; j >= 0; j--) {
+      const f = rp.timeline[j];
+      if (targetMs - f.t > TRAIL_WINDOW_MS) break;
+    }
+
+    let startScan = lastIdx;
+    while (startScan > 0 && targetMs - rp.timeline[startScan - 1].t <= TRAIL_WINDOW_MS) {
+      startScan--;
+    }
+
+    for (let j = startScan; j <= lastIdx; j++) {
+      const f = rp.timeline[j];
+      if (f.kind !== 'stroke' && f.kind !== 'hover') continue;
+      const isTouchStroke = f.kind === 'stroke' && f.strokeId > 0;
+      const groupKey = isTouchStroke ? `s_${f.strokeId}` : 'hover';
+
+      if (
+        !activeGroup ||
+        activeGroup.key !== groupKey ||
+        (!isTouchStroke && f.t - activeGroup.lastT > 260)
+      ) {
+        activeGroup = {
+          key: groupKey,
+          isTouch: isTouchStroke,
+          strokeId: f.strokeId || 0,
+          lastT: f.t,
+          pts: [],
+        };
+        strokeGroups.push(activeGroup);
       }
-      ctx.strokeStyle = 'rgba(234, 179, 8, 0.45)';
-      ctx.lineWidth = 2.5;
+      const px = (f.x / 10000) * w;
+      const py = (f.y / 10000) * h;
+      const prevPt = activeGroup.pts[activeGroup.pts.length - 1];
+      if (!prevPt || Math.hypot(px - prevPt.x, py - prevPt.y) >= 0.8) {
+        activeGroup.pts.push({ x: px, y: py, t: f.t });
+      }
+      activeGroup.lastT = f.t;
+    }
+
+    // Append interpolated live head to currently active stroke so the curve meets the finger dot smoothly
+    if (
+      strokeGroups.length > 0 &&
+      cur.strokeId > 0 &&
+      strokeGroups[strokeGroups.length - 1].strokeId === cur.strokeId
+    ) {
+      strokeGroups[strokeGroups.length - 1].pts.push({ x: cx, y: cy, t: targetMs });
+      strokeGroups[strokeGroups.length - 1].lastT = targetMs;
+    }
+
+    for (const grp of strokeGroups) {
+      if (grp.pts.length < 2) continue;
+      const age = Math.max(0, targetMs - grp.lastT);
+      const fade = Math.max(0, 1 - age / TRAIL_WINDOW_MS);
+      if (fade <= 0.02) continue;
+
+      ctx.save();
+      drawCatmullRomPath(ctx, grp.pts);
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (grp.isTouch) {
+        ctx.strokeStyle = `rgba(234, 179, 8, ${(0.78 * fade).toFixed(3)})`;
+        ctx.lineWidth = 3.6;
+        ctx.shadowColor = 'rgba(234, 179, 8, 0.45)';
+        ctx.shadowBlur = 6;
+      } else {
+        ctx.strokeStyle = `rgba(234, 179, 8, ${(0.38 * fade).toFixed(3)})`;
+        ctx.lineWidth = 2.2;
+      }
       ctx.stroke();
       ctx.restore();
     }
 
-    for (let j = Math.max(0, lastIdx - 8); j <= lastIdx; j++) {
+    // Render element-anchored click ripples
+    for (let j = startScan; j <= lastIdx; j++) {
       const f = rp.timeline[j];
-      if (f.type === 1) {
+      if (f.kind === 'click') {
         const age = targetMs - f.t;
-        if (age >= 0 && age <= 700) {
-          const p = age / 700;
+        if (age >= 0 && age <= 750) {
+          const p = age / 750;
+          const pos = resolveAnchoredCanvasPos(f, ifr, liveZoom, rp.rawW, rp.rawH, w, h);
           ctx.save();
           ctx.beginPath();
-          ctx.arc((f.x / 1000) * w, (f.y / 1000) * h, 6 + p * 26, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(239, 68, 68, ${1 - p})`;
-          ctx.lineWidth = 2.5;
+          ctx.arc(pos.x, pos.y, 5 + p * 26, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${(1 - p).toFixed(3)})`;
+          ctx.lineWidth = 2.6;
           ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 4 * (1 - p * 0.5), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(239, 68, 68, ${(0.7 * (1 - p)).toFixed(3)})`;
+          ctx.fill();
           ctx.restore();
         }
       }
     }
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
-    ctx.fillStyle = '#eab308';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#090b10';
-    ctx.stroke();
-    ctx.restore();
+    // Render two-finger pinch gesture or single finger/cursor head
+    if (cur.kind === 'pinch' && targetMs - cur.t <= 350) {
+      let x2 = (cur.x2 / 10000) * w;
+      let y2 = (cur.y2 / 10000) * h;
+      if (next && next.kind === 'pinch' && next.t > cur.t && next.t - cur.t <= 350) {
+        const u = (targetMs - cur.t) / (next.t - cur.t);
+        x2 = ((cur.x2 + (next.x2 - cur.x2) * u) / 10000) * w;
+        y2 = ((cur.y2 + (next.y2 - cur.y2) * u) / 10000) * h;
+      }
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (const [fx, fy] of [
+        [cx, cy],
+        [x2, y2],
+      ]) {
+        ctx.beginPath();
+        ctx.arc(fx, fy, 9, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      const touchingNow = Boolean(cur.pressed && (!next || targetMs - cur.t <= 400));
+      ctx.save();
+      if (touchingNow) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(234, 179, 8, 0.22)';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, touchingNow ? 7.5 : 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#eab308';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#090b10';
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (activeAway) {
       drawAwayCanvasBadge(ctx, w, h);
@@ -1318,6 +1944,14 @@
     }
     const btn = document.getElementById('rp-play');
     if (btn) btn.textContent = '▶ Play';
+    try {
+      const ifr = document.getElementById('rp-iframe');
+      if (ifr && ifr.contentDocument) {
+        ifr.contentDocument.querySelectorAll('video').forEach((v) => {
+          if (!v.paused) v.pause();
+        });
+      }
+    } catch (_) {}
   }
 
   function stopLiveStream() {

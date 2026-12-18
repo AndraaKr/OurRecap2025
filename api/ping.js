@@ -42,6 +42,30 @@ function cleanSection(val) {
   return /^[a-zA-Z0-9_-]{1,40}$/.test(s) ? s : 'slide1';
 }
 
+function cleanSelector(val) {
+  if (typeof val !== 'string') return '';
+  return val.replace(/[^a-zA-Z0-9_#.:>()\-\s]/g, '').slice(0, 160).trim();
+}
+
+function sanitizeUiState(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const out = {};
+  if (raw.mi !== undefined) out.mi = Math.round(clamp(raw.mi, 0, 32));
+  if (raw.mp !== undefined) out.mp = Number(clamp(raw.mp, 0, 1).toFixed(4));
+  if (raw.ni !== undefined) out.ni = Math.round(clamp(raw.ni, -1, 100));
+  if (raw.np !== undefined) out.np = Number(clamp(raw.np, 0, 1).toFixed(4));
+  if (raw.ld !== undefined) out.ld = Math.round(clamp(raw.ld, 0, 1));
+  if (raw.ov !== undefined) out.ov = Math.round(clamp(raw.ov, 0, 2));
+  if (raw.mc !== undefined) out.mc = Math.round(clamp(raw.mc, 0, 2));
+  if (raw.md !== undefined) out.md = Math.round(clamp(raw.md, 0, 1));
+  if (raw.ms !== undefined) out.ms = Math.round(clamp(raw.ms, 0, 10000));
+  if (raw.fv !== undefined) out.fv = cleanStr(String(raw.fv || ''), 160);
+  if (raw.vd !== undefined) out.vd = cleanStr(String(raw.vd || ''), 180);
+  if (raw.vw !== undefined) out.vw = Math.round(clamp(raw.vw, 0, 10000));
+  if (raw.vh !== undefined) out.vh = Math.round(clamp(raw.vh, 0, 10000));
+  return Object.keys(out).length > 0 ? out : null;
+}
+
 function buildTelegram(sess) {
   const map =
     sess.lat != null && sess.lon != null
@@ -373,14 +397,21 @@ async function processTelemetry({
         if (!c || typeof c !== 'object') continue;
         const sec = cleanSection(c.sec || sess.lastSection);
         const yRel = Number(clamp(c.yDocPct ?? c.secYPct ?? c.y ?? 0.5, 0, 1).toFixed(4));
-        sess.clicks.push({
+        const clickEntry = {
           xPct: Number(clamp(c.xPct ?? c.x ?? 0.5, 0, 1).toFixed(4)),
           yDocPct: yRel,
           sec,
           secYPct: Number(clamp(c.secYPct ?? yRel, 0, 1).toFixed(4)),
           nestedIdx: Number.isInteger(c.ni) ? clamp(c.ni, -1, 100) : -1,
           t: Math.round(clamp(c.t ?? 0, 0, 86400000)),
-        });
+        };
+        const sel = cleanSelector(c.sel);
+        if (sel) {
+          clickEntry.sel = sel;
+          clickEntry.elRx = Number(clamp(c.elRx ?? 0.5, 0, 1).toFixed(4));
+          clickEntry.elRy = Number(clamp(c.elRy ?? 0.5, 0, 1).toFixed(4));
+        }
+        sess.clicks.push(clickEntry);
       }
     }
     if (Array.isArray(batch.scrollStops)) {
@@ -410,7 +441,7 @@ async function processTelemetry({
     }
     if (Array.isArray(batch.replay) && batch.replay.length > 0) {
       const cleanFrames = [];
-      for (const f of batch.replay.slice(0, 180)) {
+      for (const f of batch.replay.slice(0, 700)) {
         if (!Array.isArray(f) || f.length < 3) continue;
         const type = Number(f[0]);
         const dt = Math.round(clamp(f[1], 0, 600000));
@@ -436,6 +467,47 @@ async function processTelemetry({
             Math.round(clamp(f[2], 0, 32)),
             Math.round(clamp(f[3], -1, 100)),
             Math.round(clamp(f[4] ?? 0, 0, 15)),
+          ]);
+        } else if (type === 3 && f.length >= 5) {
+          const phase = Math.round(clamp(f[2], 0, 4));
+          const x1 = Math.round(clamp(f[3], 0, 10000));
+          const y1 = Math.round(clamp(f[4], 0, 10000));
+          if (phase === 4 && f.length >= 7) {
+            cleanFrames.push([
+              3,
+              dt,
+              4,
+              x1,
+              y1,
+              Math.round(clamp(f[5], 0, 10000)),
+              Math.round(clamp(f[6], 0, 10000)),
+            ]);
+          } else {
+            cleanFrames.push([3, dt, phase, x1, y1]);
+          }
+        } else if (type === 4 && f.length >= 5) {
+          cleanFrames.push([
+            4,
+            dt,
+            Math.round(clamp(f[2], 0, 10000)),
+            Math.round(clamp(f[3], 0, 10000)),
+            cleanSelector(f[4]),
+            Math.round(clamp(f[5] ?? 5000, 0, 10000)),
+            Math.round(clamp(f[6] ?? 5000, 0, 10000)),
+            cleanSection(String(f[7] || sess.lastSection)),
+          ]);
+        } else if (type === 5) {
+          const stObj = sanitizeUiState(f[2]);
+          if (stObj) {
+            cleanFrames.push([5, dt, stObj]);
+          }
+        } else if (type === 6 && f.length >= 5) {
+          cleanFrames.push([
+            6,
+            dt,
+            Math.round(clamp(f[2], 500, 10000)),
+            Math.round(clamp(f[3], -50000, 100000)),
+            Math.round(clamp(f[4], -50000, 100000)),
           ]);
         }
       }

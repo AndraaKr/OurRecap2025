@@ -310,6 +310,9 @@ export async function GET(req) {
             sec: c.sec,
             secYPct: c.secYPct ?? c.yDocPct,
             nestedIdx: c.nestedIdx ?? -1,
+            sel: c.sel || '',
+            elRx: c.elRx,
+            elRy: c.elRy,
             deviceType: s.deviceType || 'mobile',
           });
         }

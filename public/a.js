@@ -52,11 +52,25 @@
 
     var ENDPOINT = '/api/ping';
     var IDLE_CAP_MS = 300000;
+    var MAX_REPLAY_BUF = 680;
     var startedEpoch = Date.now();
     var startedPerf = performance.now();
 
     function clamp01(v) {
       return v < 0 ? 0 : v > 1 ? 1 : v;
+    }
+
+    function toRelAsset(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '';
+      try {
+        var u = new URL(rawUrl, loc.href);
+        if (u.origin === loc.origin) {
+          return u.pathname.replace(/^\/+/, '');
+        }
+        return rawUrl.slice(0, 160);
+      } catch (_) {
+        return rawUrl.replace(/^\/+/, '').slice(0, 160);
+      }
     }
 
     function genSid() {
@@ -164,15 +178,72 @@
     var audioAlive = false;
 
     var lastReplayPerf = startedPerf;
-    var lastMovePerf = 0;
+    var lastStrokePerf = 0;
+    var lastWelfordPerf = 0;
     var prevPxX = null;
     var prevPxY = null;
-    var prevNormX = 500;
-    var prevNormY = 500;
+    var lastX10k = 5000;
+    var lastY10k = 5000;
+    var isDown = false;
+    var activePtrId = null;
+    var inPinch = false;
+    var lastPinchPerf = 0;
+
     var wCount = 0;
     var wMean = 0;
     var wM2 = 0;
-    var lastUiSnap = '';
+
+    var prevUiState = {};
+    var activeVideoStr = '';
+    var lastZoomS = 1000;
+    var lastZoomOx = 0;
+    var lastZoomOy = 0;
+    var lastZoomPerf = 0;
+    var lastSwiperProgPerf = 0;
+
+    function getVv() {
+      var vv = w.visualViewport;
+      if (vv && vv.width > 0 && vv.height > 0) {
+        return {
+          scale: vv.scale || 1,
+          ox: vv.offsetLeft || 0,
+          oy: vv.offsetTop || 0,
+          w: vv.width,
+          h: vv.height,
+        };
+      }
+      return {
+        scale: 1,
+        ox: 0,
+        oy: 0,
+        w: w.innerWidth || 1,
+        h: w.innerHeight || 1,
+      };
+    }
+
+    function toVis10k(clientX, clientY) {
+      var vv = getVv();
+      var rx = clamp01((clientX - vv.ox) / (vv.w || 1));
+      var ry = clamp01((clientY - vv.oy) / (vv.h || 1));
+      return [Math.round(rx * 10000), Math.round(ry * 10000), rx, ry];
+    }
+
+    function pushReplayTuple(tuple) {
+      if (pendingReplay.length < MAX_REPLAY_BUF) {
+        pendingReplay.push(tuple);
+        hasDirtyData = true;
+      }
+      if (pendingReplay.length >= 480 && performance.now() - lastSentPerf >= 1400) {
+        flushBatch(false);
+      }
+    }
+
+    function nextReplayDt(nowP) {
+      var t = nowP !== undefined ? nowP : performance.now();
+      var dt = Math.max(0, Math.round(t - lastReplayPerf));
+      lastReplayPerf = t;
+      return dt;
+    }
 
     function getMainSlides() {
       return Array.prototype.slice.call(
@@ -206,51 +277,187 @@
       var secId = (el && el.id) || 'slide1';
       var nestedEl = el ? el.querySelector('.nestedSwiper') : null;
       var nestedSw = nestedEl && nestedEl.swiper ? nestedEl.swiper : null;
-      var nestedIdx = nestedSw && typeof nestedSw.activeIndex === 'number' ? nestedSw.activeIndex : -1;
+      var nestedIdx =
+        nestedSw && typeof nestedSw.activeIndex === 'number' ? nestedSw.activeIndex : -1;
       var nestedTotal = nestedSw && nestedSw.slides ? nestedSw.slides.length : 0;
+      var mainProg = sw && typeof sw.progress === 'number' ? Number(clamp01(sw.progress).toFixed(4)) : 0;
+      var nestedProg =
+        nestedSw && typeof nestedSw.progress === 'number'
+          ? Number(clamp01(nestedSw.progress).toFixed(4))
+          : 0;
       return {
         slides: slides,
         total: total,
         idx: idx,
+        mainProg: mainProg,
         el: el,
         secId: secId,
         nestedEl: nestedEl,
         nestedSw: nestedSw,
         nestedIdx: nestedIdx,
         nestedTotal: nestedTotal,
+        nestedProg: nestedProg,
       };
     }
 
-    function getUiFlags() {
-      var flags = 0;
-      var ov = d.getElementById('overlay');
-      if (!ov || ov.classList.contains('hide-overlay') || ov.style.display === 'none') {
-        flags |= 1;
+    function buildTargetAnchor(rawTarget, clientX, clientY) {
+      try {
+        if (!rawTarget || rawTarget.nodeType !== 1) return null;
+        var anchor =
+          (rawTarget.closest &&
+            rawTarget.closest(
+              'button, a, img, video, .play-overlay, .letter-teaser, .close-modal, .close-full, #music-control, .nested-nav, .swiper-pagination-bullet, .stat-card, .card'
+            )) ||
+          rawTarget;
+        if (!anchor || anchor === d.body || anchor === d.documentElement) return null;
+
+        var rect = anchor.getBoundingClientRect();
+        var vw = w.innerWidth || 1;
+        var vh = w.innerHeight || 1;
+        if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+        if (rect.width >= vw * 0.96 && rect.height >= vh * 0.96 && anchor.classList.contains('swiper-slide')) {
+          return null;
+        }
+
+        var parts = [];
+        var cur = anchor;
+        var depth = 0;
+        var foundId = false;
+        while (cur && cur.nodeType === 1 && cur !== d.body && cur !== d.documentElement && depth < 9) {
+          if (cur.id && /^[a-zA-Z0-9_-]+$/.test(cur.id)) {
+            parts.unshift('#' + cur.id);
+            foundId = true;
+            break;
+          }
+          var parent = cur.parentElement;
+          if (!parent) break;
+          var idx = 1;
+          var sib = cur.previousElementSibling;
+          while (sib) {
+            idx++;
+            sib = sib.previousElementSibling;
+          }
+          parts.unshift(cur.tagName.toLowerCase() + ':nth-child(' + idx + ')');
+          cur = parent;
+          depth++;
+        }
+        if (!foundId && cur === d.body) {
+          parts.unshift('body');
+        }
+        var sel = parts.join('>');
+        if (!sel || sel.length > 160) return null;
+
+        var elRx = clamp01((clientX - rect.left) / rect.width);
+        var elRy = clamp01((clientY - rect.top) / rect.height);
+        return {
+          sel: sel,
+          elRx: Number(elRx.toFixed(4)),
+          elRy: Number(elRy.toFixed(4)),
+          elRx10k: Math.round(elRx * 10000),
+          elRy10k: Math.round(elRy * 10000),
+        };
+      } catch (_) {
+        return null;
       }
-      var mod = d.getElementById('m');
-      if (mod && (mod.classList.contains('open') || mod.style.display === 'flex')) {
-        flags |= 2;
-      }
-      var fv = d.getElementById('fullView');
-      if (fv && fv.style.display === 'flex') {
-        flags |= 4;
-      }
-      return flags;
     }
 
-    function pushReplayState(force) {
+    function readFullUiState() {
       var info = getActiveSlideInfo();
-      var flags = getUiFlags();
-      var snap = info.idx + ':' + info.nestedIdx + ':' + flags;
-      if (!force && snap === lastUiSnap) return;
-      lastUiSnap = snap;
-      var nowP = performance.now();
-      var dt = Math.max(0, Math.round(nowP - lastReplayPerf));
-      lastReplayPerf = nowP;
-      if (pendingReplay.length < 180) {
-        pendingReplay.push([2, dt, info.idx, info.nestedIdx, flags]);
-        hasDirtyData = true;
+      var ldEl = d.getElementById('loader-wrapper');
+      var ld =
+        !ldEl || ldEl.classList.contains('loader-hidden') || ldEl.style.display === 'none' ? 1 : 0;
+
+      var ovEl = d.getElementById('overlay');
+      var ov = 0;
+      if (!ovEl || ovEl.style.display === 'none') ov = 2;
+      else if (ovEl.classList.contains('hide-overlay')) ov = 1;
+
+      var mcEl = d.getElementById('music-control');
+      var bgAudio = d.getElementById('bgMusic');
+      var mc = 0;
+      if (mcEl && mcEl.style.display === 'block') {
+        mc = (bgAudio && bgAudio.paused) || (mcEl.textContent || '').indexOf('🔇') !== -1 ? 2 : 1;
       }
+
+      var modEl = d.getElementById('m');
+      var md =
+        modEl && (modEl.classList.contains('open') || modEl.style.display === 'flex') ? 1 : 0;
+      var ms = 0;
+      if (md === 1 && modEl) {
+        var paper = modEl.querySelector('.modal-paper');
+        if (paper && paper.scrollHeight > paper.clientHeight) {
+          ms = Math.round(
+            clamp01(paper.scrollTop / (paper.scrollHeight - paper.clientHeight)) * 10000
+          );
+        }
+      }
+
+      var fvEl = d.getElementById('fullView');
+      var imgFull = d.getElementById('imgFull');
+      var fv = '';
+      if (fvEl && fvEl.style.display === 'flex' && imgFull) {
+        var rawSrc = imgFull.getAttribute('src') || imgFull.src || '';
+        if (rawSrc) fv = toRelAsset(rawSrc);
+      }
+
+      return {
+        mi: info.idx,
+        mp: info.mainProg,
+        ni: info.nestedIdx,
+        np: info.nestedProg,
+        ld: ld,
+        ov: ov,
+        mc: mc,
+        md: md,
+        ms: ms,
+        fv: fv,
+        vd: activeVideoStr,
+        vw: w.innerWidth || 0,
+        vh: w.innerHeight || 0,
+      };
+    }
+
+    function pushReplayState(forceFull) {
+      try {
+        var cur = readFullUiState();
+        var delta = {};
+        var changed = false;
+        var keys = ['mi', 'mp', 'ni', 'np', 'ld', 'ov', 'mc', 'md', 'ms', 'fv', 'vd', 'vw', 'vh'];
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          if (forceFull || prevUiState[k] !== cur[k]) {
+            delta[k] = cur[k];
+            prevUiState[k] = cur[k];
+            changed = true;
+          }
+        }
+        if (!changed) return;
+        pushReplayTuple([5, nextReplayDt(), delta]);
+      } catch (_) {}
+    }
+
+    function recordZoomIfChanged(force) {
+      try {
+        var nowP = performance.now();
+        if (!force && nowP - lastZoomPerf < 24) return;
+        var vv = getVv();
+        var s1000 = Math.round((vv.scale || 1) * 1000);
+        var ox10 = Math.round((vv.ox || 0) * 10);
+        var oy10 = Math.round((vv.oy || 0) * 10);
+        if (
+          !force &&
+          Math.abs(s1000 - lastZoomS) < 5 &&
+          Math.abs(ox10 - lastZoomOx) < 5 &&
+          Math.abs(oy10 - lastZoomOy) < 5
+        ) {
+          return;
+        }
+        lastZoomPerf = nowP;
+        lastZoomS = s1000;
+        lastZoomOx = ox10;
+        lastZoomOy = oy10;
+        pushReplayTuple([6, nextReplayDt(nowP), s1000, ox10, oy10]);
+      } catch (_) {}
     }
 
     function markViewAndDepth(info) {
@@ -362,6 +569,7 @@
         lastInputPerf = nowP;
         commitDwellSlice(nowP);
         finalizeStop(nowP);
+        activeVideoStr = '';
         var info = getActiveSlideInfo();
         markViewAndDepth(info);
         beginStopForCurrent(nowP);
@@ -375,6 +583,15 @@
         lastInputPerf = nowP;
         finalizeStop(nowP);
         beginStopForCurrent(nowP);
+        pushReplayState(false);
+      } catch (_) {}
+    }
+
+    function onSwiperLiveProgress() {
+      try {
+        var nowP = performance.now();
+        if (nowP - lastSwiperProgPerf < 55) return;
+        lastSwiperProgPerf = nowP;
         pushReplayState(false);
       } catch (_) {}
     }
@@ -434,7 +651,7 @@
             clicks: pendingClicks.splice(0, 60),
             scrollStops: pendingStops.splice(0, 40),
             cursorVar: cursorVar,
-            replay: pendingReplay.splice(0, 160),
+            replay: pendingReplay.splice(0, 650),
           },
         };
 
@@ -532,7 +749,52 @@
       }
     }
 
-    function attachAudioHeartbeat() {
+    function recordWelfordSpeed(clientX, clientY, nowP) {
+      if (nowP - lastWelfordPerf < 80) return;
+      var dtW = lastWelfordPerf > 0 ? nowP - lastWelfordPerf : 80;
+      lastWelfordPerf = nowP;
+      if (prevPxX !== null && dtW > 0 && dtW < 2500) {
+        var dist = Math.hypot(clientX - prevPxX, clientY - prevPxY);
+        var speed = dist / dtW;
+        wCount += 1;
+        var delta = speed - wMean;
+        wMean += delta / wCount;
+        wM2 += delta * (speed - wMean);
+      }
+      prevPxX = clientX;
+      prevPxY = clientY;
+    }
+
+    function emitStrokePoint(phase, clientX, clientY, nowP, forceImmediate) {
+      var v = toVis10k(clientX, clientY);
+      var x10k = v[0];
+      var y10k = v[1];
+      lastPos.x = Number(v[2].toFixed(4));
+      lastPos.y = Number(v[3].toFixed(4));
+      lastPos.sec = activeSec;
+      lastInputPerf = nowP;
+
+      recordWelfordSpeed(clientX, clientY, nowP);
+
+      if (!forceImmediate) {
+        var minGapMs = phase === 2 ? 16 : 34;
+        var minDist10k = phase === 2 ? 10 : 28;
+        if (nowP - lastStrokePerf < minGapMs) return;
+        if (
+          Math.abs(x10k - lastX10k) < minDist10k &&
+          Math.abs(y10k - lastY10k) < minDist10k
+        ) {
+          return;
+        }
+      }
+
+      lastStrokePerf = nowP;
+      lastX10k = x10k;
+      lastY10k = y10k;
+      pushReplayTuple([3, nextReplayDt(nowP), phase, x10k, y10k]);
+    }
+
+    function attachDomAndMediaObservers() {
       try {
         var audios = d.querySelectorAll('audio');
         for (var i = 0; i < audios.length; i++) {
@@ -540,20 +802,108 @@
             if (!a.paused && !a.ended) audioAlive = true;
             a.addEventListener('play', function () {
               audioAlive = true;
+              pushReplayState(false);
             });
             a.addEventListener('pause', function () {
               audioAlive = false;
+              pushReplayState(false);
             });
             a.addEventListener('ended', function () {
               audioAlive = false;
+              pushReplayState(false);
             });
           })(audios[i]);
         }
       } catch (_) {}
+
+      try {
+        var videos = d.querySelectorAll('video');
+        for (var vIdx = 0; vIdx < videos.length; vIdx++) {
+          (function (vid) {
+            var syncVid = function () {
+              try {
+                var src = toRelAsset(vid.getAttribute('src') || vid.currentSrc || '');
+                if (!src) return;
+                activeVideoStr =
+                  src + '|' + (vid.paused ? '0' : '1') + '|' + (vid.currentTime || 0).toFixed(2);
+                pushReplayState(false);
+              } catch (_) {}
+            };
+            vid.addEventListener('play', syncVid);
+            vid.addEventListener('pause', syncVid);
+            vid.addEventListener('seeked', syncVid);
+            vid.addEventListener('ended', syncVid);
+          })(videos[vIdx]);
+        }
+      } catch (_) {}
+
+      try {
+        var paper = d.querySelector('#m .modal-paper');
+        if (paper) {
+          var lastPaperPerf = 0;
+          paper.addEventListener(
+            'scroll',
+            function () {
+              var nowP = performance.now();
+              if (nowP - lastPaperPerf < 45) return;
+              lastPaperPerf = nowP;
+              pushReplayState(false);
+            },
+            { passive: true }
+          );
+        }
+      } catch (_) {}
+
+      try {
+        if (typeof MutationObserver === 'function') {
+          var mo = new MutationObserver(function () {
+            pushReplayState(false);
+          });
+          var watchIds = ['loader-wrapper', 'overlay', 'music-control', 'fullView', 'imgFull', 'm'];
+          for (var k = 0; k < watchIds.length; k++) {
+            var node = d.getElementById(watchIds[k]);
+            if (node) {
+              mo.observe(node, {
+                attributes: true,
+                attributeFilter: ['style', 'class', 'src'],
+                childList: watchIds[k] === 'music-control',
+              });
+            }
+          }
+        }
+      } catch (_) {}
+
+      try {
+        if (w.visualViewport) {
+          w.visualViewport.addEventListener(
+            'resize',
+            function () {
+              recordZoomIfChanged(false);
+            },
+            { passive: true }
+          );
+          w.visualViewport.addEventListener(
+            'scroll',
+            function () {
+              recordZoomIfChanged(false);
+            },
+            { passive: true }
+          );
+        }
+        w.addEventListener(
+          'resize',
+          function () {
+            pushReplayState(false);
+            recordZoomIfChanged(false);
+          },
+          { passive: true }
+        );
+      } catch (_) {}
     }
 
     function attachListeners() {
-      attachAudioHeartbeat();
+      attachDomAndMediaObservers();
+
       d.addEventListener(
         'click',
         function (e) {
@@ -568,96 +918,68 @@
             var rh = rect.height || w.innerHeight || 1;
             var xPct = Number(clamp01((e.clientX - rect.left) / rw).toFixed(4));
             var yRel = Number(clamp01((e.clientY - rect.top) / rh).toFixed(4));
-            lastPos.x = xPct;
-            lastPos.y = yRel;
+
+            var anchorInfo = buildTargetAnchor(e.target, e.clientX, e.clientY);
+            var v10k = toVis10k(e.clientX, e.clientY);
+            lastPos.x = Number(v10k[2].toFixed(4));
+            lastPos.y = Number(v10k[3].toFixed(4));
             lastPos.sec = info.secId;
 
             if (pendingClicks.length < 120) {
-              pendingClicks.push({
+              var cObj = {
                 xPct: xPct,
                 yDocPct: yRel,
                 sec: info.secId,
                 secYPct: yRel,
                 ni: info.nestedIdx,
                 t: Date.now() - startedEpoch,
-              });
+              };
+              if (anchorInfo) {
+                cObj.sel = anchorInfo.sel;
+                cObj.elRx = anchorInfo.elRx;
+                cObj.elRy = anchorInfo.elRy;
+              }
+              pendingClicks.push(cObj);
             }
 
-            var dt = Math.max(0, Math.round(nowP - lastReplayPerf));
-            lastReplayPerf = nowP;
-            var xNorm = Math.round(clamp01(e.clientX / (w.innerWidth || 1)) * 1000);
-            var yNorm = Math.round(clamp01(e.clientY / (w.innerHeight || 1)) * 1000);
-            prevNormX = xNorm;
-            prevNormY = yNorm;
-            if (pendingReplay.length < 180) {
-              pendingReplay.push([1, dt, xNorm, yNorm, info.secId]);
-            }
-            hasDirtyData = true;
+            lastX10k = v10k[0];
+            lastY10k = v10k[1];
+            pushReplayTuple([
+              4,
+              nextReplayDt(nowP),
+              v10k[0],
+              v10k[1],
+              anchorInfo ? anchorInfo.sel : '',
+              anchorInfo ? anchorInfo.elRx10k : 5000,
+              anchorInfo ? anchorInfo.elRy10k : 5000,
+              info.secId,
+            ]);
+
             setTimeout(function () {
               try {
                 pushReplayState(false);
               } catch (_) {}
-            }, 140);
+            }, 60);
           } catch (_) {}
         },
         true
       );
 
-      var onPointerSample = function (clientX, clientY) {
-        var nowP = performance.now();
-        if (nowP - lastMovePerf < 100) return;
-        var dtMove = lastMovePerf > 0 ? nowP - lastMovePerf : 100;
-        lastMovePerf = nowP;
-        lastInputPerf = nowP;
-
-        if (prevPxX !== null && dtMove > 0 && dtMove < 2500) {
-          var dist = Math.hypot(clientX - prevPxX, clientY - prevPxY);
-          var speed = dist / dtMove;
-          wCount += 1;
-          var delta = speed - wMean;
-          wMean += delta / wCount;
-          wM2 += delta * (speed - wMean);
-        }
-        prevPxX = clientX;
-        prevPxY = clientY;
-
-        var rx = clamp01(clientX / (w.innerWidth || 1));
-        var ry = clamp01(clientY / (w.innerHeight || 1));
-        lastPos.x = Number(rx.toFixed(4));
-        lastPos.y = Number(ry.toFixed(4));
-        lastPos.sec = activeSec;
-
-        var nx = Math.round(rx * 1000);
-        var ny = Math.round(ry * 1000);
-        var dx = nx - prevNormX;
-        var dy = ny - prevNormY;
-        if (dx === 0 && dy === 0) return;
-        prevNormX = nx;
-        prevNormY = ny;
-
-        var dtFrame = Math.max(0, Math.round(nowP - lastReplayPerf));
-        lastReplayPerf = nowP;
-        if (pendingReplay.length < 180) {
-          pendingReplay.push([0, dtFrame, dx, dy]);
-          hasDirtyData = true;
-        }
-      };
-
+      // Multi-touch pinch capture (2 fingers)
       d.addEventListener(
-        'pointermove',
+        'touchstart',
         function (e) {
           try {
-            onPointerSample(e.clientX, e.clientY);
-          } catch (_) {}
-        },
-        { passive: true }
-      );
-
-      d.addEventListener(
-        'mousemove',
-        function (e) {
-          try {
-            onPointerSample(e.clientX, e.clientY);
+            if (e.touches && e.touches.length >= 2) {
+              inPinch = true;
+              isDown = false;
+              var nowP = performance.now();
+              var p1 = toVis10k(e.touches[0].clientX, e.touches[0].clientY);
+              var p2 = toVis10k(e.touches[1].clientX, e.touches[1].clientY);
+              lastPinchPerf = nowP;
+              pushReplayTuple([3, nextReplayDt(nowP), 4, p1[0], p1[1], p2[0], p2[1]]);
+              recordZoomIfChanged(true);
+            }
           } catch (_) {}
         },
         { passive: true }
@@ -667,18 +989,143 @@
         'touchmove',
         function (e) {
           try {
-            if (e.touches && e.touches[0]) {
-              onPointerSample(e.touches[0].clientX, e.touches[0].clientY);
+            if (e.touches && e.touches.length >= 2) {
+              inPinch = true;
+              var nowP = performance.now();
+              if (nowP - lastPinchPerf >= 24) {
+                lastPinchPerf = nowP;
+                var p1 = toVis10k(e.touches[0].clientX, e.touches[0].clientY);
+                var p2 = toVis10k(e.touches[1].clientX, e.touches[1].clientY);
+                pushReplayTuple([3, nextReplayDt(nowP), 4, p1[0], p1[1], p2[0], p2[1]]);
+              }
+              recordZoomIfChanged(false);
             }
           } catch (_) {}
         },
         { passive: true }
       );
 
+      d.addEventListener(
+        'touchend',
+        function (e) {
+          try {
+            if (inPinch && (!e.touches || e.touches.length < 2)) {
+              inPinch = false;
+              recordZoomIfChanged(true);
+            }
+          } catch (_) {}
+        },
+        { passive: true }
+      );
+
+      if (w.PointerEvent) {
+        d.addEventListener(
+          'pointerdown',
+          function (e) {
+            try {
+              if (inPinch) return;
+              if (activePtrId !== null && activePtrId !== e.pointerId) return;
+              activePtrId = e.pointerId;
+              isDown = true;
+              emitStrokePoint(1, e.clientX, e.clientY, performance.now(), true);
+            } catch (_) {}
+          },
+          { passive: true }
+        );
+
+        d.addEventListener(
+          'pointermove',
+          function (e) {
+            try {
+              if (inPinch) return;
+              if (isDown && activePtrId !== null && e.pointerId !== activePtrId) return;
+              var list =
+                isDown && typeof e.getCoalescedEvents === 'function'
+                  ? e.getCoalescedEvents()
+                  : null;
+              if (list && list.length > 1) {
+                for (var i = 0; i < list.length; i++) {
+                  var ce = list[i];
+                  var tp = ce.timeStamp && ce.timeStamp > 0 ? ce.timeStamp : performance.now();
+                  emitStrokePoint(2, ce.clientX, ce.clientY, tp, false);
+                }
+              } else {
+                emitStrokePoint(isDown ? 2 : 0, e.clientX, e.clientY, performance.now(), false);
+              }
+            } catch (_) {}
+          },
+          { passive: true }
+        );
+
+        var onPtrEnd = function (e) {
+          try {
+            if (activePtrId !== null && e.pointerId !== activePtrId) return;
+            if (isDown) {
+              isDown = false;
+              activePtrId = null;
+              emitStrokePoint(3, e.clientX, e.clientY, performance.now(), true);
+            } else {
+              activePtrId = null;
+            }
+          } catch (_) {}
+        };
+        d.addEventListener('pointerup', onPtrEnd, { passive: true });
+        d.addEventListener('pointercancel', onPtrEnd, { passive: true });
+      } else {
+        d.addEventListener(
+          'touchstart',
+          function (e) {
+            try {
+              if (!inPinch && e.touches && e.touches.length === 1) {
+                isDown = true;
+                emitStrokePoint(1, e.touches[0].clientX, e.touches[0].clientY, performance.now(), true);
+              }
+            } catch (_) {}
+          },
+          { passive: true }
+        );
+        d.addEventListener(
+          'touchmove',
+          function (e) {
+            try {
+              if (!inPinch && e.touches && e.touches.length === 1) {
+                emitStrokePoint(2, e.touches[0].clientX, e.touches[0].clientY, performance.now(), false);
+              }
+            } catch (_) {}
+          },
+          { passive: true }
+        );
+        d.addEventListener(
+          'touchend',
+          function (e) {
+            try {
+              if (isDown) {
+                isDown = false;
+                var t = (e.changedTouches && e.changedTouches[0]) || null;
+                if (t) emitStrokePoint(3, t.clientX, t.clientY, performance.now(), true);
+              }
+            } catch (_) {}
+          },
+          { passive: true }
+        );
+        d.addEventListener(
+          'mousemove',
+          function (e) {
+            try {
+              emitStrokePoint(e.buttons ? 2 : 0, e.clientX, e.clientY, performance.now(), false);
+            } catch (_) {}
+          },
+          { passive: true }
+        );
+      }
+
       d.addEventListener('visibilitychange', function () {
         try {
           var nowP = performance.now();
           if (d.visibilityState === 'hidden') {
+            isDown = false;
+            activePtrId = null;
+            inPinch = false;
             flushBatch(true);
             dwellAnchor = 0;
             beginAway();
@@ -687,6 +1134,8 @@
             lastInputPerf = nowP;
             dwellAnchor = nowP;
             beginStopForCurrent(nowP);
+            pushReplayState(false);
+            recordZoomIfChanged(false);
           }
         } catch (_) {}
       });
@@ -714,6 +1163,7 @@
           mainSw.__ob = 1;
           mainSw.on('slideChange', onMainSlideTransition);
           mainSw.on('slideChangeTransitionEnd', onMainSlideTransition);
+          mainSw.on('progress', onSwiperLiveProgress);
         }
         var nestedNodes = d.querySelectorAll('.nestedSwiper');
         for (var i = 0; i < nestedNodes.length; i++) {
@@ -722,6 +1172,7 @@
             nsw.__ob = 1;
             nsw.on('slideChange', onNestedSlideTransition);
             nsw.on('transitionEnd', onNestedSlideTransition);
+            nsw.on('progress', onSwiperLiveProgress);
           }
         }
       } catch (_) {}
@@ -769,6 +1220,7 @@
           markViewAndDepth(info);
           beginStopForCurrent(performance.now());
           pushReplayState(true);
+          recordZoomIfChanged(true);
 
           var theme =
             w.matchMedia && w.matchMedia('(prefers-color-scheme: light)').matches
@@ -805,7 +1257,7 @@
                 views: pendingViews.splice(0, 32),
                 maxDepth: maxDepth,
                 lastSection: info.secId,
-                replay: pendingReplay.splice(0, 32),
+                replay: pendingReplay.splice(0, 64),
               },
             },
             false
@@ -819,7 +1271,7 @@
           hookSwipers(0);
           setInterval(function () {
             flushBatch(false);
-          }, 4000);
+          }, 3500);
         } catch (_) {}
       });
     }
