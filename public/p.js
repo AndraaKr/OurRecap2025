@@ -30,6 +30,9 @@
     mapLayer: null,
     es: null,
     online: [],
+    offline: [],
+    liveMeta: new Map(),
+    offlineMap: new Map(),
     hmMode: 'both',
     hmViewport: 'mobile',
     hmSlideIdx: 0,
@@ -81,11 +84,17 @@
     return `${mm}:${ss}`;
   }
 
-  function fmtDurShort(ms, secSuffix = 's') {
-    const totalSec = Math.max(0, Math.round((Number(ms) || 0) / 1000));
-    const m = Math.floor(totalSec / 60);
-    const s = totalSec % 60;
-    return `${m}m ${s}${secSuffix}`;
+  function fmtAwayClock(totalSec) {
+    const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+    if (s < 60) return `${s}d`;
+    const m = Math.floor(s / 60);
+    if (m < 60) {
+      const rem = String(s % 60).padStart(2, '0');
+      return `${m}m ${rem}d`;
+    }
+    const h = Math.floor(m / 60);
+    const remM = String(m % 60).padStart(2, '0');
+    return `${h}j ${remM}m`;
   }
 
   function wxText(wx) {
@@ -229,10 +238,6 @@
                   <option value="mobile">Viewport Mobile (390×844)</option>
                   <option value="desktop">Viewport Desktop (1280×720)</option>
                 </select>
-                <label class="chip-toggle active" id="hm-away-wrap">
-                  <input id="hm-away-cb" type="checkbox" checked style="accent-color:#5a8cff">
-                  Tampilkan aktivitas di luar tab
-                </label>
               </div>
               <div class="controls">
                 <label class="btn-ctrl" style="cursor:pointer">
@@ -242,6 +247,15 @@
                 <button id="hm-clear-bg" class="btn-ctrl" type="button" style="display:none">Pakai Live Preview</button>
                 <span id="hm-stats" class="v-sub">0 titik</span>
               </div>
+            </div>
+            <div class="hm-legend">
+              <span class="hm-legend-item"><span class="hm-swatch hm-swatch-click"></span>Klik</span>
+              <span class="hm-legend-item"><span class="hm-swatch hm-swatch-stop"></span>Scroll-stop (&gt;1d)</span>
+              <span id="hm-legend-away" class="hm-legend-item"><span class="hm-swatch hm-swatch-away"></span>di luar tab</span>
+              <label class="hm-legend-toggle">
+                <input id="hm-away-cb" type="checkbox" checked style="accent-color:#5b8cff">
+                Tampilkan aktivitas di luar tab
+              </label>
             </div>
             <div class="stage-wrap">
               <div id="hm-stage" class="device-stage">
@@ -261,6 +275,10 @@
                 <div id="rp-meta" class="v-sub">Pilih tombol "▶ Replay" pada daftar kunjungan untuk memutar rekaman sesi.</div>
               </div>
               <div class="controls">
+                <div id="rp-detail-chips" class="detail-chips" style="display:none">
+                  <span class="detail-chip">Total di luar tab: <strong id="rp-chip-away-total">0d</strong></span>
+                  <span class="detail-chip">Jumlah keluar tab: <strong id="rp-chip-away-count">0×</strong></span>
+                </div>
                 <span id="rp-sec-badge" class="badge">Slide: -</span>
               </div>
             </div>
@@ -276,7 +294,7 @@
               <button id="rp-play" class="btn-ctrl btn-primary" type="button">▶ Play</button>
               <span id="rp-time" class="v-sub" style="min-width:92px;font-variant-numeric:tabular-nums">00:00 / 00:00</span>
               <div class="seek-wrap">
-                <div id="rp-away-track" class="away-timeline-track"></div>
+                <div id="rp-away-layer" class="replay-away-layer"></div>
                 <input id="rp-seek" class="seek-input" type="range" min="0" max="1000" value="0">
               </div>
               <select id="rp-speed" class="sel-ctrl">
@@ -287,7 +305,7 @@
               </select>
               <label class="chip-toggle active" id="rp-skip-wrap">
                 <input id="rp-skip" type="checkbox" checked style="display:none">
-                Skip Idle (&gt;5d)
+                Lewati jeda
               </label>
             </div>
           </div>
@@ -398,7 +416,8 @@
 
     document.getElementById('hm-away-cb').addEventListener('change', (e) => {
       state.hmShowAway = e.target.checked;
-      document.getElementById('hm-away-wrap').classList.toggle('active', state.hmShowAway);
+      const leg = document.getElementById('hm-legend-away');
+      if (leg) leg.classList.toggle('dimmed', !state.hmShowAway);
       drawHeatmapCanvas();
     });
 
@@ -583,7 +602,12 @@
         const retCls = v.visitNum > 1 ? ' badge-return' : '';
         const scoreCls =
           v.engagementScore >= 60 ? ' badge-score-hi' : v.engagementScore >= 30 ? ' badge-score-mid' : '';
-        const awayLabel = `Total di luar tab: ${fmtDurShort(v.awayMs || 0, 's')}`;
+        const segCount = Array.isArray(v.awaySegments) ? v.awaySegments.length : 0;
+        const awayMs = Number(v.awayMs) || 0;
+        const awayFooterHtml =
+          segCount > 0 && awayMs > 3000
+            ? `<div class="visit-away-footer">di luar tab: ${esc(fmtAwayClock(Math.round(awayMs / 1000)))} · ${segCount}×</div>`
+            : '';
 
         return `
           <div class="visit-row">
@@ -598,8 +622,9 @@
                 ${v.isBot ? '<span class="badge">Bot</span>' : ''}
               </div>
               <div class="v-sub">
-                ${esc(v.localTimeStr || '-')} · ${esc(relTime(v.openedAt))} · fp:${esc(v.fpShort)} · ${esc(awayLabel)}
+                ${esc(v.localTimeStr || '-')} · ${esc(relTime(v.openedAt))} · fp:${esc(v.fpShort)}
               </div>
+              ${awayFooterHtml}
             </div>
             <div class="v-main">
               <div style="font-size:0.84rem;font-weight:600">${esc(v.deviceModel)}</div>
@@ -644,8 +669,14 @@
         pauseReplay();
         state.replay.sid = '';
         state.replay.timeline = [];
+        state.replay.awayRanges = [];
+        renderAwayTimelineBlocks();
+        const chipsWrap = document.getElementById('rp-detail-chips');
+        if (chipsWrap) chipsWrap.style.display = 'none';
         document.getElementById('rp-meta').textContent = 'Sesi ini telah dihapus.';
       }
+      state.offlineMap.delete(sid);
+      state.liveMeta.delete(sid);
       await loadOverview();
     } catch (_) {}
   }
@@ -668,7 +699,14 @@
       pauseReplay();
       state.replay.sid = '';
       state.replay.timeline = [];
+      state.replay.awayRanges = [];
+      renderAwayTimelineBlocks();
+      const chipsWrap = document.getElementById('rp-detail-chips');
+      if (chipsWrap) chipsWrap.style.display = 'none';
       state.online = [];
+      state.offline = [];
+      state.offlineMap.clear();
+      state.liveMeta.clear();
       renderLiveBanner();
       await loadOverview();
     } catch (_) {}
@@ -916,7 +954,7 @@
     // 2) Away ticks layer (AFTER clicks, BELOW scroll-stops)
     if (awayPts.length) {
       ctx.save();
-      ctx.fillStyle = 'rgba(90,140,255,0.22)';
+      ctx.fillStyle = 'rgba(91,140,255,.22)';
       for (const p of awayPts) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
@@ -1031,11 +1069,21 @@
 
     const place = sess.placeLabel || sess.city || sess.country || 'Unknown';
     const ispPart = sess.isp ? ` · ISP: ${sess.isp}` : '';
-    const awayPart = sess.awayMs ? ` · Total di luar tab: ${fmtDurShort(sess.awayMs, 's')}` : '';
     document.getElementById('rp-title').textContent =
       `Replay · ${place} · ${sess.deviceModel} (Kunjungan ke-${sess.visitNum})`;
     document.getElementById('rp-meta').textContent =
-      `${sess.localTimeStr || '-'}${ispPart} · Viewport ${rawW}×${rawH} · ${timeline.length} event frame · Skor ${sess.engagementScore}${awayPart}`;
+      `${sess.localTimeStr || '-'}${ispPart} · Viewport ${rawW}×${rawH} · ${timeline.length} event frame · Skor ${sess.engagementScore}`;
+
+    const chipsWrap = document.getElementById('rp-detail-chips');
+    if (chipsWrap) {
+      const segs = Array.isArray(sess.awaySegments) ? sess.awaySegments : [];
+      const totalAwayMs = Number(sess.awayMs) || 0;
+      chipsWrap.style.display = 'inline-flex';
+      document.getElementById('rp-chip-away-total').textContent = fmtAwayClock(
+        Math.round(totalAwayMs / 1000)
+      );
+      document.getElementById('rp-chip-away-count').textContent = `${segs.length}×`;
+    }
 
     ensurePreviewIframe('rp-iframe', () => {
       applyReplayFrameAt(0);
@@ -1044,24 +1092,62 @@
   }
 
   function renderAwayTimelineBlocks() {
-    const track = document.getElementById('rp-away-track');
-    if (!track) return;
+    const layer = document.getElementById('rp-away-layer');
+    if (!layer) return;
     const rp = state.replay;
     const ranges = rp.awayRanges || [];
     if (!ranges.length || !rp.durationMs) {
-      track.classList.remove('has-away');
-      track.innerHTML = '';
+      layer.innerHTML = '';
       return;
     }
-    track.classList.add('has-away');
-    track.innerHTML = ranges
+    layer.innerHTML = ranges
       .map((r) => {
         const leftPct = Math.min(99, Math.max(0, (r.startMs / rp.durationMs) * 100));
-        const widthPct = Math.max(2, Math.min(100 - leftPct, ((r.endMs - r.startMs) / rp.durationMs) * 100));
-        const label = `keluar tab · ${fmtDurShort(r.ms, 'd')}`;
-        return `<div class="away-block" style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%" title="${esc(label)}"><span class="away-block-label">${esc(label)}</span></div>`;
+        const widthPct = Math.max(
+          1.2,
+          Math.min(100 - leftPct, ((r.endMs - r.startMs) / rp.durationMs) * 100)
+        );
+        const durLabel = fmtAwayClock(Math.round(r.ms / 1000));
+        const pillHtml =
+          r.ms >= 3000
+            ? `<span class="replay-away-pill">di luar tab · ${esc(durLabel)}</span>`
+            : '';
+        return `<div class="replay-away" style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%" title="di luar tab · ${esc(durLabel)}">${pillHtml}</div>`;
       })
       .join('');
+  }
+
+  function drawAwayCanvasBadge(ctx, w, h) {
+    const label = 'di luar tab';
+    ctx.save();
+    ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+    const textW = ctx.measureText(label).width;
+    const padX = 12;
+    const boxW = Math.ceil(textW + padX * 2);
+    const boxH = 26;
+    const x = Math.round((w - boxW) / 2);
+    const y = Math.max(8, h - boxH - 14);
+    const r = 13;
+
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + boxW, y, x + boxW, y + boxH, r);
+    ctx.arcTo(x + boxW, y + boxH, x, y + boxH, r);
+    ctx.arcTo(x, y + boxH, x, y, r);
+    ctx.arcTo(x, y, x + boxW, y, r);
+    ctx.closePath();
+
+    ctx.fillStyle = 'rgba(11,11,15,.75)';
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(91,140,255,.45)';
+    ctx.stroke();
+
+    ctx.fillStyle = '#5b8cff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, w / 2, y + boxH / 2 + 0.5);
+    ctx.restore();
   }
 
   function applyReplayFrameAt(targetMs) {
@@ -1082,7 +1168,14 @@
       );
     }
 
-    if (!rp.timeline.length) return;
+    const activeAway = (rp.awayRanges || []).find(
+      (r) => targetMs >= r.startMs && targetMs <= r.endMs
+    );
+
+    if (!rp.timeline.length) {
+      if (activeAway) drawAwayCanvasBadge(ctx, w, h);
+      return;
+    }
 
     let lastIdx = 0;
     for (let i = 0; i < rp.timeline.length; i++) {
@@ -1158,22 +1251,8 @@
     ctx.stroke();
     ctx.restore();
 
-    const activeAway = (rp.awayRanges || []).find(
-      (r) => targetMs >= r.startMs && targetMs <= r.endMs
-    );
     if (activeAway) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(11, 11, 15, 0.72)';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#bfdbfe';
-      ctx.font = '700 18px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('di luar tab', w / 2, h / 2 - 12);
-      ctx.fillStyle = '#93c5fd';
-      ctx.font = '500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
-      ctx.fillText(`keluar tab · ${fmtDurShort(activeAway.ms, 'd')}`, w / 2, h / 2 + 14);
-      ctx.restore();
+      drawAwayCanvasBadge(ctx, w, h);
     }
   }
 
@@ -1263,8 +1342,10 @@
       es.onmessage = (ev) => {
         try {
           const parsed = JSON.parse(ev.data);
-          state.online = Array.isArray(parsed.online) ? parsed.online : [];
-          renderLiveBanner();
+          ingestLivePayload(
+            Array.isArray(parsed.online) ? parsed.online : [],
+            Array.isArray(parsed.offline) ? parsed.offline : []
+          );
         } catch (_) {}
       };
       es.onerror = () => {
@@ -1273,40 +1354,253 @@
     } catch (_) {}
   }
 
+  function ingestLivePayload(rawOnline, rawOffline) {
+    const now = Date.now();
+    const nextOnline = [];
+
+    for (const u of rawOnline) {
+      if (!u || !u.sid) continue;
+      const sid = u.sid;
+      const lastSeenAt = Number(u.lastSeenAt) || now - (Number(u.ageSec) || 0) * 1000;
+      const ageMs = Math.max(0, now - lastSeenAt);
+      const isAway = Boolean(u.away);
+      const awayStart = Number(u.awayStart) || (isAway ? lastSeenAt : 0);
+
+      const prev = state.liveMeta.get(sid) || {
+        wasAway: false,
+        rejoinUntil: 0,
+        frozenSec: null,
+        lastSeenAt: 0,
+      };
+
+      if (prev.wasAway && !isAway) {
+        prev.rejoinUntil = now + 1200;
+        prev.frozenSec = null;
+        state.offlineMap.delete(sid);
+        setTimeout(() => {
+          const card = document.querySelector(`.sess-card[data-sid="${sid}"]`);
+          if (card) card.classList.remove('rejoin');
+        }, 1220);
+      }
+
+      if (isAway) {
+        state.offlineMap.delete(sid);
+        const isStale = Boolean(u.stale) || ageMs > 25000;
+        if (isStale) {
+          if (prev.frozenSec === null) {
+            prev.frozenSec = Math.max(0, Math.round((lastSeenAt - awayStart) / 1000));
+          }
+        } else {
+          prev.frozenSec = null;
+        }
+      } else {
+        prev.frozenSec = null;
+      }
+
+      prev.wasAway = isAway;
+      prev.lastSeenAt = lastSeenAt;
+      state.liveMeta.set(sid, prev);
+
+      const item = {
+        ...u,
+        lastSeenAt,
+        away: isAway,
+        awayStart,
+        stale: isAway && (Boolean(u.stale) || ageMs > 25000),
+      };
+
+      if (isAway && ageMs >= 300000) {
+        state.offlineMap.set(sid, { ...item, stale: true, offline: true });
+      } else {
+        nextOnline.push(item);
+      }
+    }
+
+    for (const o of rawOffline) {
+      if (!o || !o.sid) continue;
+      const sid = o.sid;
+      if (nextOnline.some((x) => x.sid === sid)) continue;
+      const lastSeenAt = Number(o.lastSeenAt) || now - 300000;
+      const awayStart = Number(o.awayStart) || lastSeenAt;
+      const prev = state.liveMeta.get(sid) || {
+        wasAway: true,
+        rejoinUntil: 0,
+        frozenSec: null,
+        lastSeenAt,
+      };
+      if (prev.frozenSec === null) {
+        prev.frozenSec = Math.max(0, Math.round((lastSeenAt - awayStart) / 1000));
+      }
+      prev.wasAway = true;
+      prev.lastSeenAt = lastSeenAt;
+      state.liveMeta.set(sid, prev);
+      state.offlineMap.set(sid, {
+        ...o,
+        lastSeenAt,
+        away: true,
+        awayStart,
+        stale: true,
+        offline: true,
+      });
+    }
+
+    nextOnline.sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+    state.online = nextOnline;
+    state.offline = [...state.offlineMap.values()].sort(
+      (a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0)
+    );
+    renderLiveBanner();
+  }
+
+  function buildLiveCardHtml(u, isOfflineGroup) {
+    const now = Date.now();
+    const meta = state.liveMeta.get(u.sid) || {};
+    const isAway = Boolean(u.away);
+    const ageMs = Math.max(0, now - (Number(u.lastSeenAt) || now));
+    const isStale = isOfflineGroup || (isAway && (Boolean(u.stale) || ageMs > 25000));
+    const isRejoin = !isAway && !isOfflineGroup && meta.rejoinUntil && now < meta.rejoinUntil;
+
+    const cardClasses = ['sess-card'];
+    if (isAway || isOfflineGroup) cardClasses.push('away');
+    if (isStale) cardClasses.push('away-stale');
+    if (isRejoin) cardClasses.push('rejoin');
+
+    const dotClass = isAway || isOfflineGroup ? 'dot away' : 'dot';
+    const rawSec = u.lastSection || u.section || '';
+    const awaySecLabel = rawSec ? `#${rawSec}` : 'slide tak diketahui';
+    const tagText = isStale
+      ? 'sinyal putus'
+      : isAway
+        ? 'di luar tab'
+        : rawSec
+          ? `online · #${rawSec}`
+          : 'online';
+
+    let awayLineHtml = '';
+    if (isAway || isOfflineGroup) {
+      const since = Number(u.awayStart) || Number(u.lastSeenAt) || now;
+      const frozenSec =
+        isStale
+          ? meta.frozenSec !== null && meta.frozenSec !== undefined
+            ? meta.frozenSec
+            : Math.max(0, Math.round(((Number(u.lastSeenAt) || now) - since) / 1000))
+          : Math.max(0, Math.round((now - since) / 1000));
+      awayLineHtml = `
+        <div class="away-line">
+          <span class="away-ico">⏸</span>
+          <span class="away-txt">keluar tab di slide <b data-away-sec>${esc(awaySecLabel)}</b></span>
+          <span class="away-clock" data-since="${since}" data-frozen="${isStale ? '1' : '0'}">${esc(fmtAwayClock(frozenSec))}</span>
+        </div>`;
+    }
+
+    return `
+      <div class="${cardClasses.join(' ')}" data-sid="${esc(u.sid)}">
+        <div class="sess-head">
+          <span class="${dotClass}"></span>
+          <span class="sess-city">${esc(u.city)}</span>
+          <span class="sess-dev">${esc(u.deviceModel)}</span>
+          <span class="sess-tag">${esc(tagText)}</span>
+        </div>
+        ${awayLineHtml}
+      </div>`;
+  }
+
   function renderLiveBanner() {
     const pill = document.getElementById('live-pill');
     const summary = document.getElementById('live-summary');
     const strip = document.getElementById('live-strip');
     if (!pill || !summary || !strip) return;
 
-    const list = state.online || [];
-    if (!list.length) {
+    const liveList = state.online || [];
+    const offlineList = state.offline || [];
+
+    if (!liveList.length) {
       pill.classList.add('idle');
       summary.textContent = '0 sedang online';
+    } else {
+      pill.classList.remove('idle');
+      const awayCount = liveList.filter((u) => u.away).length;
+      summary.textContent = awayCount
+        ? `${liveList.length} live (${awayCount} di luar tab)`
+        : `${liveList.length} sedang online`;
+    }
+
+    if (!liveList.length && !offlineList.length) {
       strip.classList.remove('visible');
       strip.innerHTML = '';
       return;
     }
 
-    pill.classList.remove('idle');
-    summary.textContent = `${list.length} sedang online`;
     strip.classList.add('visible');
-    strip.innerHTML = list
-      .map((u) => {
-        const isAway = Boolean(u.away);
-        const cls = isAway ? 'live-user-tag away' : 'live-user-tag';
-        const dotCls = isAway ? 'status-dot away' : 'status-dot online';
-        const statusText = isAway
-          ? `di luar tab (terakhir #${esc(u.section)}, ${u.ageSec}d lalu)`
-          : `sedang online di section <code>#${esc(u.section)}</code> (${u.ageSec}d lalu)`;
-        return `<span class="${cls}"><span class="${dotCls}"></span><strong>${esc(u.city)}</strong> (${esc(u.deviceModel)}) — ${statusText}</span>`;
-      })
-      .join('');
+    const parts = [];
+    if (liveList.length) {
+      parts.push(
+        `<div><div class="live-group-label">Live (${liveList.length})</div><div class="live-cards-grid">${liveList
+          .map((u) => buildLiveCardHtml(u, false))
+          .join('')}</div></div>`
+      );
+    }
+    if (offlineList.length) {
+      parts.push(
+        `<div><div class="live-group-label">Offline · Sinyal Putus (${offlineList.length})</div><div class="live-cards-grid">${offlineList
+          .map((u) => buildLiveCardHtml(u, true))
+          .join('')}</div></div>`
+      );
+    }
+    strip.innerHTML = parts.join('');
+  }
+
+  function tickAwayClocks() {
+    const now = Date.now();
+    let needsRerender = false;
+
+    const keptOnline = [];
+    for (const u of state.online || []) {
+      const ageMs = Math.max(0, now - (Number(u.lastSeenAt) || now));
+      if (u.away && ageMs >= 300000) {
+        const meta = state.liveMeta.get(u.sid);
+        if (meta && meta.frozenSec === null) {
+          const since = Number(u.awayStart) || Number(u.lastSeenAt) || now;
+          meta.frozenSec = Math.max(0, Math.round(((Number(u.lastSeenAt) || now) - since) / 1000));
+        }
+        state.offlineMap.set(u.sid, { ...u, stale: true, offline: true });
+        needsRerender = true;
+      } else {
+        if (u.away && !u.stale && ageMs > 25000) {
+          u.stale = true;
+          const meta = state.liveMeta.get(u.sid);
+          if (meta && meta.frozenSec === null) {
+            const since = Number(u.awayStart) || Number(u.lastSeenAt) || now;
+            meta.frozenSec = Math.max(0, Math.round(((Number(u.lastSeenAt) || now) - since) / 1000));
+          }
+          needsRerender = true;
+        }
+        keptOnline.push(u);
+      }
+    }
+
+    if (needsRerender) {
+      state.online = keptOnline;
+      state.offline = [...state.offlineMap.values()].sort(
+        (a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0)
+      );
+      renderLiveBanner();
+      return;
+    }
+
+    document.querySelectorAll('[data-since]').forEach((el) => {
+      if (el.dataset.frozen === '1') return;
+      const since = Number(el.dataset.since) || 0;
+      if (!since) return;
+      const elapsedSec = Math.max(0, Math.floor((now - since) / 1000));
+      el.textContent = fmtAwayClock(elapsedSec);
+    });
   }
 
   buildScaffold();
   loadOverview();
   restartLiveStream();
+  setInterval(tickAwayClocks, 1000);
   if (window.location.hash === '#live') {
     const el = document.getElementById('live');
     if (el && typeof el.scrollIntoView === 'function') {

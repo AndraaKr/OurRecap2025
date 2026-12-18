@@ -501,7 +501,7 @@ async function processTelemetry({
   }
 
   await redis.zadd('live:z', { score: now, member: sid });
-  await redis.zremrangebyscore('live:z', 0, now - 120000);
+  await redis.zremrangebyscore('live:z', 0, now - 600000);
 
   if (isNewSession && hasOpen) {
     await sendTelegramOpen(sess, isPreview);
