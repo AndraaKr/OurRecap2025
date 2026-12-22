@@ -3,22 +3,31 @@ import { Redis } from '@upstash/redis';
 import { geolocation, ipAddress, waitUntil as vercelWaitUntil } from '@vercel/functions';
 
 export const SLIDE_ORDER = [
-  'slide1',
-  'slide-stat-intro',
-  'slide-stat-sad',
-  'slide-stat-angry',
-  'slide-stat-happy',
-  'sec-03b',
-  'sec-01',
-  'sec-02',
-  'sec-03',
-  'sec-04',
-  'sec-05',
-  'sec-06',
-  'sec-07',
-  'sec-11b',
-  'sec-08',
-  'closing-slide',
+  'scene-cover',
+  'scene-vellum',
+  'scene-stats',
+  'chapter-roblox',
+  'chapter-billiard',
+  'chapter-iceskate',
+  'chapter-k3mart',
+  'chapter-ejji',
+  'chapter-karnaval',
+  'chapter-nugaspace',
+  'scene-reflection',
+  'scene-letter',
+  'scene-closing',
+];
+
+export const BOOK_SECTIONS = [
+  'book-cover',
+  'book-ch-1',
+  'book-ch-2',
+  'book-ch-3',
+  'book-ch-4',
+  'book-ch-5',
+  'book-ch-6',
+  'book-ch-7',
+  'book-closing',
 ];
 
 export const TOTAL_SLIDES = SLIDE_ORDER.length;

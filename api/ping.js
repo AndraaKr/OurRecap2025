@@ -1,4 +1,5 @@
 import {
+  BOOK_SECTIONS,
   SLIDE_ORDER,
   checkAllowedHost,
   computeEngagementScore,
@@ -19,7 +20,7 @@ import {
 } from './_utils.js';
 
 const VALID_ID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
-const VALID_SLIDES = new Set(SLIDE_ORDER);
+const VALID_SLIDES = new Set([...SLIDE_ORDER, ...BOOK_SECTIONS]);
 
 function empty204() {
   return new Response(null, { status: 204 });
@@ -39,7 +40,7 @@ function cleanStr(val, maxLen = 120) {
 function cleanSection(val) {
   const s = cleanStr(val, 40);
   if (VALID_SLIDES.has(s)) return s;
-  return /^[a-zA-Z0-9_-]{1,40}$/.test(s) ? s : 'slide1';
+  return /^[a-zA-Z0-9_-]{1,40}$/.test(s) ? s : 'scene-cover';
 }
 
 function cleanSelector(val) {
@@ -50,6 +51,10 @@ function cleanSelector(val) {
 function sanitizeUiState(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const out = {};
+  if (raw.pg !== undefined) out.pg = raw.pg === 'book' ? 'book' : 'main';
+  if (raw.sy !== undefined) out.sy = Math.round(clamp(raw.sy, 0, 10000));
+  if (raw.sec !== undefined) out.sec = cleanSection(String(raw.sec || ''));
+  if (raw.fi !== undefined) out.fi = Math.round(clamp(raw.fi, -1, 100));
   if (raw.mi !== undefined) out.mi = Math.round(clamp(raw.mi, 0, 32));
   if (raw.mp !== undefined) out.mp = Number(clamp(raw.mp, 0, 1).toFixed(4));
   if (raw.ni !== undefined) out.ni = Math.round(clamp(raw.ni, -1, 100));
@@ -59,8 +64,12 @@ function sanitizeUiState(raw) {
   if (raw.mc !== undefined) out.mc = Math.round(clamp(raw.mc, 0, 2));
   if (raw.md !== undefined) out.md = Math.round(clamp(raw.md, 0, 1));
   if (raw.ms !== undefined) out.ms = Math.round(clamp(raw.ms, 0, 10000));
+  if (raw.lt !== undefined) out.lt = Math.round(clamp(raw.lt, 0, 2));
+  if (raw.ls !== undefined) out.ls = Math.round(clamp(raw.ls, 0, 10000));
   if (raw.fv !== undefined) out.fv = cleanStr(String(raw.fv || ''), 160);
   if (raw.vd !== undefined) out.vd = cleanStr(String(raw.vd || ''), 180);
+  if (raw.bk !== undefined) out.bk = cleanStr(String(raw.bk || ''), 24);
+  if (raw.bt !== undefined) out.bt = Math.round(clamp(raw.bt, 0, 1));
   if (raw.vw !== undefined) out.vw = Math.round(clamp(raw.vw, 0, 10000));
   if (raw.vh !== undefined) out.vh = Math.round(clamp(raw.vh, 0, 10000));
   return Object.keys(out).length > 0 ? out : null;
@@ -140,6 +149,73 @@ async function sendTelegramOpen(sess, isPreview) {
   }
 }
 
+async function sendTelegramSecretEvent(sess, evName, isPreview) {
+  const token = process.env.TG_TOKEN;
+  const chatId = process.env.TG_CHAT;
+  if (!token || !chatId || sess.isInternal || sess.isBot) return;
+
+  const redis = getRedis();
+  if (redis) {
+    const dedup = await redis.set(`rl:tg:ev:${sess.sid}:${evName}`, '1', { ex: 3600, nx: true });
+    if (!dedup) return;
+  }
+
+  let headline = '';
+  if (evName === 'secret-letter-flipped') {
+    headline = '💌 Pengunjung membalik surat ke sisi belakang!';
+  } else if (evName === 'secret-book-opened') {
+    headline = '📖 Pengunjung membuka BUKU RAHASIA!';
+  } else if (evName === 'book_finished') {
+    headline = '✨ Pengunjung selesai membaca seluruh 7 bab buku rahasia!';
+  } else {
+    return;
+  }
+
+  const prefix = isPreview ? '[PREVIEW] ' : '';
+  const text = [
+    `${prefix}${headline}`,
+    '',
+    `📍 ${sess.placeLabel || 'Lokasi tidak diketahui'}`,
+    `📱 ${sess.deviceModel} · kunjungan ke-${sess.visitNum || 1}`,
+    `🆔 ${sess.sid.slice(0, 8)}`,
+  ].join('\n');
+
+  const bodyObj = {
+    chat_id: chatId,
+    text,
+    disable_web_page_preview: true,
+  };
+
+  const adminPath = process.env.ADMIN_PATH;
+  const adminKey = process.env.ADMIN_KEY;
+  if (adminPath && adminKey) {
+    const host = sess.hostname || process.env.PROD_HOST || 'ourrecap-2025.vercel.app';
+    const panelUrl = `https://${host}/${encodeURIComponent(adminPath)}?key=${encodeURIComponent(adminKey)}`;
+    bodyObj.reply_markup = {
+      inline_keyboard: [
+        [
+          { text: '📊 Panel', url: panelUrl },
+          { text: '🟢 Live', url: `${panelUrl}#live` },
+        ],
+      ],
+    };
+  }
+
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bodyObj),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+  } catch {
+    // Silent failure
+  }
+}
+
 async function processTelemetry({
   payload,
   reqUa,
@@ -212,7 +288,7 @@ async function processTelemetry({
 
   const tz = cleanStr(payload.tz || existing?.tz || 'Asia/Jakarta', 64) || 'Asia/Jakarta';
   const openedAt = existing?.openedAt || now;
-  const firstSection = existing?.firstSection || cleanSection(payload.section || 'slide1');
+  const firstSection = existing?.firstSection || cleanSection(payload.section || 'scene-cover');
   const fallbackLabel = placeLabel({
     city: geo.city,
     region: geo.region,
@@ -273,6 +349,17 @@ async function processTelemetry({
         awaySegments: [],
         awayMs: 0,
         alive: false,
+        secret: {
+          letterFlipped: false,
+          letterFlippedAt: 0,
+          bookOpened: false,
+          bookOpenedAt: 0,
+          bookPageOpened: false,
+          bookPageOpenedAt: 0,
+          bookChapters: [],
+          bookFinished: false,
+          bookFinishedAt: 0,
+        },
       };
 
   sess.isInternal = isInternal;
@@ -298,11 +385,71 @@ async function processTelemetry({
   if (!Array.isArray(sess.awaySegments)) sess.awaySegments = [];
   if (typeof sess.awayMs !== 'number') sess.awayMs = Number(sess.awayMs) || 0;
   if (typeof sess.away !== 'boolean') sess.away = Boolean(sess.away);
+  if (!sess.secret || typeof sess.secret !== 'object') {
+    sess.secret = {
+      letterFlipped: false,
+      letterFlippedAt: 0,
+      bookOpened: false,
+      bookOpenedAt: 0,
+      bookPageOpened: false,
+      bookPageOpenedAt: 0,
+      bookChapters: [],
+      bookFinished: false,
+      bookFinishedAt: 0,
+    };
+  }
+  if (!Array.isArray(sess.secret.bookChapters)) sess.secret.bookChapters = [];
 
+  const secretAlertsToSend = [];
   const viewedSet = new Set(Array.isArray(sess.viewedSections) ? sess.viewedSections : []);
   if (!isAwayOnly && sess.lastSection) viewedSet.add(sess.lastSection);
 
   for (const ev of events) {
+    if (ev.event === 'secret-letter-flipped') {
+      if (!sess.secret.letterFlipped) secretAlertsToSend.push('secret-letter-flipped');
+      sess.secret.letterFlipped = true;
+      if (!sess.secret.letterFlippedAt) sess.secret.letterFlippedAt = now;
+      sess.lastSection = 'scene-letter';
+      continue;
+    }
+
+    if (ev.event === 'secret-book-opened') {
+      if (!sess.secret.bookOpened) secretAlertsToSend.push('secret-book-opened');
+      sess.secret.bookOpened = true;
+      if (!sess.secret.bookOpenedAt) sess.secret.bookOpenedAt = now;
+      continue;
+    }
+
+    if (ev.event === 'book_opened') {
+      sess.secret.bookPageOpened = true;
+      if (!sess.secret.bookPageOpenedAt) sess.secret.bookPageOpenedAt = now;
+      sess.lastSection = 'book-cover';
+      viewedSet.add('book-cover');
+      continue;
+    }
+
+    if (ev.event === 'book_chapter_viewed') {
+      const chNum = Math.round(clamp(ev.chapter ?? ev.ch ?? 1, 1, 7));
+      sess.secret.bookPageOpened = true;
+      if (!sess.secret.bookChapters.includes(chNum)) {
+        sess.secret.bookChapters.push(chNum);
+        sess.secret.bookChapters.sort((a, b) => a - b);
+      }
+      const bSec = `book-ch-${chNum}`;
+      sess.lastSection = bSec;
+      viewedSet.add(bSec);
+      continue;
+    }
+
+    if (ev.event === 'book_finished') {
+      if (!sess.secret.bookFinished) secretAlertsToSend.push('book_finished');
+      sess.secret.bookFinished = true;
+      if (!sess.secret.bookFinishedAt) sess.secret.bookFinishedAt = now;
+      sess.lastSection = 'book-closing';
+      viewedSet.add('book-closing');
+      continue;
+    }
+
     if (ev.event === 'awayStart') {
       sess.away = true;
       sess.awayStart = now;
@@ -577,6 +724,9 @@ async function processTelemetry({
 
   if (isNewSession && hasOpen) {
     await sendTelegramOpen(sess, isPreview);
+  }
+  for (const evName of secretAlertsToSend) {
+    await sendTelegramSecretEvent(sess, evName, isPreview);
   }
 }
 

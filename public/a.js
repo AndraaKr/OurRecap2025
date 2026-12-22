@@ -53,8 +53,8 @@
     var ENDPOINT = '/api/ping';
     var IDLE_CAP_MS = 300000;
     var MAX_REPLAY_BUF = 680;
-    var startedEpoch = Date.now();
-    var startedPerf = performance.now();
+    var isBookPage = /halaman-terakhir/i.test(loc.pathname || '');
+    var pageKey = isBookPage ? 'book' : 'main';
 
     function clamp01(v) {
       return v < 0 ? 0 : v > 1 ? 1 : v;
@@ -146,7 +146,28 @@
       return Promise.resolve(fnvHex(raw));
     }
 
-    var sid = genSid();
+    // Session continuity between index.html and halaman-terakhir.html
+    var continuedSession = false;
+    var sid = '';
+    var startedEpoch = Date.now();
+    try {
+      var storedSid = sessionStorage.getItem('_rsid') || '';
+      var storedTs = Number(sessionStorage.getItem('_rst')) || 0;
+      if (storedSid && /^[a-zA-Z0-9_-]{8,64}$/.test(storedSid) && isBookPage) {
+        sid = storedSid;
+        startedEpoch = storedTs > 0 ? storedTs : startedEpoch;
+        continuedSession = true;
+      }
+    } catch (_) {}
+    if (!sid) {
+      sid = genSid();
+      try {
+        sessionStorage.setItem('_rsid', sid);
+        sessionStorage.setItem('_rst', String(startedEpoch));
+      } catch (_) {}
+    }
+
+    var startedPerf = performance.now();
     var fpVal = '';
     var tzVal = 'Asia/Jakarta';
     try {
@@ -166,12 +187,13 @@
     var hasDirtyData = false;
     var lastSentPerf = 0;
 
-    var activeSec = 'slide1';
-    var activeMainIdx = 0;
+    var activeSec = isBookPage ? 'book-cover' : 'scene-cover';
+    var currentBookView = 'cover';
+    var currentBookCh = 0;
     var dwellAnchor = d.visibilityState === 'visible' ? startedPerf : 0;
     var stopAnchor = null;
 
-    var lastPos = { x: 0.5, y: 0.5, sec: 'slide1' };
+    var lastPos = { x: 0.5, y: 0.5, sec: activeSec };
     var away = false;
     var awayStart = 0;
     var awayTimer = null;
@@ -199,7 +221,8 @@
     var lastZoomOx = 0;
     var lastZoomOy = 0;
     var lastZoomPerf = 0;
-    var lastSwiperProgPerf = 0;
+    var lastScrollStatePerf = 0;
+    var scrollIdleTimer = null;
 
     function getVv() {
       var vv = w.visualViewport;
@@ -245,58 +268,66 @@
       return dt;
     }
 
-    function getMainSlides() {
-      return Array.prototype.slice.call(
-        d.querySelectorAll('.mainSwiper > .swiper-wrapper > .swiper-slide')
-      );
+    function getScenes() {
+      return Array.prototype.slice.call(d.querySelectorAll('.scene-track'));
     }
 
-    function getMainSwiper() {
-      var el = d.querySelector('.mainSwiper');
-      return el && el.swiper ? el.swiper : null;
-    }
-
-    function getActiveSlideInfo() {
-      var slides = getMainSlides();
-      var total = slides.length || 1;
-      var sw = getMainSwiper();
-      var idx = 0;
-      if (sw && typeof sw.activeIndex === 'number') {
-        idx = sw.activeIndex;
-      } else {
-        for (var i = 0; i < slides.length; i++) {
-          if (slides[i].classList.contains('swiper-slide-active')) {
-            idx = i;
-            break;
-          }
-        }
-      }
-      if (idx < 0) idx = 0;
-      if (idx >= total) idx = total - 1;
-      var el = slides[idx] || null;
-      var secId = (el && el.id) || 'slide1';
-      var nestedEl = el ? el.querySelector('.nestedSwiper') : null;
-      var nestedSw = nestedEl && nestedEl.swiper ? nestedEl.swiper : null;
-      var nestedIdx =
-        nestedSw && typeof nestedSw.activeIndex === 'number' ? nestedSw.activeIndex : -1;
-      var nestedTotal = nestedSw && nestedSw.slides ? nestedSw.slides.length : 0;
-      var mainProg = sw && typeof sw.progress === 'number' ? Number(clamp01(sw.progress).toFixed(4)) : 0;
-      var nestedProg =
-        nestedSw && typeof nestedSw.progress === 'number'
-          ? Number(clamp01(nestedSw.progress).toFixed(4))
-          : 0;
+    function parseFilmstripCounter(sceneEl) {
+      if (!sceneEl) return { idx: -1, total: 0 };
+      var counter = sceneEl.querySelector('.memory-counter');
+      if (!counter) return { idx: -1, total: 0 };
+      var txt = (counter.textContent || '').trim();
+      var m = txt.match(/(\d+)\s*\/\s*(\d+)/);
+      if (!m) return { idx: -1, total: 0 };
       return {
-        slides: slides,
+        idx: Math.max(0, parseInt(m[1], 10) - 1),
+        total: Math.max(0, parseInt(m[2], 10)),
+      };
+    }
+
+    function getActiveSceneInfo() {
+      if (isBookPage) {
+        var sec =
+          currentBookView === 'reader' && currentBookCh > 0
+            ? 'book-ch-' + currentBookCh
+            : currentBookView === 'closing'
+              ? 'book-closing'
+              : 'book-cover';
+        return {
+          scenes: [],
+          total: 9,
+          idx: currentBookView === 'closing' ? 8 : currentBookView === 'reader' ? currentBookCh : 0,
+          el: d.body,
+          secId: sec,
+          filmIdx: -1,
+          filmTotal: 0,
+        };
+      }
+
+      var scenes = getScenes();
+      var total = scenes.length || 1;
+      var probeY = (w.scrollY || 0) + (w.innerHeight || 0) * 0.35;
+      var activeIdx = 0;
+      for (var i = 0; i < scenes.length; i++) {
+        var top = scenes[i].offsetTop;
+        var bottom = top + scenes[i].offsetHeight;
+        if (probeY >= top && probeY < bottom) {
+          activeIdx = i;
+          break;
+        }
+        if (probeY >= top) activeIdx = i;
+      }
+      var el = scenes[activeIdx] || null;
+      var secId = (el && el.id) || 'scene-cover';
+      var film = parseFilmstripCounter(el);
+      return {
+        scenes: scenes,
         total: total,
-        idx: idx,
-        mainProg: mainProg,
+        idx: activeIdx,
         el: el,
         secId: secId,
-        nestedEl: nestedEl,
-        nestedSw: nestedSw,
-        nestedIdx: nestedIdx,
-        nestedTotal: nestedTotal,
-        nestedProg: nestedProg,
+        filmIdx: film.idx,
+        filmTotal: film.total,
       };
     }
 
@@ -306,7 +337,7 @@
         var anchor =
           (rawTarget.closest &&
             rawTarget.closest(
-              'button, a, img, video, .play-overlay, .letter-teaser, .close-modal, .close-full, #music-control, .nested-nav, .swiper-pagination-bullet, .stat-card, .card'
+              'button, a, img, video, #start-btn, #wax-seal, #envelope-open-hit, #close-letter-btn, #close-letter-back-btn, #flip-letter-back-btn, #flip-letter-front-btn, #open-secret-book-btn, #replay-btn, #music-control, #closeFullBtn, .memory-card, .mood-card, .polaroid-card'
             )) ||
           rawTarget;
         if (!anchor || anchor === d.body || anchor === d.documentElement) return null;
@@ -315,7 +346,7 @@
         var vw = w.innerWidth || 1;
         var vh = w.innerHeight || 1;
         if (!rect || rect.width <= 0 || rect.height <= 0) return null;
-        if (rect.width >= vw * 0.96 && rect.height >= vh * 0.96 && anchor.classList.contains('swiper-slide')) {
+        if (rect.width >= vw * 0.96 && rect.height >= vh * 0.96 && anchor.classList.contains('scene-track')) {
           return null;
         }
 
@@ -361,33 +392,75 @@
       }
     }
 
+    function getDocScroll10k() {
+      var docEl = d.documentElement;
+      var maxScroll = Math.max(1, (docEl ? docEl.scrollHeight : 0) - (w.innerHeight || 0));
+      return Math.round(clamp01((w.scrollY || 0) / maxScroll) * 10000);
+    }
+
     function readFullUiState() {
-      var info = getActiveSlideInfo();
-      var ldEl = d.getElementById('loader-wrapper');
-      var ld =
-        !ldEl || ldEl.classList.contains('loader-hidden') || ldEl.style.display === 'none' ? 1 : 0;
+      var info = getActiveSceneInfo();
+      var sy = getDocScroll10k();
 
-      var ovEl = d.getElementById('overlay');
-      var ov = 0;
-      if (!ovEl || ovEl.style.display === 'none') ov = 2;
-      else if (ovEl.classList.contains('hide-overlay')) ov = 1;
+      if (isBookPage) {
+        var coverEl = d.getElementById('view-cover');
+        var readerEl = d.getElementById('view-reader');
+        var closingEl = d.getElementById('view-closing');
+        var bk = 'cover';
+        if (closingEl && !closingEl.classList.contains('hidden')) {
+          bk = 'closing';
+          currentBookView = 'closing';
+        } else if (readerEl && !readerEl.classList.contains('hidden')) {
+          bk = 'ch' + (currentBookCh || 1);
+          currentBookView = 'reader';
+        } else if (coverEl && !coverEl.classList.contains('hidden')) {
+          bk = 'cover';
+          currentBookView = 'cover';
+        }
 
-      var mcEl = d.getElementById('music-control');
-      var bgAudio = d.getElementById('bgMusic');
-      var mc = 0;
-      if (mcEl && mcEl.style.display === 'block') {
-        mc = (bgAudio && bgAudio.paused) || (mcEl.textContent || '').indexOf('🔇') !== -1 ? 2 : 1;
+        var pm = d.getElementById('photo-modal');
+        var pmImg = d.getElementById('photo-modal-img');
+        var bFv = '';
+        if (pm && !pm.classList.contains('hidden') && pmImg) {
+          var pSrc = pmImg.getAttribute('src') || pmImg.src || '';
+          if (pSrc) bFv = toRelAsset(pSrc);
+        }
+
+        return {
+          pg: 'book',
+          sy: sy,
+          sec: info.secId,
+          bk: bk,
+          bt: d.documentElement && d.documentElement.classList.contains('dark') ? 1 : 0,
+          fv: bFv,
+          vw: w.innerWidth || 0,
+          vh: w.innerHeight || 0,
+        };
       }
 
-      var modEl = d.getElementById('m');
-      var md =
-        modEl && (modEl.classList.contains('open') || modEl.style.display === 'flex') ? 1 : 0;
-      var ms = 0;
-      if (md === 1 && modEl) {
-        var paper = modEl.querySelector('.modal-paper');
-        if (paper && paper.scrollHeight > paper.clientHeight) {
-          ms = Math.round(
-            clamp01(paper.scrollTop / (paper.scrollHeight - paper.clientHeight)) * 10000
+      var ovEl = d.getElementById('intro-overlay');
+      var ov = 2;
+      if (ovEl) {
+        if (ovEl.classList.contains('is-hidden') || ovEl.style.display === 'none') ov = 2;
+        else if (ovEl.classList.contains('is-opening')) ov = 1;
+        else ov = 0;
+      }
+
+      var mcEl = d.getElementById('music-control');
+      var mc = 0;
+      if (mcEl && mcEl.classList.contains('visible')) {
+        mc = mcEl.classList.contains('is-paused') ? 2 : 1;
+      }
+
+      var paperEl = d.getElementById('full-letter-paper');
+      var flipperEl = d.getElementById('letter-flipper');
+      var lt = 0;
+      var ls = 0;
+      if (paperEl && (paperEl.classList.contains('is-readable') || paperEl.classList.contains('is-blooming'))) {
+        lt = flipperEl && flipperEl.classList.contains('is-flipped') ? 2 : 1;
+        if (paperEl.scrollHeight > paperEl.clientHeight) {
+          ls = Math.round(
+            clamp01(paperEl.scrollTop / (paperEl.scrollHeight - paperEl.clientHeight)) * 10000
           );
         }
       }
@@ -395,21 +468,20 @@
       var fvEl = d.getElementById('fullView');
       var imgFull = d.getElementById('imgFull');
       var fv = '';
-      if (fvEl && fvEl.style.display === 'flex' && imgFull) {
+      if (fvEl && fvEl.classList.contains('open') && imgFull) {
         var rawSrc = imgFull.getAttribute('src') || imgFull.src || '';
         if (rawSrc) fv = toRelAsset(rawSrc);
       }
 
       return {
-        mi: info.idx,
-        mp: info.mainProg,
-        ni: info.nestedIdx,
-        np: info.nestedProg,
-        ld: ld,
+        pg: 'main',
+        sy: sy,
+        sec: info.secId,
+        fi: info.filmIdx,
         ov: ov,
         mc: mc,
-        md: md,
-        ms: ms,
+        lt: lt,
+        ls: ls,
         fv: fv,
         vd: activeVideoStr,
         vw: w.innerWidth || 0,
@@ -422,7 +494,7 @@
         var cur = readFullUiState();
         var delta = {};
         var changed = false;
-        var keys = ['mi', 'mp', 'ni', 'np', 'ld', 'ov', 'mc', 'md', 'ms', 'fv', 'vd', 'vw', 'vh'];
+        var keys = Object.keys(cur);
         for (var i = 0; i < keys.length; i++) {
           var k = keys[i];
           if (forceFull || prevUiState[k] !== cur[k]) {
@@ -462,7 +534,6 @@
 
     function markViewAndDepth(info) {
       activeSec = info.secId;
-      activeMainIdx = info.idx;
       lastPos.sec = info.secId;
       if (!viewedOnce[info.secId]) {
         viewedOnce[info.secId] = 1;
@@ -475,23 +546,27 @@
         hasDirtyData = true;
       }
 
-      var pct = info.total > 1 ? Math.round((info.idx / (info.total - 1)) * 100) : 100;
-      if (pct > maxDepth) {
-        maxDepth = pct;
-        hasDirtyData = true;
-      }
-      var milestones = [25, 50, 75, 100];
-      for (var i = 0; i < milestones.length; i++) {
-        var m = milestones[i];
-        if (m > lastMilestone && maxDepth >= m) {
-          lastMilestone = m;
-          pendingEvents.push({
-            event: 'depth',
-            depth: maxDepth,
-            section: info.secId,
-            t: Date.now() - startedEpoch,
-          });
+      if (!isBookPage) {
+        var docEl = d.documentElement;
+        var docH = docEl ? docEl.scrollHeight || w.innerHeight || 1 : 1;
+        var pct = Math.round(clamp01(((w.scrollY || 0) + (w.innerHeight || 0)) / docH) * 100);
+        if (pct > maxDepth) {
+          maxDepth = pct;
           hasDirtyData = true;
+        }
+        var milestones = [25, 50, 75, 100];
+        for (var i = 0; i < milestones.length; i++) {
+          var m = milestones[i];
+          if (m > lastMilestone && maxDepth >= m) {
+            lastMilestone = m;
+            pendingEvents.push({
+              event: 'depth',
+              depth: maxDepth,
+              section: info.secId,
+              t: Date.now() - startedEpoch,
+            });
+            hasDirtyData = true;
+          }
         }
       }
     }
@@ -512,15 +587,8 @@
     function computeStopGeometry(info) {
       var xPct = 0.5;
       var yRel = 0.5;
-      if (info.nestedEl && info.el) {
-        var sRect = info.el.getBoundingClientRect();
-        var nRect = info.nestedEl.getBoundingClientRect();
-        if (sRect.height > 0) {
-          yRel = clamp01((nRect.top + nRect.height * 0.5 - sRect.top) / sRect.height);
-        }
-        if (info.nestedTotal > 1 && info.nestedIdx >= 0) {
-          xPct = clamp01(info.nestedIdx / (info.nestedTotal - 1));
-        }
+      if (info.filmTotal > 1 && info.filmIdx >= 0) {
+        xPct = clamp01(info.filmIdx / (info.filmTotal - 1));
       }
       return {
         xPct: Number(xPct.toFixed(4)),
@@ -552,48 +620,15 @@
         stopAnchor = null;
         return;
       }
-      var info = getActiveSlideInfo();
+      var info = getActiveSceneInfo();
       var geom = computeStopGeometry(info);
       stopAnchor = {
         sec: info.secId,
         xPct: geom.xPct,
         yDocPct: geom.yDocPct,
-        ni: info.nestedIdx,
+        ni: info.filmIdx,
         at: nowP,
       };
-    }
-
-    function onMainSlideTransition() {
-      try {
-        var nowP = performance.now();
-        lastInputPerf = nowP;
-        commitDwellSlice(nowP);
-        finalizeStop(nowP);
-        activeVideoStr = '';
-        var info = getActiveSlideInfo();
-        markViewAndDepth(info);
-        beginStopForCurrent(nowP);
-        pushReplayState(false);
-      } catch (_) {}
-    }
-
-    function onNestedSlideTransition() {
-      try {
-        var nowP = performance.now();
-        lastInputPerf = nowP;
-        finalizeStop(nowP);
-        beginStopForCurrent(nowP);
-        pushReplayState(false);
-      } catch (_) {}
-    }
-
-    function onSwiperLiveProgress() {
-      try {
-        var nowP = performance.now();
-        if (nowP - lastSwiperProgPerf < 55) return;
-        lastSwiperProgPerf = nowP;
-        pushReplayState(false);
-      } catch (_) {}
     }
 
     function sendPayload(bodyObj, useBeacon) {
@@ -794,7 +829,85 @@
       pushReplayTuple([3, nextReplayDt(nowP), phase, x10k, y10k]);
     }
 
-    function attachDomAndMediaObservers() {
+    function sendImmediateCustomEvent(evObj, useBeacon) {
+      if (!fpVal || w.__skipTrack === true) return;
+      pushReplayState(false);
+      pendingEvents.push(evObj);
+      hasDirtyData = true;
+      flushBatch(Boolean(useBeacon));
+    }
+
+    function attachSecretEventHooks() {
+      w.addEventListener('secret-letter-flipped', function () {
+        try {
+          sendImmediateCustomEvent(
+            { event: 'secret-letter-flipped', section: 'scene-letter', t: Date.now() - startedEpoch },
+            false
+          );
+        } catch (_) {}
+      });
+
+      w.addEventListener('secret-book-opened', function () {
+        try {
+          sendImmediateCustomEvent(
+            { event: 'secret-book-opened', section: 'scene-letter', t: Date.now() - startedEpoch },
+            true
+          );
+        } catch (_) {}
+      });
+
+      w.addEventListener('book_opened', function () {
+        try {
+          currentBookView = 'cover';
+          currentBookCh = 0;
+          activeSec = 'book-cover';
+          sendImmediateCustomEvent(
+            { event: 'book_opened', section: 'book-cover', t: Date.now() - startedEpoch },
+            false
+          );
+        } catch (_) {}
+      });
+
+      w.addEventListener('book_chapter_viewed', function (e) {
+        try {
+          var ch = (e && e.detail && Number(e.detail.chapter)) || 1;
+          var nowP = performance.now();
+          commitDwellSlice(nowP);
+          finalizeStop(nowP);
+          currentBookView = 'reader';
+          currentBookCh = ch;
+          activeSec = 'book-ch-' + ch;
+          lastPos.sec = activeSec;
+          beginStopForCurrent(nowP);
+          sendImmediateCustomEvent(
+            {
+              event: 'book_chapter_viewed',
+              chapter: ch,
+              section: activeSec,
+              t: Date.now() - startedEpoch,
+            },
+            false
+          );
+        } catch (_) {}
+      });
+
+      w.addEventListener('book_finished', function () {
+        try {
+          var nowP = performance.now();
+          commitDwellSlice(nowP);
+          finalizeStop(nowP);
+          currentBookView = 'closing';
+          activeSec = 'book-closing';
+          lastPos.sec = activeSec;
+          sendImmediateCustomEvent(
+            { event: 'book_finished', section: 'book-closing', t: Date.now() - startedEpoch },
+            false
+          );
+        } catch (_) {}
+      });
+    }
+
+    function attachMediaAndDomObservers() {
       try {
         var audios = d.querySelectorAll('audio');
         for (var i = 0; i < audios.length; i++) {
@@ -816,29 +929,36 @@
         }
       } catch (_) {}
 
-      try {
-        var videos = d.querySelectorAll('video');
-        for (var vIdx = 0; vIdx < videos.length; vIdx++) {
-          (function (vid) {
-            var syncVid = function () {
-              try {
-                var src = toRelAsset(vid.getAttribute('src') || vid.currentSrc || '');
-                if (!src) return;
-                activeVideoStr =
-                  src + '|' + (vid.paused ? '0' : '1') + '|' + (vid.currentTime || 0).toFixed(2);
-                pushReplayState(false);
-              } catch (_) {}
-            };
-            vid.addEventListener('play', syncVid);
-            vid.addEventListener('pause', syncVid);
-            vid.addEventListener('seeked', syncVid);
-            vid.addEventListener('ended', syncVid);
-          })(videos[vIdx]);
-        }
-      } catch (_) {}
+      function bindVideos() {
+        try {
+          var videos = d.querySelectorAll('video');
+          for (var vIdx = 0; vIdx < videos.length; vIdx++) {
+            var vid = videos[vIdx];
+            if (vid.__vh) continue;
+            vid.__vh = 1;
+            (function (vEl) {
+              var syncVid = function () {
+                try {
+                  var src = toRelAsset(vEl.getAttribute('src') || vEl.currentSrc || '');
+                  if (!src) return;
+                  activeVideoStr =
+                    src + '|' + (vEl.paused ? '0' : '1') + '|' + (vEl.currentTime || 0).toFixed(2);
+                  pushReplayState(false);
+                } catch (_) {}
+              };
+              vEl.addEventListener('play', syncVid);
+              vEl.addEventListener('pause', syncVid);
+              vEl.addEventListener('seeked', syncVid);
+              vEl.addEventListener('ended', syncVid);
+            })(vid);
+          }
+        } catch (_) {}
+      }
+      bindVideos();
+      setTimeout(bindVideos, 800);
 
       try {
-        var paper = d.querySelector('#m .modal-paper');
+        var paper = d.getElementById('full-letter-paper');
         if (paper) {
           var lastPaperPerf = 0;
           paper.addEventListener(
@@ -859,16 +979,35 @@
           var mo = new MutationObserver(function () {
             pushReplayState(false);
           });
-          var watchIds = ['loader-wrapper', 'overlay', 'music-control', 'fullView', 'imgFull', 'm'];
+          var watchIds = [
+            'intro-overlay',
+            'music-control',
+            'fullView',
+            'imgFull',
+            'full-letter-paper',
+            'letter-flipper',
+            'letter-flip-hint',
+            'view-cover',
+            'view-reader',
+            'view-closing',
+            'photo-modal',
+            'photo-modal-img',
+            'toc-modal',
+          ];
           for (var k = 0; k < watchIds.length; k++) {
             var node = d.getElementById(watchIds[k]);
             if (node) {
               mo.observe(node, {
                 attributes: true,
-                attributeFilter: ['style', 'class', 'src'],
-                childList: watchIds[k] === 'music-control',
+                attributeFilter: ['style', 'class', 'src', 'aria-hidden'],
               });
             }
+          }
+          if (isBookPage && d.documentElement) {
+            mo.observe(d.documentElement, {
+              attributes: true,
+              attributeFilter: ['class'],
+            });
           }
         }
       } catch (_) {}
@@ -901,8 +1040,45 @@
       } catch (_) {}
     }
 
+    function attachScrollSceneObserver() {
+      w.addEventListener(
+        'scroll',
+        function () {
+          try {
+            var nowP = performance.now();
+            lastInputPerf = nowP;
+            var info = getActiveSceneInfo();
+            if (info.secId !== activeSec) {
+              commitDwellSlice(nowP);
+              finalizeStop(nowP);
+              markViewAndDepth(info);
+              beginStopForCurrent(nowP);
+            } else {
+              markViewAndDepth(info);
+            }
+
+            if (scrollIdleTimer) clearTimeout(scrollIdleTimer);
+            scrollIdleTimer = setTimeout(function () {
+              try {
+                var tp = performance.now();
+                finalizeStop(tp);
+                beginStopForCurrent(tp);
+              } catch (_) {}
+            }, 350);
+
+            if (nowP - lastScrollStatePerf >= 45) {
+              lastScrollStatePerf = nowP;
+              pushReplayState(false);
+            }
+          } catch (_) {}
+        },
+        { passive: true }
+      );
+    }
+
     function attachListeners() {
-      attachDomAndMediaObservers();
+      attachMediaAndDomObservers();
+      attachScrollSceneObserver();
 
       d.addEventListener(
         'click',
@@ -910,14 +1086,11 @@
           try {
             var nowP = performance.now();
             lastInputPerf = nowP;
-            var info = getActiveSlideInfo();
-            var rect = info.el
-              ? info.el.getBoundingClientRect()
-              : { left: 0, top: 0, width: w.innerWidth || 1, height: w.innerHeight || 1 };
-            var rw = rect.width || w.innerWidth || 1;
-            var rh = rect.height || w.innerHeight || 1;
-            var xPct = Number(clamp01((e.clientX - rect.left) / rw).toFixed(4));
-            var yRel = Number(clamp01((e.clientY - rect.top) / rh).toFixed(4));
+            var info = getActiveSceneInfo();
+            var rw = w.innerWidth || 1;
+            var rh = w.innerHeight || 1;
+            var xPct = Number(clamp01(e.clientX / rw).toFixed(4));
+            var yRel = Number(clamp01(e.clientY / rh).toFixed(4));
 
             var anchorInfo = buildTargetAnchor(e.target, e.clientX, e.clientY);
             var v10k = toVis10k(e.clientX, e.clientY);
@@ -931,7 +1104,7 @@
                 yDocPct: yRel,
                 sec: info.secId,
                 secYPct: yRel,
-                ni: info.nestedIdx,
+                ni: info.filmIdx,
                 t: Date.now() - startedEpoch,
               };
               if (anchorInfo) {
@@ -1148,75 +1321,13 @@
       });
     }
 
-    function hookSwipers(attempt) {
-      try {
-        var mainSw = getMainSwiper();
-        if (!mainSw) {
-          if (attempt < 30) {
-            setTimeout(function () {
-              hookSwipers(attempt + 1);
-            }, 200);
-          }
-          return;
-        }
-        if (!mainSw.__ob) {
-          mainSw.__ob = 1;
-          mainSw.on('slideChange', onMainSlideTransition);
-          mainSw.on('slideChangeTransitionEnd', onMainSlideTransition);
-          mainSw.on('progress', onSwiperLiveProgress);
-        }
-        var nestedNodes = d.querySelectorAll('.nestedSwiper');
-        for (var i = 0; i < nestedNodes.length; i++) {
-          var nsw = nestedNodes[i].swiper;
-          if (nsw && !nsw.__ob) {
-            nsw.__ob = 1;
-            nsw.on('slideChange', onNestedSlideTransition);
-            nsw.on('transitionEnd', onNestedSlideTransition);
-            nsw.on('progress', onSwiperLiveProgress);
-          }
-        }
-      } catch (_) {}
-    }
-
-    function attachIntersectionObserver() {
-      try {
-        if (typeof IntersectionObserver !== 'function') return;
-        var rootEl = d.querySelector('.mainSwiper') || null;
-        var io = new IntersectionObserver(
-          function (entries) {
-            for (var i = 0; i < entries.length; i++) {
-              var en = entries[i];
-              if (en.isIntersecting && en.intersectionRatio >= 0.5 && en.target && en.target.id) {
-                var secId = en.target.id;
-                lastPos.sec = secId;
-                if (!viewedOnce[secId]) {
-                  viewedOnce[secId] = 1;
-                  pendingViews.push(secId);
-                  pendingEvents.push({
-                    event: 'view',
-                    section: secId,
-                    t: Date.now() - startedEpoch,
-                  });
-                  hasDirtyData = true;
-                }
-                io.unobserve(en.target);
-              }
-            }
-          },
-          { root: rootEl, threshold: 0.5 }
-        );
-        var slides = getMainSlides();
-        for (var j = 0; j < slides.length; j++) {
-          io.observe(slides[j]);
-        }
-      } catch (_) {}
-    }
+    attachSecretEventHooks();
 
     function boot() {
       computeFp().then(function (resolvedFp) {
         try {
           fpVal = resolvedFp;
-          var info = getActiveSlideInfo();
+          var info = getActiveSceneInfo();
           markViewAndDepth(info);
           beginStopForCurrent(performance.now());
           pushReplayState(true);
@@ -1228,47 +1339,66 @@
               : 'dark';
           var scr = (w.screen ? w.screen.width : 0) + 'x' + (w.screen ? w.screen.height : 0);
 
-          sendPayload(
-            {
-              sid: sid,
-              fp: fpVal,
-              h: host,
-              alive: audioAlive,
-              event: 'open',
-              section: info.secId,
-              depth: maxDepth,
-              t: 0,
-              ua: nav.userAgent || '',
-              ref: d.referrer || '',
-              screen: scr,
-              vw: w.innerWidth || 0,
-              vh: w.innerHeight || 0,
-              docH: d.documentElement ? d.documentElement.scrollHeight || w.innerHeight || 0 : 0,
-              dpr: w.devicePixelRatio || 1,
-              tz: tzVal,
-              theme: theme,
-              wd: Boolean(nav.webdriver),
-              events: [
-                { event: 'open', section: info.secId, depth: maxDepth, t: 0 },
-                { event: 'device', section: info.secId, t: 0 },
-                { event: 'view', section: info.secId, t: 0 },
-              ],
-              batch: {
-                views: pendingViews.splice(0, 32),
-                maxDepth: maxDepth,
-                lastSection: info.secId,
-                replay: pendingReplay.splice(0, 64),
+          if (continuedSession && isBookPage) {
+            sendPayload(
+              {
+                sid: sid,
+                fp: fpVal,
+                h: host,
+                alive: audioAlive,
+                section: activeSec,
+                vw: w.innerWidth || 0,
+                vh: w.innerHeight || 0,
+                events: [{ event: 'book_opened', section: 'book-cover', t: Date.now() - startedEpoch }],
+                batch: {
+                  views: pendingViews.splice(0, 32),
+                  lastSection: activeSec,
+                  replay: pendingReplay.splice(0, 64),
+                },
               },
-            },
-            false
-          );
+              false
+            );
+          } else {
+            sendPayload(
+              {
+                sid: sid,
+                fp: fpVal,
+                h: host,
+                alive: audioAlive,
+                event: 'open',
+                section: info.secId,
+                depth: maxDepth,
+                t: 0,
+                ua: nav.userAgent || '',
+                ref: d.referrer || '',
+                screen: scr,
+                vw: w.innerWidth || 0,
+                vh: w.innerHeight || 0,
+                docH: d.documentElement ? d.documentElement.scrollHeight || w.innerHeight || 0 : 0,
+                dpr: w.devicePixelRatio || 1,
+                tz: tzVal,
+                theme: theme,
+                wd: Boolean(nav.webdriver),
+                events: [
+                  { event: 'open', section: info.secId, depth: maxDepth, t: 0 },
+                  { event: 'device', section: info.secId, t: 0 },
+                  { event: 'view', section: info.secId, t: 0 },
+                ],
+                batch: {
+                  views: pendingViews.splice(0, 32),
+                  maxDepth: maxDepth,
+                  lastSection: info.secId,
+                  replay: pendingReplay.splice(0, 64),
+                },
+              },
+              false
+            );
+          }
 
           pendingEvents = [];
           hasDirtyData = false;
 
           attachListeners();
-          attachIntersectionObserver();
-          hookSwipers(0);
           setInterval(function () {
             flushBatch(false);
           }, 3500);
@@ -1278,10 +1408,10 @@
 
     if (d.readyState === 'loading') {
       d.addEventListener('DOMContentLoaded', function () {
-        setTimeout(boot, 60);
+        setTimeout(boot, 80);
       });
     } else {
-      setTimeout(boot, 60);
+      setTimeout(boot, 80);
     }
   } catch (_) {}
 })();

@@ -73,6 +73,7 @@ async function fetchLiveBuckets(redis, hideInternal, hideBot) {
         awayStart,
         stale: isAway && ageMs > STALE_AWAY_MS,
         alive: Boolean(s.alive),
+        secret: s.secret || null,
       };
 
       if (isAway) {

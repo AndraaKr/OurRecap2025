@@ -204,7 +204,7 @@ export async function GET(req) {
           theme: sess.theme || 'dark',
           maxDepth: sess.maxDepth || 0,
           engagementScore: sess.engagementScore || 0,
-          lastSection: sess.lastSection || 'slide1',
+          lastSection: sess.lastSection || 'scene-cover',
           dwell: sess.dwell || {},
           away: Boolean(sess.away),
           awayStart: Number(sess.awayStart) || 0,
@@ -212,6 +212,7 @@ export async function GET(req) {
           awayTicks: Array.isArray(sess.awayTicks) ? sess.awayTicks : [],
           awaySegments: Array.isArray(sess.awaySegments) ? sess.awaySegments : [],
           alive: Boolean(sess.alive),
+          secret: sess.secret || null,
         },
         frames,
       });
@@ -341,7 +342,7 @@ export async function GET(req) {
           awayTicks.push({
             x: Number(at.x) || 0.5,
             y: Number(at.y) || 0.5,
-            sec: at.sec || s.lastSection || 'slide1',
+            sec: at.sec || s.lastSection || 'scene-cover',
             t: Number(at.t) || 0,
           });
         }
@@ -412,7 +413,7 @@ export async function GET(req) {
         dpr: s.dpr || 1,
         theme: s.theme || 'dark',
         maxDepth: s.maxDepth || 0,
-        lastSection: s.lastSection || 'slide1',
+        lastSection: s.lastSection || 'scene-cover',
         viewedCount: Array.isArray(s.viewedSections) ? s.viewedSections.length : 0,
         totalDwellSec,
         engagementScore: s.engagementScore || 0,
@@ -423,6 +424,7 @@ export async function GET(req) {
         awaySegments: Array.isArray(s.awaySegments) ? s.awaySegments : [],
         awayTicks: Array.isArray(s.awayTicks) ? s.awayTicks : [],
         alive: Boolean(s.alive),
+        secret: s.secret || null,
       };
     });
 

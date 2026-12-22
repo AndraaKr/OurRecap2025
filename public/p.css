@@ -332,6 +332,18 @@ body {
   color: #bae6fd;
 }
 
+.badge-secret {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: rgba(168, 85, 247, 0.4);
+  color: #e9d5ff;
+}
+
+.badge-book-done {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: #bbf7d0;
+}
+
 .geo-note {
   font-size: 0.71rem;
   color: var(--muted);

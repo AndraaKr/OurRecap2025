@@ -2,22 +2,33 @@
   'use strict';
 
   const SLIDE_META = {
-    slide1: '01 · Hero 2025 Recap',
-    'slide-stat-intro': '02 · Good or Bad Year?',
-    'slide-stat-sad': '03 · Nangis Momen',
-    'slide-stat-angry': '04 · Stress Momen',
-    'slide-stat-happy': '05 · Bahagia Momen',
-    'sec-03b': '06 · Intro Bahagia',
-    'sec-01': '07 · Roblox Era',
-    'sec-02': '08 · Main Billiard',
-    'sec-03': '09 · Ice Skating',
-    'sec-04': '10 · K3 Mart',
-    'sec-05': '11 · Ejji Coffee',
-    'sec-06': '12 · Karnaval',
-    'sec-07': '13 · Nugaspace',
-    'sec-11b': '14 · Intro Penutup',
-    'sec-08': '15 · A Message (Amplop)',
-    'closing-slide': '16 · Happy New Year 2026',
+    'scene-cover': '01 · Sampul Kenangan',
+    'scene-vellum': '02 · Awal Perjalanan',
+    'scene-stats': '03 · Catatan Rasa',
+    'chapter-roblox': '04 · Roblox Era',
+    'chapter-billiard': '05 · Main Billiard',
+    'chapter-iceskate': '06 · Ice Skating',
+    'chapter-k3mart': '07 · Horror & K3 Mart',
+    'chapter-ejji': '08 · Ejji Coffee Corner',
+    'chapter-karnaval': '09 · Karnaval Siwalanpanji',
+    'chapter-nugaspace': '10 · Productive Day Nugaspace',
+    'scene-reflection': '11 · Catatan Kecil',
+    'scene-letter': '12 · Surat untuk Anggraini',
+    'scene-closing': '13 · Selamat Tahun Baru 2026',
+  };
+
+  const EXTRA_SLIDE_LABELS = {
+    'book-cover': '📖 Sampul Buku Rahasia',
+    'book-ch-1': '📖 Buku · Bab I',
+    'book-ch-2': '📖 Buku · Bab II',
+    'book-ch-3': '📖 Buku · Bab III',
+    'book-ch-4': '📖 Buku · Bab IV',
+    'book-ch-5': '📖 Buku · Bab V',
+    'book-ch-6': '📖 Buku · Bab VI',
+    'book-ch-7': '📖 Buku · Bab VII',
+    'book-closing': '📖 Buku · Penutup',
+    slide1: '01 · Hero 2025 (Lama)',
+    'closing-slide': 'Closing 2026 (Lama)',
   };
 
   const state = {
@@ -68,7 +79,7 @@
   }
 
   function slideLabel(id) {
-    return SLIDE_META[id] || id || '-';
+    return SLIDE_META[id] || EXTRA_SLIDE_LABELS[id] || id || '-';
   }
 
   function relTime(epochMs) {
@@ -612,6 +623,15 @@
           segCount > 0 && awayMs > 3000
             ? `<div class="visit-away-footer">di luar tab: ${esc(fmtAwayClock(Math.round(awayMs / 1000)))} · ${segCount}×</div>`
             : '';
+        const sec = v.secret || {};
+        const bookChCount = Array.isArray(sec.bookChapters) ? sec.bookChapters.length : 0;
+        const secretBadges = [
+          sec.letterFlipped ? '<span class="badge badge-secret">💌 Balik Surat</span>' : '',
+          sec.bookOpened || sec.bookPageOpened
+            ? `<span class="badge badge-secret">📖 Buku${bookChCount ? ` · ${bookChCount}/7 bab` : ''}</span>`
+            : '',
+          sec.bookFinished ? '<span class="badge badge-book-done">✨ Selesai Buku</span>' : '',
+        ].join('');
 
         return `
           <div class="visit-row">
@@ -622,6 +642,7 @@
                 <span class="geo-note">(perkiraan IP)</span>
                 ${v.isp ? `<span class="badge badge-isp">ISP: ${esc(v.isp)}</span>` : ''}
                 <span class="badge${retCls}">Kunjungan ke-${Number(v.visitNum) || 1}</span>
+                ${secretBadges}
                 ${v.isInternal ? '<span class="badge">Internal</span>' : ''}
                 ${v.isBot ? '<span class="badge">Bot</span>' : ''}
               </div>
@@ -748,41 +769,38 @@
         } catch (_) {}
       });
       if (dismissOverlayImmediately) {
-        const loader = doc.getElementById('loader-wrapper');
-        if (loader) {
-          loader.classList.add('loader-hidden');
-          loader.style.display = 'none';
+        const intro = doc.getElementById('intro-overlay');
+        if (intro) {
+          intro.classList.add('is-hidden');
+          intro.style.display = 'none';
         }
-        const ov = doc.getElementById('overlay');
-        if (ov) {
-          ov.classList.add('hide-overlay');
-          ov.style.display = 'none';
+        const legacyLoader = doc.getElementById('loader-wrapper');
+        if (legacyLoader) {
+          legacyLoader.classList.add('loader-hidden');
+          legacyLoader.style.display = 'none';
+        }
+        const legacyOv = doc.getElementById('overlay');
+        if (legacyOv) {
+          legacyOv.classList.add('hide-overlay');
+          legacyOv.style.display = 'none';
         }
       }
     } catch (_) {}
   }
 
-  function driveIframeToState(ifr, mainIdx, nestedIdx, uiFlags, speedMs) {
-    driveIframeToFullState(
-      ifr,
-      {
-        mi: mainIdx,
-        mp: null,
-        ni: nestedIdx,
-        np: null,
-        ld: 1,
-        ov: (uiFlags & 1) === 1 ? 2 : 0,
-        mc: (uiFlags & 1) === 1 ? 1 : 0,
-        md: (uiFlags & 2) === 2 ? 1 : 0,
-        ms: 0,
-        fv: '',
-        vd: '',
-      },
-      { scale: 1, ox: 0, oy: 0 },
-      1,
-      speedMs,
-      false
-    );
+  function scrollIframeToScene(ifr, sceneIdx) {
+    try {
+      const doc = ifr.contentDocument;
+      const win = ifr.contentWindow;
+      if (!doc || !win) return;
+      preparePreviewDoc(ifr, true);
+      const slideIds = Object.keys(SLIDE_META);
+      const targetId = slideIds[sceneIdx] || 'scene-cover';
+      const el = doc.getElementById(targetId);
+      if (el) {
+        win.scrollTo(0, el.offsetTop);
+      }
+    } catch (_) {}
   }
 
   function driveIframeToFullState(ifr, ui, zoom, stageScale, speedMs, isPlaying) {
@@ -794,9 +812,18 @@
       ifr.style.transformOrigin = '0 0';
       ifr.style.transform = `scale(${(stageScale * zScale).toFixed(5)}) translate(${(-zOx).toFixed(2)}px, ${(-zOy).toFixed(2)}px)`;
 
+      const wantBook = ui.pg === 'book';
+      const wantSrc = wantBook ? '/halaman-terakhir.html?admin=1' : '/?admin=1';
+      if (ifr.dataset.pageSrc !== wantSrc) {
+        ifr.dataset.pageSrc = wantSrc;
+        ifr.dataset.booted = '1';
+        ifr.src = wantSrc;
+        return;
+      }
+
       const doc = ifr.contentDocument;
       const win = ifr.contentWindow;
-      if (!doc) return;
+      if (!doc || !win) return;
 
       doc.querySelectorAll('audio').forEach((a) => {
         try {
@@ -805,112 +832,127 @@
         } catch (_) {}
       });
 
-      const loader = doc.getElementById('loader-wrapper');
-      if (loader) {
-        const hideLd = (ui.ld ?? 1) === 1;
-        loader.classList.toggle('loader-hidden', hideLd);
-        loader.style.display = hideLd ? 'none' : 'flex';
+      if (wantBook) {
+        if (ui.bt !== undefined && doc.documentElement) {
+          doc.documentElement.classList.toggle('dark', ui.bt === 1);
+        }
+        const bk = String(ui.bk || 'cover');
+        if (bk === 'cover' && typeof win.showCover === 'function') {
+          const cov = doc.getElementById('view-cover');
+          if (cov && cov.classList.contains('hidden')) win.showCover();
+        } else if (bk === 'closing' && typeof win.showClosing === 'function') {
+          const cls = doc.getElementById('view-closing');
+          if (cls && cls.classList.contains('hidden')) win.showClosing();
+        } else if (bk.startsWith('ch') && typeof win.openChapter === 'function') {
+          const chIdx = Math.max(0, Math.min(6, (parseInt(bk.slice(2), 10) || 1) - 1));
+          if (ifr.dataset.bookCh !== String(chIdx)) {
+            ifr.dataset.bookCh = String(chIdx);
+            win.openChapter(chIdx);
+          }
+        }
+
+        const pm = doc.getElementById('photo-modal');
+        const pmImg = doc.getElementById('photo-modal-img');
+        if (pm && pmImg) {
+          const fvSrc = String(ui.fv || '').trim();
+          if (fvSrc) {
+            if (pmImg.getAttribute('src') !== fvSrc) pmImg.setAttribute('src', fvSrc);
+            pm.classList.remove('hidden');
+            pm.classList.add('flex');
+          } else {
+            pm.classList.remove('flex');
+            pm.classList.add('hidden');
+          }
+        }
+
+        if (ui.sy !== undefined) {
+          const maxSc = Math.max(0, (doc.documentElement?.scrollHeight || 0) - (win.innerHeight || 0));
+          const targetY = Math.round((Math.max(0, Math.min(10000, Number(ui.sy) || 0)) / 10000) * maxSc);
+          if (Math.abs((win.scrollY || 0) - targetY) > 2) {
+            win.scrollTo(0, targetY);
+          }
+        }
+        return;
       }
 
-      const ov = doc.getElementById('overlay');
-      if (ov) {
+      // Main redesigned page (index.html)
+      const intro = doc.getElementById('intro-overlay');
+      if (intro) {
         const ovState = ui.ov ?? 2;
         if (ovState === 2) {
-          ov.classList.add('hide-overlay');
-          ov.style.display = 'none';
+          intro.classList.add('is-hidden');
+          intro.classList.remove('is-opening');
+          intro.style.display = 'none';
         } else if (ovState === 1) {
-          ov.style.display = 'flex';
-          ov.classList.add('hide-overlay');
+          intro.style.display = 'flex';
+          intro.classList.remove('is-hidden');
+          intro.classList.add('is-opening');
         } else {
-          ov.style.display = 'flex';
-          ov.classList.remove('hide-overlay');
-        }
-      }
-
-      const s1 = doc.getElementById('slide1');
-      if (s1) {
-        if ((ui.ov ?? 2) >= 1 && (ui.mi || 0) === 0) {
-          s1.classList.add('start-anim');
+          intro.style.display = 'flex';
+          intro.classList.remove('is-hidden', 'is-opening');
         }
       }
 
       const mcEl = doc.getElementById('music-control');
       if (mcEl) {
         const mc = ui.mc ?? 0;
-        if (mc === 0) {
-          mcEl.style.display = 'none';
-        } else {
-          mcEl.style.display = 'block';
-          const icon = mc === 2 ? '🔇' : '🎵';
-          if (mcEl.textContent !== icon) mcEl.textContent = icon;
+        mcEl.classList.toggle('visible', mc > 0);
+        mcEl.classList.toggle('is-paused', mc === 2);
+      }
+
+      if (ui.sy !== undefined) {
+        const maxSc = Math.max(0, (doc.documentElement?.scrollHeight || 0) - (win.innerHeight || 0));
+        const targetY = Math.round((Math.max(0, Math.min(10000, Number(ui.sy) || 0)) / 10000) * maxSc);
+        if (Math.abs((win.scrollY || 0) - targetY) > 2) {
+          win.scrollTo(0, targetY);
         }
       }
 
+      // Letter 3D paper + flip back side
+      const paperEl = doc.getElementById('full-letter-paper');
+      const flipperEl = doc.getElementById('letter-flipper');
+      const backSideEl = doc.getElementById('letter-side-back');
+      if (paperEl) {
+        const lt = Number(ui.lt || 0);
+        if (lt >= 1) {
+          paperEl.classList.add('is-readable', 'is-blooming');
+          paperEl.style.opacity = '1';
+          paperEl.style.pointerEvents = 'auto';
+          if (flipperEl) flipperEl.classList.toggle('is-flipped', lt === 2);
+          if (backSideEl) backSideEl.setAttribute('aria-hidden', lt === 2 ? 'false' : 'true');
+          if (paperEl.scrollHeight > paperEl.clientHeight && ui.ls !== undefined) {
+            const targetScroll =
+              (Math.max(0, Math.min(10000, Number(ui.ls) || 0)) / 10000) *
+              (paperEl.scrollHeight - paperEl.clientHeight);
+            if (Math.abs(paperEl.scrollTop - targetScroll) > 1) {
+              paperEl.scrollTop = targetScroll;
+            }
+          }
+        } else {
+          paperEl.classList.remove('is-readable', 'is-blooming');
+          if (flipperEl) flipperEl.classList.remove('is-flipped');
+          if (backSideEl) backSideEl.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      // Lightbox photo (#fullView.open)
       const fvEl = doc.getElementById('fullView');
       const imgFull = doc.getElementById('imgFull');
       const dlBtn = doc.getElementById('downloadBtn');
       if (fvEl && imgFull) {
         const fvSrc = String(ui.fv || '').trim();
         if (fvSrc) {
-          if (imgFull.getAttribute('src') !== fvSrc) {
-            imgFull.setAttribute('src', fvSrc);
-          }
-          if (dlBtn && dlBtn.getAttribute('href') !== fvSrc) {
-            dlBtn.setAttribute('href', fvSrc);
-          }
-          fvEl.style.display = 'flex';
+          if (imgFull.getAttribute('src') !== fvSrc) imgFull.setAttribute('src', fvSrc);
+          if (dlBtn && dlBtn.getAttribute('href') !== fvSrc) dlBtn.setAttribute('href', fvSrc);
+          fvEl.classList.add('open');
+          fvEl.setAttribute('aria-hidden', 'false');
         } else {
-          fvEl.style.display = 'none';
+          fvEl.classList.remove('open');
+          fvEl.setAttribute('aria-hidden', 'true');
         }
       }
 
-      const mod = doc.getElementById('m');
-      if (mod) {
-        const showMod = (ui.md || 0) === 1;
-        mod.style.display = showMod ? 'flex' : 'none';
-        mod.classList.toggle('open', showMod);
-        if (showMod) {
-          const paper = mod.querySelector('.modal-paper');
-          if (paper && paper.scrollHeight > paper.clientHeight) {
-            const targetScroll =
-              (Math.max(0, Math.min(10000, Number(ui.ms) || 0)) / 10000) *
-              (paper.scrollHeight - paper.clientHeight);
-            if (Math.abs(paper.scrollTop - targetScroll) > 1) {
-              paper.scrollTop = targetScroll;
-            }
-          }
-        }
-      }
-
-      const mainEl = doc.querySelector('.mainSwiper');
-      const mainSw = mainEl && mainEl.swiper;
-      const targetMainIdx = Math.max(0, Number(ui.mi) || 0);
-      if (mainSw && typeof mainSw.slideTo === 'function') {
-        if (mainSw.activeIndex !== targetMainIdx) {
-          mainSw.slideTo(targetMainIdx, speedMs);
-        }
-        const activeSlide = mainSw.slides && mainSw.slides[targetMainIdx];
-        if (activeSlide) {
-          if (
-            activeSlide.classList.contains('s-stat') &&
-            win &&
-            typeof win.startStatsCounters === 'function'
-          ) {
-            try {
-              win.startStatsCounters(activeSlide);
-            } catch (_) {}
-          }
-          const nEl = activeSlide.querySelector('.nestedSwiper');
-          const nSw = nEl && nEl.swiper;
-          const targetNestedIdx = Number(ui.ni ?? -1);
-          if (nSw && typeof nSw.slideTo === 'function' && targetNestedIdx >= 0) {
-            if (nSw.activeIndex !== targetNestedIdx) {
-              nSw.slideTo(targetNestedIdx, speedMs);
-            }
-          }
-        }
-      }
-
+      // Active video playback sync
       const vdStr = String(ui.vd || '').trim();
       const videos = doc.querySelectorAll('video');
       if (!vdStr) {
@@ -928,11 +970,6 @@
             v.muted = true;
             const rawAttr = (v.getAttribute('src') || '').replace(/^\/+/, '');
             if (rawAttr && rawAttr === vSrc) {
-              const wrap = v.closest('.video-wrapper');
-              if (wrap) {
-                wrap.classList.toggle('video-playing', vPlayFlag === '1');
-                if (vPlayFlag === '1') v.controls = true;
-              }
               if (Number.isFinite(wantTime) && Math.abs((v.currentTime || 0) - wantTime) > 0.75) {
                 v.currentTime = wantTime;
               }
@@ -987,7 +1024,7 @@
     } else {
       bgImg.style.display = 'none';
       ifr.style.visibility = 'visible';
-      driveIframeToState(ifr, state.hmSlideIdx, -1, 1, 0);
+      scrollIframeToScene(ifr, state.hmSlideIdx);
     }
 
     drawHeatmapCanvas();
@@ -1192,6 +1229,10 @@
     const initH = Math.max(480, Number(sess.vh) || 844);
 
     const ui = {
+      pg: 'main',
+      sy: 0,
+      sec: 'scene-cover',
+      fi: -1,
       mi: 0,
       mp: 0,
       ni: -1,
@@ -1201,8 +1242,12 @@
       mc: 0,
       md: 0,
       ms: 0,
+      lt: 0,
+      ls: 0,
       fv: '',
       vd: '',
+      bk: 'cover',
+      bt: 0,
       vw: initW,
       vh: initH,
     };
@@ -1369,6 +1414,10 @@
         });
       } else if (type === 5 && f[2] && typeof f[2] === 'object') {
         const st = f[2];
+        if (st.pg !== undefined) ui.pg = st.pg === 'book' ? 'book' : 'main';
+        if (st.sy !== undefined) ui.sy = Number(st.sy) || 0;
+        if (st.sec !== undefined) ui.sec = String(st.sec || 'scene-cover');
+        if (st.fi !== undefined) ui.fi = Number(st.fi ?? -1);
         if (st.mi !== undefined) ui.mi = Math.max(0, Math.min(slideIds.length - 1, Number(st.mi) || 0));
         if (st.mp !== undefined) ui.mp = Number(st.mp) || 0;
         if (st.ni !== undefined) ui.ni = Number(st.ni ?? -1);
@@ -1378,8 +1427,12 @@
         if (st.mc !== undefined) ui.mc = Number(st.mc);
         if (st.md !== undefined) ui.md = Number(st.md);
         if (st.ms !== undefined) ui.ms = Number(st.ms) || 0;
+        if (st.lt !== undefined) ui.lt = Number(st.lt) || 0;
+        if (st.ls !== undefined) ui.ls = Number(st.ls) || 0;
         if (st.fv !== undefined) ui.fv = String(st.fv || '');
         if (st.vd !== undefined) ui.vd = String(st.vd || '');
+        if (st.bk !== undefined) ui.bk = String(st.bk || 'cover');
+        if (st.bt !== undefined) ui.bt = Number(st.bt) || 0;
         if (st.vw !== undefined && st.vw > 200) ui.vw = Number(st.vw);
         if (st.vh !== undefined && st.vh > 200) ui.vh = Number(st.vh);
         timeline.push({
@@ -1682,15 +1735,19 @@
     }
 
     const slideIds = Object.keys(SLIDE_META);
-    const secId = slideIds[cur.ui.mi] || 'slide1';
-    const extraState = cur.ui.fv
-      ? ' · 🖼 Foto'
-      : cur.ui.md === 1
-        ? ' · ✉️ Surat'
-        : cur.ui.vd && cur.ui.vd.split('|')[1] === '1'
-          ? ' · ▶ Video'
-          : '';
-    document.getElementById('rp-sec-badge').textContent = `Slide: #${secId}${extraState}`;
+    const secId = cur.ui.sec || slideIds[cur.ui.mi] || 'scene-cover';
+    const extraState = cur.ui.pg === 'book'
+      ? ` · 📖 ${cur.ui.bk || 'Buku'}`
+      : cur.ui.fv
+        ? ' · 🖼 Foto'
+        : cur.ui.lt === 2
+          ? ' · 💌 Balik Surat'
+          : cur.ui.lt === 1 || cur.ui.md === 1
+            ? ' · ✉️ Surat'
+            : cur.ui.vd && cur.ui.vd.split('|')[1] === '1'
+              ? ' · ▶ Video'
+              : '';
+    document.getElementById('rp-sec-badge').textContent = `Bab: #${secId}${extraState}`;
 
     driveIframeToFullState(ifr, cur.ui, liveZoom, rp.stageScale, rp.playing ? 220 : 0, rp.playing);
 

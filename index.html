@@ -1,375 +1,863 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2025 Recap: Plenger Edition</title>
-    <link rel="preload" as="image" href="assets/bg-hero.jpg">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;600;800&family=Playfair+Display:ital,wght@0,900;1,900&family=Dancing+Script:wght@700&family=Caveat:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#84745e" id="theme-color-meta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Kenangan 2025 — Our Recap (Scrapbook Edition)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-    <!-- Loader Screen Start -->
-    <div id="loader-wrapper">
-        <div class="comic-brutalist-loader">
-            <div class="loader-container">
-                <div class="comic-panel">
-                    <div class="speech-bubble">
-                        <span class="loading-text">LOADING</span>
-                        <div class="dots">
-                            <span class="dot">!</span>
-                            <span class="dot">?</span>
-                            <span class="dot">!</span>
-                        </div>
-                    </div>
-                    <div class="comic-character">
-                        <div class="character-head"></div>
-                        <div class="character-body"></div>
-                        <div class="character-eyes">
-                            <div class="eye left"></div>
-                            <div class="eye right"></div>
-                        </div>
-                        <div class="character-mouth"></div>
-                    </div>
-                    <div class="starburst">
-                        <div class="star-spike"></div>
-                        <div class="star-spike"></div>
-                        <div class="star-spike"></div>
-                        <div class="star-spike"></div>
-                        <div class="star-spike"></div>
-                        <div class="star-spike"></div>
-                        <div class="star-spike"></div>
-                        <div class="star-spike"></div>
-                    </div>
-                </div>
-            </div>
+  <!-- Shared SVG Filters & Reusable Scrapbook Ephemera Symbols -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- 3 Boiling-Line Stop-Motion Marker Filters (cycled at ~7fps) -->
+      <filter id="marker-boil-0" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="2" seed="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.9" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="marker-boil-1" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.046" numOctaves="2" seed="9" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.1" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="marker-boil-2" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.044" numOctaves="2" seed="17" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+      <!-- Vintage Postage Stamp Symbol -->
+      <symbol id="eph-stamp-2025" viewBox="0 0 110 130">
+        <path d="M8,6 Q14,0 20,6 Q26,0 32,6 Q38,0 44,6 Q50,0 56,6 Q62,0 68,6 Q74,0 80,6 Q86,0 92,6 Q98,0 104,6 L104,124 Q98,130 92,124 Q86,130 80,124 Q74,130 68,124 Q62,130 56,124 Q50,130 44,124 Q38,130 32,124 Q26,130 20,124 Q14,130 8,124 Z" fill="#FBF7EE" stroke="#D5C8B3" stroke-width="1.5"/>
+        <rect x="16" y="14" width="78" height="102" rx="2" fill="#ECE2D0" stroke="#BA3939" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <circle cx="55" cy="58" r="24" fill="none" stroke="#BA3939" stroke-width="1.6"/>
+        <text x="55" y="54" text-anchor="middle" font-family="Playfair Display, serif" font-size="13" font-weight="900" fill="#BA3939">2025</text>
+        <text x="55" y="68" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="800" letter-spacing="1.5" fill="#7E2B2B">RECAP</text>
+        <text x="55" y="102" text-anchor="middle" font-family="Caveat, cursive" font-size="13" fill="#3B322C">Memories</text>
+        <path d="M22,26 L88,26 M22,109 L88,109" stroke="#BA3939" stroke-width="0.9" opacity="0.5"/>
+      </symbol>
+
+      <!-- Pressed Botanical Eucalyptus / Wildflower Sprig -->
+      <symbol id="eph-botanical" viewBox="0 0 120 180">
+        <path d="M58,172 C56,130 59,86 64,16" fill="none" stroke="#5B6E52" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="40" cy="138" rx="18" ry="10" transform="rotate(-32 40 138)" fill="#8CA282" opacity="0.88"/>
+        <ellipse cx="78" cy="126" rx="18" ry="10" transform="rotate(28 78 126)" fill="#78916E" opacity="0.9"/>
+        <ellipse cx="38" cy="100" rx="17" ry="9.5" transform="rotate(-26 38 100)" fill="#9CB391" opacity="0.86"/>
+        <ellipse cx="81" cy="88" rx="16" ry="9" transform="rotate(34 81 88)" fill="#849C79" opacity="0.88"/>
+        <ellipse cx="44" cy="62" rx="14" ry="8" transform="rotate(-30 44 62)" fill="#A8BD9E" opacity="0.85"/>
+        <ellipse cx="77" cy="52" rx="13" ry="7.5" transform="rotate(26 77 52)" fill="#8EA684" opacity="0.86"/>
+        <circle cx="64" cy="16" r="7" fill="#E8CE2B" opacity="0.95"/>
+        <circle cx="56" cy="24" r="4.5" fill="#F6E58D"/>
+        <circle cx="72" cy="23" r="4.5" fill="#F6E58D"/>
+        <circle cx="64" cy="16" r="2.8" fill="#B57B23"/>
+      </symbol>
+
+      <!-- Pressed Lavender / Wildflower -->
+      <symbol id="eph-flower" viewBox="0 0 110 160">
+        <path d="M55,152 Q52,102 58,28" fill="none" stroke="#627358" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M54,116 Q32,102 22,82" fill="none" stroke="#627358" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M55,104 Q76,92 86,74" fill="none" stroke="#627358" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="58" cy="28" r="14" fill="#F3E5D0" opacity="0.95"/>
+        <circle cx="46" cy="22" r="8" fill="#FBF5EA"/>
+        <circle cx="70" cy="22" r="8" fill="#FBF5EA"/>
+        <circle cx="48" cy="36" r="8" fill="#FBF5EA"/>
+        <circle cx="68" cy="36" r="8" fill="#FBF5EA"/>
+        <circle cx="58" cy="15" r="7.5" fill="#FBF5EA"/>
+        <circle cx="58" cy="28" r="6.5" fill="#D99B26"/>
+        <circle cx="22" cy="82" r="6" fill="#C9B8EA"/>
+        <circle cx="86" cy="74" r="5.5" fill="#E8A9B8"/>
+      </symbol>
+
+      <!-- Cinema / Memory Ticket Stub -->
+      <symbol id="eph-ticket" viewBox="0 0 160 80">
+        <path d="M12,6 H148 A6,6 0 0 1 154,12 V28 A12,12 0 0 0 154,52 V68 A6,6 0 0 1 148,74 H12 A6,6 0 0 1 6,68 V52 A12,12 0 0 0 6,28 V12 A6,6 0 0 1 12,6 Z" fill="#F3D87C" stroke="#B68E2E" stroke-width="1.8"/>
+        <line x1="42" y1="10" x2="42" y2="70" stroke="#B68E2E" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <line x1="120" y1="10" x2="120" y2="70" stroke="#B68E2E" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="81" y="34" text-anchor="middle" font-family="Playfair Display, serif" font-size="14" font-weight="900" fill="#463313">ADMIT TWO</text>
+        <text x="81" y="51" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8.5" font-weight="800" letter-spacing="1.6" fill="#6F501D">OUR RECAP 2025</text>
+        <text x="24" y="43" text-anchor="middle" font-family="Caveat, cursive" font-size="13" fill="#6F501D" transform="rotate(-90 24 43)">NO.365</text>
+        <text x="137" y="43" text-anchor="middle" font-family="Caveat, cursive" font-size="13" fill="#6F501D" transform="rotate(90 137 43)">★ 2025 ★</text>
+      </symbol>
+
+      <!-- Vintage Metallic Paperclip -->
+      <symbol id="eph-paperclip" viewBox="0 0 60 120">
+        <path d="M22,36 V88 C22,102 42,102 42,88 V26 C42,10 14,10 14,26 V84 C14,108 50,108 50,84 V32" fill="none" stroke="#8F949A" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M22,36 V88 C22,102 42,102 42,88 V26 C42,10 14,10 14,26 V84 C14,108 50,108 50,84 V32" fill="none" stroke="#E4E8EC" stroke-width="1.8" stroke-linecap="round" transform="translate(-0.7,-0.7)"/>
+      </symbol>
+
+      <!-- Hand-drawn Sparkle Cluster -->
+      <symbol id="eph-sparkles" viewBox="0 0 100 100">
+        <path d="M48,10 Q50,42 82,46 Q50,50 48,82 Q46,50 14,46 Q46,42 48,10 Z" fill="#E8CE2B" stroke="#8C6D11" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M80,14 Q81,22 89,23 Q81,24 80,32 Q79,24 71,23 Q79,22 80,14 Z" fill="#BA3939"/>
+        <circle cx="22" cy="76" r="4" fill="#5598F4"/>
+      </symbol>
+
+      <!-- Paper Airplane Doodle -->
+      <symbol id="eph-plane" viewBox="0 0 140 90">
+        <path d="M6,78 Q34,76 54,54" fill="none" stroke="#7A6F66" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+        <polygon points="56,42 132,14 96,72 80,52" fill="#FBF8F1" stroke="#362F2B" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="80,52 132,14 86,58 76,66" fill="#DDD3C4" stroke="#362F2B" stroke-width="1.5" stroke-linejoin="round"/>
+      </symbol>
+
+      <!-- Filmstrip Strip Ephemera -->
+      <symbol id="eph-filmstrip" viewBox="0 0 90 170">
+        <rect x="6" y="4" width="78" height="162" rx="4" fill="#252220"/>
+        <rect x="20" y="16" width="50" height="36" rx="2" fill="#ECE4D8" opacity="0.22"/>
+        <rect x="20" y="66" width="50" height="36" rx="2" fill="#ECE4D8" opacity="0.28"/>
+        <rect x="20" y="116" width="50" height="36" rx="2" fill="#ECE4D8" opacity="0.2"/>
+        <g fill="#ECE7DF">
+          <rect x="10" y="12" width="6" height="8" rx="1"/>
+          <rect x="10" y="28" width="6" height="8" rx="1"/>
+          <rect x="10" y="44" width="6" height="8" rx="1"/>
+          <rect x="10" y="60" width="6" height="8" rx="1"/>
+          <rect x="10" y="76" width="6" height="8" rx="1"/>
+          <rect x="10" y="92" width="6" height="8" rx="1"/>
+          <rect x="10" y="108" width="6" height="8" rx="1"/>
+          <rect x="10" y="124" width="6" height="8" rx="1"/>
+          <rect x="10" y="140" width="6" height="8" rx="1"/>
+          <rect x="74" y="12" width="6" height="8" rx="1"/>
+          <rect x="74" y="28" width="6" height="8" rx="1"/>
+          <rect x="74" y="44" width="6" height="8" rx="1"/>
+          <rect x="74" y="60" width="6" height="8" rx="1"/>
+          <rect x="74" y="76" width="6" height="8" rx="1"/>
+          <rect x="74" y="92" width="6" height="8" rx="1"/>
+          <rect x="74" y="108" width="6" height="8" rx="1"/>
+          <rect x="74" y="124" width="6" height="8" rx="1"/>
+          <rect x="74" y="140" width="6" height="8" rx="1"/>
+        </g>
+      </symbol>
+
+      <!-- Washi Tape Strip -->
+      <symbol id="eph-washi" viewBox="0 0 150 44">
+        <path d="M6,5 L144,4 L140,12 L146,19 L141,28 L146,38 L5,39 L9,30 L4,22 L10,14 Z" fill="currentColor" opacity="0.82"/>
+        <path d="M12,13 L138,12 M12,22 L138,21 M12,31 L138,30" stroke="#ffffff" stroke-width="1.6" opacity="0.35" stroke-dasharray="6 6"/>
+      </symbol>
+
+      <!-- Hand-drawn Heart Sticker -->
+      <symbol id="eph-heart" viewBox="0 0 80 80">
+        <path d="M40,68 C22,55 10,42 10,27 C10,16 19,10 28,10 C34,10 38,14 40,19 C42,14 46,10 52,10 C61,10 70,16 70,27 C70,42 58,55 40,68 Z" fill="#D95D5D" stroke="#FBF7EE" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M24,24 Q28,18 34,20" fill="none" stroke="#FBF7EE" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Global Ambient Paper Grain Overlay -->
+  <div class="paper-grain-overlay" aria-hidden="true"></div>
+
+  <!-- Global Floating Peripheral Ephemera Layer -->
+  <div id="ephemera-field" class="ephemera-field" aria-hidden="true">
+    <!-- Left Margin Decorations -->
+    <div class="ephemera-item eph-left eph-1" data-speed="0.22" data-rot="-12">
+      <svg><use href="#eph-botanical"/></svg>
+    </div>
+    <div class="ephemera-item eph-left eph-2" data-speed="-0.16" data-rot="8">
+      <svg><use href="#eph-stamp-2025"/></svg>
+    </div>
+    <div class="ephemera-item eph-left eph-3" data-speed="0.28" data-rot="-18" style="color:#E8CE2B;">
+      <svg><use href="#eph-washi"/></svg>
+    </div>
+    <div class="ephemera-item eph-left eph-4" data-speed="-0.2" data-rot="14">
+      <svg><use href="#eph-filmstrip"/></svg>
+    </div>
+    <div class="ephemera-item eph-left eph-5" data-speed="0.18" data-rot="-8">
+      <svg><use href="#eph-sparkles"/></svg>
+    </div>
+    <div class="ephemera-item eph-left eph-6" data-speed="-0.25" data-rot="16">
+      <svg><use href="#eph-flower"/></svg>
+    </div>
+
+    <!-- Right Margin Decorations -->
+    <div class="ephemera-item eph-right eph-7" data-speed="-0.2" data-rot="11">
+      <svg><use href="#eph-ticket"/></svg>
+    </div>
+    <div class="ephemera-item eph-right eph-8" data-speed="0.24" data-rot="-14">
+      <svg><use href="#eph-plane"/></svg>
+    </div>
+    <div class="ephemera-item eph-right eph-9" data-speed="-0.15" data-rot="22">
+      <svg><use href="#eph-paperclip"/></svg>
+    </div>
+    <div class="ephemera-item eph-right eph-10" data-speed="0.3" data-rot="-10">
+      <svg><use href="#eph-heart"/></svg>
+    </div>
+    <div class="ephemera-item eph-right eph-11" data-speed="-0.22" data-rot="15" style="color:#B7A7DB;">
+      <svg><use href="#eph-washi"/></svg>
+    </div>
+    <div class="ephemera-item eph-right eph-12" data-speed="0.19" data-rot="-16">
+      <svg><use href="#eph-botanical"/></svg>
+    </div>
+
+    <!-- Floating Torn Paper Confetti Swatches -->
+    <span class="paper-scrap scrap-1" data-speed="0.34" data-rot="25"></span>
+    <span class="paper-scrap scrap-2" data-speed="-0.28" data-rot="-30"></span>
+    <span class="paper-scrap scrap-3" data-speed="0.26" data-rot="18"></span>
+    <span class="paper-scrap scrap-4" data-speed="-0.32" data-rot="-22"></span>
+  </div>
+
+  <!-- Welcome Cut-and-Paste Vintage Collage Cover Overlay -->
+  <div id="intro-overlay" class="intro-overlay">
+    <div class="collage-backdrop" aria-hidden="true"></div>
+
+    <div class="collage-frame">
+      <!-- Center Cold-Press Watercolor Paper Sheet -->
+      <div class="collage-paper-sheet">
+        <div class="collage-paper-texture" aria-hidden="true"></div>
+        <div class="collage-center-content">
+          <p class="intro-eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span>OUR RECAP · 2025</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+          </p>
+          <h1 class="intro-title">For Anggraini...</h1>
+          <p class="intro-desc">Bacanya pelan-pelan yaa, scroll perlahan seperti memutar film kenangan biar dapat feel-nya ☺️</p>
+          <div class="intro-ornament" aria-hidden="true">✦</div>
+          <p class="intro-audio-hint">🎧 Nyalakan volume untuk pengalaman terbaik</p>
+          <button id="start-btn" class="intro-btn" type="button">
+            <span>Buka Buku Kenangan</span>
+            <span class="btn-arrow">→</span>
+          </button>
         </div>
-    </div>
-    <!-- Loader Screen End -->
-    
-    <div id="overlay">
-        <h2 style="font-family: 'Caveat'; font-size: 3rem;">For Anggraini...</h2>
-        
-        <br>
-        <p style="margin-bottom: 30px; opacity: 0.9; font-weight: 600;">Bacanya Pelan-pelan yaa, biar dapat feel nya☺️</p>
-        
-        <p style="margin-bottom: 5px; opacity: 0.9; font-size: 14px;">
-            Turn on volume for better experience
-        </p>
-        
-        <button class="btn" onclick="startExperience()">Mulai 🎧</button>        
-    </div>
 
-    <div id="music-control" onclick="toggleMusic()">🎵</div>
-
-    <audio id="bgMusic" loop>
-        <source src="https://www.dropbox.com/scl/fi/5fr2urouiedcfa4o2znay/American-Authors-Best-Day-Of-My-Life-Lyrics-vJ9KFEJVISo.m4a?rlkey=ldjif03fqf9k6byy6j6vkxtcc&st=ug7cqwjd&raw=1" type="audio/mp4">
-    </audio>
-
-    <!-- Main Vertical Swiper -->
-    <div class="swiper mainSwiper">
-        <div class="swiper-wrapper">
-
-            <!-- Slide 1: Hero -->
-            <div class="swiper-slide s1" id="slide1">
-                <!-- Tambahkan class 'hero-wrapper' di sini -->
-                <div class="hero-wrapper" style="z-index: 2;">
-                    <h1 class="hero-title">
-                        <span class="reveal-text" style="transition-delay: 0.2s;">2025</span>
-                        <span class="reveal-text" style="transition-delay: 0.5s;">Our</span>
-                        <span class="reveal-text" style="transition-delay: 0.6s;">RECAP</span>
-                    </h1>
-                    <p class="hero-subtitle">Ala-ala Spotify</p>
-                </div>
-                <br></br>
-                <br></br>
-                <br></br>
-                <br></br>        
-        <div class="swipe-up">SWIPE UP</div>
-    </div>
-            <!-- Slide 2: Stats Intro (cream background) -->
-            <div class="swiper-slide bg-krem" id="slide-stat-intro">
-                <div class="card">
-                    <h2 class="card-title">Kira-kira tahun ini bisa dibilang GOOD Year or BAD Year yaa??🤔</h2>
-                </div>
-                <p class="slide-note">Langsung aja...</p>
-                 <p class="slide-note">Aku mencatat, kamu melihat</p>
+        <!-- Piece 1: Bottom-Right Hand-Torn Antique Book Page + Hand-Tinted Blue Blossoms -->
+        <div class="collage-piece cp-torn-page-br" aria-hidden="true">
+          <div class="torn-page-pulp"></div>
+          <div class="torn-page-body">
+            <div class="torn-page-text">
+              <p>warmth &amp; growth</p>
+              <p>collected in these</p>
+              <p>quiet friendly days,</p>
+              <p>small laughs &amp; late</p>
+              <p>stories kept safe on</p>
+              <p>cotton paper. In a</p>
+              <p>year full of storms,</p>
+              <p>every honest smile</p>
+              <p>and detour became</p>
+              <p>a tender charm, as</p>
+              <p>each shared moment</p>
+              <p>brings its own joy.</p>
             </div>
-
-            <!-- Slide 2a: Stat - Sad -->
-            <div class="swiper-slide s-stat bg-flower" id="slide-stat-sad">
-                <div class="card stats-card">
-                    <h2 class="card-title">Nangis Momen</h2>
-                    <div class="stat-card single">
-                        <div class="stat-icon"><img class="stat-gif" src="assets/nangis.gif" alt="sad"></div>
-                        <div class="stat-body">
-                            <div class="stat-number" data-target="15+">0</div>
-                            <div class="stat-label">Kali</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slide 2b: Stat - Angry -->
-            <div class="swiper-slide s-stat bg-flower" id="slide-stat-angry">
-                <div class="card stats-card">
-                    <h2 class="card-title">Stress Momen</h2>
-                    <div class="stat-card single">
-                        <div class="stat-icon"><img class="stat-gif" src="assets/stress.gif" alt="angry"></div>
-                        <div class="stat-body">
-                            <div class="stat-number" data-target="999+">0</div>
-                            <div class="stat-label">Kali</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slide 2c: Stat - Happy -->
-            <div class="swiper-slide s-stat bg-flower" id="slide-stat-happy">
-                <div class="card stats-card">
-                    <h2 class="card-title">Bahagia Momen</h2>
-                    <div class="stat-card single">
-                        <div class="stat-icon"><img class="stat-gif" src="assets/ketakutan.gif" alt="happy"></div>
-                        <div class="stat-body">
-                            <div class="stat-number" data-target="4">0</div>
-                            <div class="stat-label">Kali</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slide 3: Intro (cream background) -->
-            <div class="swiper-slide bg-krem" id="sec-03b">
-                <div class="card">
-                    <h2 class="card-title">Ada moment sedih, stress, bahagia, tapi yang paling banyak aku bagikan adalah ... Bahagiaa aja
-                    
-                </div>            
-            </div>
-
-            <!-- Slide 3: Roblox Moment (Nested Horizontal) -->
-            <div class="swiper-slide s-roblox bg-kain" id="sec-01">
-                <div class="slide-content">
-                    <h2 class="category-title">Roblox Era ⏣</h2>
-                    <div class="swiper nestedSwiper">
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/mtsunda1.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Awal kali Main Roblox langsung Muncak</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/mtsunda2.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Dengan Ava Baconnya + Emot nangis😭</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/mtsunda3.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">GGWP!!! Langsung berhasil Summit MT Sunda</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/mtjawa3.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Coba ndaki Gunung Jawa yang Berhantu</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/mtjawa2.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Creppy ada makam masing" Player</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/mtjawa.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Meskipun Berhantu tetep Berhasil Summit YGY😜</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/everest2.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Karena PD sama skill ndaki, akhirnya nyoba gunung tertinggi di Dunia</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/everest3.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Berkabut Euyy🥶</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/everest1.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Feeling buruk mulai terasa di tangga keramat pertama</div></div></div>                                                    
-                            <div class="swiper-slide"><div class="media-box"><div class="video-wrapper"><video data-swiper-parallax="-100" src="assets/everest-video.mp4"></video><div class="play-overlay" onclick="togglePlayVideo(this)"><span>▶</span></div></div><div class="caption-overlay" data-swiper-parallax="-50">Dan yap, Si Peyek partnerku gagal Summit karena jatuh😔</div></div></div>                            
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/roblox-everest.png" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">berkali" mencoba akhinya TAMAT Everest</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/talamau.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Talamau Ava Bacon</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/talamau6.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Ayam e lucu</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/talamau3.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Foto ini wapik smph</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/talamau2.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Narsis parah nie ye</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/talamau5.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Anjayy Summit Talamau</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/ganteng.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">DAY 1 jadi Tamvan</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/cantik.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">DAY 1 jadi camtik</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/ganteng2.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Jadi idola cewe" 🤭😜</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/lupa.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Gatau lupa nama gunung e</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/lupa2.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Rehat dulu bos</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/masurai.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Gunung Masurai, WKWKW Digendong loh ya</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/masurai2.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Nahh gini sing bener</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/roblox-mtsantai.png" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Join rombongan orang seru jier</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/masurai3.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Ciaelah gaya bgt nyoba fitur face ID:V</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><div class="video-wrapper"><video data-swiper-parallax="-100" src="assets/dugem.mp4"></video><div class="play-overlay" onclick="togglePlayVideo(this)"><span>▶</span></div></div><div class="caption-overlay" data-swiper-parallax="-50">Mari gunung langsung Dugem Boss😎</div></div></div>
-                        </div>
-                        <div class="swiper-pagination"></div>
-                        <button class="nested-nav prev" onclick="nestedPrev(this)">◀</button>
-                        <button class="nested-nav next" onclick="nestedNext(this)">▶</button>
-                    </div>
-                    <p class="caption">Muncak terus sampe bosen.</p>
-                </div>
-            </div>
-
-            <div class="swiper-slide s-cafe bg-kain" id="sec-02">
-                <div class="slide-content">
-                    <h2 class="category-title">Main Billiard 🎱</h2>
-                    <div class="swiper nestedSwiper">
-                        <div class="swiper-wrapper">
-                           <div class="swiper-slide"><div class="media-box"><video data-swiper-parallax="-100" src="assets/bl.mp4" controls></video><div class="caption-overlay" data-swiper-parallax="-50">Day 1 Pertama kali main bareng langung by 1 BL Boss</div></div></div>
-                           <div class="swiper-slide"><div class="media-box"><video data-swiper-parallax="-100" src="assets/bl-video.mp4" controls></video><div class="caption-overlay" data-swiper-parallax="-50">AWKAOWKA YAALLAHHH</div></div></div>
-                        </div>
-                        <div class="swiper-pagination"></div>
-                        <button class="nested-nav prev" onclick="nestedPrev(this)">◀</button>
-                        <button class="nested-nav next" onclick="nestedNext(this)">▶</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slide 3: Ice Skating (Nested Horizontal) -->
-            <div class="swiper-slide s-ice bg-kain" id="sec-03">
-                <div class="slide-content">
-                    <h2 class="category-title">Ice Skating ⛸️</h2>
-                    <div class="swiper nestedSwiper">
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/iceskate.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Awas jatoh</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><video data-swiper-parallax="-100" src="assets/Iceskate-Video.mp4" controls></video><div class="caption-overlay" data-swiper-parallax="-50">Masih belajar bos</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><video data-swiper-parallax="-100" src="assets/Iceskate-Video2.mp4" controls></video><div class="caption-overlay" data-swiper-parallax="-50">Asek kita wes jago bos</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/iceskate2.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Foto sek</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/iceskate3.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60"></div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/iceskate.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60"></div></div></div>                            
-                        </div>
-                        <div class="swiper-pagination"></div>
-                        <button class="nested-nav prev" onclick="nestedPrev(this)">◀</button>
-                        <button class="nested-nav next" onclick="nestedNext(this)">▶</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slide 4: K3Mart (Nested Horizontal) -->
-            <div class="swiper-slide s-k3mart bg-kain" id="sec-04">
-                <div class="slide-content">
-                    <h2 class="category-title">Nonton horror, geser K3 Mart</h2>
-                    <div class="swiper nestedSwiper">
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/k3mart1.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Sakno rek iki nahan perut e sakit</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/k3mart2.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">mikir kids</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/k3mart3.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Cebelapa imut si aku</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/k3mart4.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">p mksd.</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><video data-swiper-parallax="-100" src="assets/k3mart-video.mp4" controls></video><div class="caption-overlay" data-swiper-parallax="-50">Ngerakit Brick EZ tapi suwe.(btw ojo salfok lagu e wkwk)</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/k3mart5.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">YEAY JADI</div></div></div>
-                        </div>
-                        <div class="swiper-pagination"></div>
-                        <button class="nested-nav prev" onclick="nestedPrev(this)">◀</button>
-                        <button class="nested-nav next" onclick="nestedNext(this)">▶</button>
-                    </div>
-                </div>
-            </div>
-
-             <!-- Slide 5: Cafe & Food -->
-             <div class="swiper-slide s-cafe bg-kain" id="sec-05">
-                <div class="slide-content">
-                    <h2 class="category-title">Ejji Coffee Corner</h2>
-                    <div class="swiper nestedSwiper">
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/ejji2.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Review editan tugas akhir. Sempet nangis areke gara" editane mari😅</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/ejji1.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Ciaelah ngumpulno stok foto" mbek tiktok akeh ndek ejji 🤭</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/ejji3.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Suangar jir gayaku</div></div></div>                     
-                        </div>
-                        <div class="swiper-pagination"></div>
-                        <button class="nested-nav prev" onclick="nestedPrev(this)">◀</button>
-                        <button class="nested-nav next" onclick="nestedNext(this)">▶</button>
-                    </div>
-                </div>
-            </div>
-
-<!-- Slide 5: Cafe & Food -->
-             <div class="swiper-slide s-cafe bg-kain" id="sec-06">
-                <div class="slide-content">
-                    <h2 class="category-title">Karnaval Siwalanpanji</h2>
-                    <div class="swiper nestedSwiper">
-                        <div class="swiper-wrapper">
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/h-1karnaval.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">H-1 karnaval nonton opening bazzar</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/latihan2.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">H-2 karnaval latihan dulu supaya lancar</div></div></div>                               
-                            <div class="swiper-slide"><div class="media-box"><video data-swiper-parallax="-100" src="assets/latihankarnaval.mp4" controls></video><div class="caption-overlay" data-swiper-parallax="-50">Semangat e rek</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/karnaval.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Prajurit wes READY iki</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/karnval.jpeg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">Tinggal budal BOSS</div></div></div>
-                            <div class="swiper-slide"><div class="media-box"><img data-swiper-parallax="-120" src="assets/maskot.jpg" onclick="openFull(this.src)"><div class="caption-overlay" data-swiper-parallax="-60">YaAllah maskot e tumbang😅</div></div></div>
-                        </div>
-                        <div class="swiper-pagination"></div>
-                        <button class="nested-nav prev" onclick="nestedPrev(this)">◀</button>
-                        <button class="nested-nav next" onclick="nestedNext(this)">▶</button>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Slide 6: Study/Nuga Space -->
-            <div class="swiper-slide s-study bg-kain" id="sec-07">
-                <div class="card">
-                    <h2 class="card-title">Productive Day di Nugaspace 📚</h2>
-                    <div class="media-frame">
-                        <video src="assets/Nugaspace-Edit.mp4" controls style="width: 100%;"></video>
-                    </div>
-                    <p>Nugas tapi ujung-ujungnya main Roblox wkwkwk</p>
-                </div>
-            </div>
-
-           <!-- Slide 3: Intro (cream background) -->
-            <div class="swiper-slide bg-krem" id="sec-11b">
-                <div class="card">
-                    <h2 class="card-title">Masih banyak momen seru lain yang gak sempet tak masukin disini...</h2>
-                    <h3 class="card-title">Tapi Gapapa, setidaknya aku sempet bikin recap di 2025 ini</h3>
-                    
-                </div>            
-            </div>
-
-
-            <!-- Slide 7: The Letter (Ganti isi slide ini) -->
-<div class="swiper-slide s5 bg-kain" id="sec-08" data-music="https://www.dropbox.com/scl/fi/trbvbg07hcxli0bb0l4wu/SpotiDownloader.com-Endless-Memories-Joelmusicbox.mp3?rlkey=w01q8csx2arolhezutalu1rpr&st=3qg1ucco&raw=1">
-    <div class="slide-content">
-        <!-- Ikon Pesan yang Elegan -->
-        <div class="letter-teaser" onclick="openModal()">
-            <div class="teaser-icon">✉️</div>
-            <h2 style="font-family: 'Caveat'; font-size: 2.5rem; margin-top: 15px;">A Message</h2>
-            <p style="opacity: 0.8;">Tap to open your Message</p>
+            <!-- Botanical Blue Forget-Me-Not Overlay on Torn Page -->
+            <svg class="torn-page-florals" viewBox="0 0 130 140" fill="none">
+              <path d="M98,134 C94,104 98,74 86,44 M95,108 C78,94 64,86 52,82 M96,86 C108,74 116,64 122,52 M88,120 C70,114 58,118 44,124" stroke="#3c5244" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M74,98 Q64,88 54,96 Q64,104 74,98 Z" fill="#5e7660" opacity="0.82"/>
+              <path d="M102,98 Q114,90 120,100 Q110,108 102,98 Z" fill="#4f6753" opacity="0.82"/>
+              <path d="M62,118 Q52,112 42,120 Q52,126 62,118 Z" fill="#637b66" opacity="0.78"/>
+              <!-- Blue Blossom 1 -->
+              <g transform="translate(86,44)">
+                <ellipse cx="0" cy="-11" rx="6.5" ry="9" fill="#5989b4" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="10" cy="-3" rx="6.5" ry="9" transform="rotate(72 10 -3)" fill="#6d9cc4" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="6" cy="9" rx="6.5" ry="9" transform="rotate(144 6 9)" fill="#5180aa" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="-6" cy="9" rx="6.5" ry="9" transform="rotate(-144 -6 9)" fill="#6796be" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="-10" cy="-3" rx="6.5" ry="9" transform="rotate(-72 -10 -3)" fill="#75a3ca" stroke="#294058" stroke-width="1"/>
+                <circle cx="0" cy="0" r="4.2" fill="#d4b357" stroke="#624d18" stroke-width="0.9"/>
+              </g>
+              <!-- Blue Blossom 2 -->
+              <g transform="translate(52,82) scale(0.84)">
+                <ellipse cx="0" cy="-10" rx="6" ry="8.5" fill="#6494be" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="9" cy="-3" rx="6" ry="8.5" transform="rotate(72 9 -3)" fill="#77a6cd" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="6" cy="8" rx="6" ry="8.5" transform="rotate(144 6 8)" fill="#5887b0" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="-6" cy="8" rx="6" ry="8.5" transform="rotate(-144 -6 8)" fill="#6e9dc5" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="-9" cy="-3" rx="6" ry="8.5" transform="rotate(-72 -9 -3)" fill="#7aa9cf" stroke="#294058" stroke-width="1"/>
+                <circle cx="0" cy="0" r="3.8" fill="#d8b960" stroke="#624d18" stroke-width="0.9"/>
+              </g>
+              <!-- Blue Blossom 3 -->
+              <g transform="translate(106,112) scale(0.78)">
+                <ellipse cx="0" cy="-10" rx="6" ry="8.5" fill="#5989b4" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="9" cy="-3" rx="6" ry="8.5" transform="rotate(72 9 -3)" fill="#72a1c8" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="6" cy="8" rx="6" ry="8.5" transform="rotate(144 6 8)" fill="#4d7ba4" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="-6" cy="8" rx="6" ry="8.5" transform="rotate(-144 -6 8)" fill="#6898c0" stroke="#294058" stroke-width="1"/>
+                <ellipse cx="-9" cy="-3" rx="6" ry="8.5" transform="rotate(-72 -9 -3)" fill="#7aa9cf" stroke="#294058" stroke-width="1"/>
+                <circle cx="0" cy="0" r="3.6" fill="#d4b357" stroke="#624d18" stroke-width="0.9"/>
+              </g>
+            </svg>
+          </div>
         </div>
-    </div>
-</div>
-             <!-- Slide 8: Closing -->
-            <div class="swiper-slide bg-kain" id="closing-slide" data-music="https://www.dropbox.com/scl/fi/opchtve433h3og3rybnl0/original-sound-isleoveu_musicaldown.com_1767182749.mp3?rlkey=y06bzd71xojalbt30qye6udzo&st=sqfhhwdy&raw=1">
-                <!-- TAMBAHKAN CANVAS DI SINI -->
-                <canvas id="fireworks"></canvas>
 
-                <div class="card" style="border-color: var(--accent); z-index: 10; position: relative;">
-                    <h1 style="color: var(--accent); font-family: var(--font-maringue);">HAPPY NEW YEAR 2026✨🎆</h1>
-                    <p>See You in January.</p>
-                    <hr style="margin: 20px 0; opacity: 0.2;">
-                    <p style="font-weight: bold;"></p>
+        <!-- Piece 2: Top-Left Cut-Out Vintage Botanical Peony Cluster -->
+        <div class="collage-piece cp-peony-tl" aria-hidden="true">
+          <svg viewBox="0 0 185 185" fill="none">
+            <!-- Hand-cut organic paper sticker edge -->
+            <path d="M18,22 C36,8 78,6 112,14 C138,6 164,12 170,28 C162,56 140,74 114,82 C92,98 78,128 66,158 C50,174 28,166 24,142 C10,124 8,90 16,66 C8,46 8,32 18,22 Z" fill="#cfc3ae" stroke="#5a4b38" stroke-width="1.3"/>
+            <!-- Pressed antique olive leaves -->
+            <g fill="#7c6848" stroke="#3f3322" stroke-width="1.1">
+              <path d="M98,42 C118,24 148,18 162,24 C150,42 126,56 100,56 Z"/>
+              <path d="M104,54 C124,48 144,48 154,56 C138,68 118,70 100,64 Z" fill="#6b593d"/>
+              <path d="M74,78 C96,66 118,68 124,78 C108,88 88,92 72,88 Z" fill="#897452"/>
+              <path d="M36,116 C20,104 14,82 22,72 C36,82 46,98 46,114 Z" fill="#715e40"/>
+              <path d="M56,126 C70,136 74,154 62,162 C48,154 42,140 46,126 Z" fill="#635136"/>
+            </g>
+            <!-- Leaf veins -->
+            <path d="M104,48 L154,26 M106,59 L146,56 M78,83 L116,77" stroke="#3c2f1f" stroke-width="0.8" opacity="0.65"/>
+            <!-- Main Vintage Cream Peony -->
+            <g transform="translate(62,52)">
+              <path d="M-30,-4 C-36,-22 -18,-36 0,-30 C16,-38 36,-24 32,-4 C40,12 24,34 6,28 C-8,38 -32,26 -30,8 C-38,2 -36,-2 -30,-4 Z" fill="#e6dcc6" stroke="#5c4d3a" stroke-width="1.2"/>
+              <path d="M-21,-4 C-24,-18 -10,-26 2,-20 C14,-26 26,-14 22,0 C28,12 16,24 2,20 C-10,26 -24,16 -22,4 Z" fill="#efe7d6" stroke="#6c5c46" stroke-width="1"/>
+              <path d="M-12,-2 C-12,-12 0,-16 8,-10 C16,-10 16,4 8,10 C2,16 -12,12 -12,2 Z" fill="#dfd2b8" stroke="#6c5c46" stroke-width="0.9"/>
+              <circle cx="0" cy="0" r="6.5" fill="#bfa676" stroke="#5c4a2e" stroke-width="0.9"/>
+              <circle cx="-2" cy="-2" r="2" fill="#705a36"/>
+              <circle cx="3" cy="1" r="1.8" fill="#705a36"/>
+              <circle cx="0" cy="3" r="1.6" fill="#705a36"/>
+            </g>
+            <!-- Secondary Lower Cream Blossom -->
+            <g transform="translate(46,118) scale(0.76)">
+              <path d="M-28,-4 C-34,-20 -16,-34 0,-28 C16,-36 34,-22 30,-2 C38,14 22,32 4,26 C-10,36 -30,24 -28,6 Z" fill="#e2d7c0" stroke="#5c4d3a" stroke-width="1.3"/>
+              <path d="M-18,-2 C-20,-14 -8,-22 2,-16 C12,-20 22,-10 18,2 C22,12 10,20 0,16 C-10,20 -20,12 -18,2 Z" fill="#eee5d3" stroke="#6c5c46" stroke-width="1"/>
+              <circle cx="0" cy="0" r="6" fill="#bfa676" stroke="#5c4a2e" stroke-width="0.9"/>
+            </g>
+            <!-- Tiny Top-Right Bud -->
+            <g transform="translate(142,26) scale(0.46)">
+              <circle cx="0" cy="0" r="24" fill="#e5dbc5" stroke="#5c4d3a" stroke-width="1.6"/>
+              <circle cx="0" cy="0" r="14" fill="#efe8d9" stroke="#6c5c46" stroke-width="1.2"/>
+              <circle cx="0" cy="0" r="6" fill="#b49a6a"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Piece 3: Top-Right Vintage Pinned Butterfly -->
+        <div class="collage-piece cp-butterfly-tr" aria-hidden="true">
+          <svg viewBox="0 0 150 112" fill="none">
+            <!-- Left Wing Pair -->
+            <g class="bf-wing-l">
+              <path d="M72,50 C58,20 28,6 10,12 C2,16 4,40 20,56 C34,68 56,64 72,58 Z" fill="#dfdcd4" stroke="#4d473f" stroke-width="1.2"/>
+              <path d="M72,58 C54,60 28,66 18,80 C12,90 26,102 44,98 C60,94 68,78 72,66 Z" fill="#d5d1c8" stroke="#4d473f" stroke-width="1.2"/>
+              <!-- Wing Veins -->
+              <path d="M70,52 C52,36 30,22 12,16 M70,54 C48,44 26,38 11,36 M69,56 C48,54 30,54 18,54 M70,62 C52,70 34,78 22,86 M70,64 C56,78 46,88 38,96" stroke="#534c44" stroke-width="0.95" opacity="0.72"/>
+              <path d="M10,12 C24,12 42,20 52,32" stroke="#6f685e" stroke-width="3" opacity="0.3" stroke-linecap="round"/>
+            </g>
+            <!-- Right Wing Pair -->
+            <g class="bf-wing-r">
+              <path d="M78,50 C92,20 122,6 140,12 C148,16 146,40 130,56 C116,68 94,64 78,58 Z" fill="#dfdcd4" stroke="#4d473f" stroke-width="1.2"/>
+              <path d="M78,58 C96,60 122,66 132,80 C138,90 124,102 106,98 C90,94 82,78 78,66 Z" fill="#d5d1c8" stroke="#4d473f" stroke-width="1.2"/>
+              <!-- Wing Veins -->
+              <path d="M80,52 C98,36 120,22 138,16 M80,54 C102,44 124,38 139,36 M81,56 C102,54 120,54 132,54 M80,62 C98,70 116,78 128,86 M80,64 C94,78 104,88 112,96" stroke="#534c44" stroke-width="0.95" opacity="0.72"/>
+              <path d="M140,12 C126,12 108,20 98,32" stroke="#6f685e" stroke-width="3" opacity="0.3" stroke-linecap="round"/>
+            </g>
+            <!-- Thorax, Abdomen & Antennae -->
+            <ellipse cx="75" cy="54" rx="4.2" ry="12" fill="#2e2925"/>
+            <ellipse cx="75" cy="72" rx="2.6" ry="11" fill="#3a332d"/>
+            <circle cx="75" cy="41" r="3.4" fill="#24201c"/>
+            <path d="M73,39 C68,26 62,18 55,15 M77,39 C82,26 88,18 95,15" stroke="#2c2622" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="55" cy="15" r="1.4" fill="#2c2622"/>
+            <circle cx="95" cy="15" r="1.4" fill="#2c2622"/>
+          </svg>
+        </div>
+
+        <!-- Piece 4: Bottom-Left Antique Ink Botanical Etching Sprig -->
+        <div class="collage-piece cp-sprig-bl" aria-hidden="true">
+          <svg viewBox="0 0 150 150" fill="none">
+            <!-- Delicate curved stem -->
+            <path d="M22,144 C36,116 56,88 86,58 C98,46 112,34 124,22 M54,96 C40,78 36,64 42,50 M68,80 C86,78 102,72 114,62" stroke="#473c30" stroke-width="2" stroke-linecap="round"/>
+            <!-- Etched Vintage Leaves -->
+            <g fill="#7d6e59" stroke="#3c3227" stroke-width="1.1">
+              <path d="M40,86 C20,82 10,66 16,54 C30,58 42,72 44,84 Z"/>
+              <path d="M52,72 C46,52 54,34 66,32 C72,46 66,64 56,74 Z" fill="#8b7b65"/>
+              <path d="M76,78 C94,74 114,80 120,92 C104,98 86,92 74,82 Z"/>
+              <path d="M90,52 C102,38 122,34 132,42 C122,54 106,58 92,56 Z" fill="#6f614d"/>
+              <path d="M28,118 C12,116 4,104 10,94 C22,96 32,106 32,116 Z" fill="#70624f"/>
+            </g>
+            <!-- Etched Rosebud -->
+            <g transform="translate(86,52) rotate(-18)">
+              <path d="M-16,4 C-18,-10 -6,-20 4,-16 C16,-18 22,-4 16,8 C10,16 -12,16 -16,4 Z" fill="#a09079" stroke="#3c3227" stroke-width="1.2"/>
+              <path d="M-8,2 C-8,-6 2,-10 8,-4 C12,2 4,10 -4,8 Z" fill="#84755f" stroke="#3c3227" stroke-width="0.9"/>
+            </g>
+            <!-- Lower Vintage Blossom -->
+            <g transform="translate(46,118) rotate(12)">
+              <path d="M-18,0 C-18,-14 -4,-22 8,-14 C20,-14 24,2 14,12 C6,20 -14,16 -18,0 Z" fill="#9a8b74" stroke="#3c3227" stroke-width="1.2"/>
+              <path d="M-8,0 C-6,-8 4,-10 10,-2 C12,6 2,10 -6,6 Z" fill="#7d6e59" stroke="#3c3227" stroke-width="0.9"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Piece 5: Bottom-Center Torn Kraft Scrap + Retro Cassette Tape -->
+        <div class="collage-piece cp-cassette-bc" aria-hidden="true">
+          <div class="cassette-scrap">
+            <svg viewBox="0 0 132 84" fill="none">
+              <rect x="4" y="4" width="124" height="76" rx="6" fill="#5e5549" stroke="#342e27" stroke-width="2"/>
+              <rect x="11" y="11" width="110" height="44" rx="3" fill="#b7ad9b" stroke="#3f382f" stroke-width="1.3"/>
+              <line x1="15" y1="19" x2="117" y2="19" stroke="#6d6355" stroke-width="1"/>
+              <text x="66" y="17" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="5.5" font-weight="800" letter-spacing="1.4" fill="#3a332b">OUR RECAP · 2025</text>
+              <!-- Tape Window with Spinning Reels -->
+              <rect x="24" y="25" width="84" height="22" rx="11" fill="#39332c" stroke="#26211c" stroke-width="1.2"/>
+              <g class="cassette-reel reel-l">
+                <circle cx="42" cy="36" r="8" fill="#cfc7b8" stroke="#2c2620" stroke-width="1.2"/>
+                <circle cx="42" cy="36" r="3.4" fill="#39332c"/>
+                <path d="M42,29 V32 M42,40 V43 M35,36 H38 M46,36 H49" stroke="#39332c" stroke-width="1.4" stroke-linecap="round"/>
+              </g>
+              <g class="cassette-reel reel-r">
+                <circle cx="90" cy="36" r="8" fill="#cfc7b8" stroke="#2c2620" stroke-width="1.2"/>
+                <circle cx="90" cy="36" r="3.4" fill="#39332c"/>
+                <path d="M90,29 V32 M90,40 V43 M83,36 H86 M94,36 H97" stroke="#39332c" stroke-width="1.4" stroke-linecap="round"/>
+              </g>
+              <rect x="55" y="30" width="22" height="12" rx="1.5" fill="#6b5d4e" opacity="0.72"/>
+              <!-- Bottom Trapezoid Tape Head Housing -->
+              <path d="M26,80 L33,61 H99 L106,80 Z" fill="#4b443b" stroke="#2f2923" stroke-width="1.3"/>
+              <circle cx="46" cy="71" r="2.6" fill="#2a2520"/>
+              <circle cx="86" cy="71" r="2.6" fill="#2a2520"/>
+              <circle cx="60" cy="72" r="1.8" fill="#2a2520"/>
+              <circle cx="72" cy="72" r="1.8" fill="#2a2520"/>
+              <!-- Corner Screws -->
+              <circle cx="10" cy="10" r="1.8" fill="#342e27"/>
+              <circle cx="122" cy="10" r="1.8" fill="#342e27"/>
+              <circle cx="10" cy="74" r="1.8" fill="#342e27"/>
+              <circle cx="122" cy="74" r="1.8" fill="#342e27"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Music Control -->
+  <button id="music-control" class="music-control" type="button" aria-label="Toggle Musik">
+    <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="music-label">Playing</span>
+  </button>
+
+  <!-- Background Music Audio (Local Preloaded File for Instant Playback) -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="assets/audio/default.m4a" type="audio/mp4" />
+  </audio>
+
+  <main id="scrapbook-story">
+
+    <!-- CHAPTER 01: BOOK COVER OPENING + POLAROID STACK SHUFFLE -->
+    <section class="scene-track" id="scene-cover" data-chapter="01 · Sampul Kenangan" data-music="default" style="height: 310vh;">
+      <div class="scene-stage paper-cream">
+        <div class="inner-intro-page" id="inner-intro-page">
+          <div class="folder-tab-bar">
+            <span class="folder-tab">Jan – Des</span>
+            <span class="folder-tab-sub">2025 · Ala-ala Spotify</span>
+          </div>
+
+          <div class="intro-polaroid-stage" id="intro-polaroid-stage">
+            <h2 class="hand-greeting">Hai<br/>Anggraini</h2>
+
+            <div class="polaroid-stack" id="polaroid-stack">
+              <div class="polaroid-card p-back-2"></div>
+              <div class="polaroid-card p-back-1"></div>
+              <div class="polaroid-card p-front">
+                <div class="polaroid-photo-wrap">
+                  <img class="stack-frame active" src="assets/mtsunda3.jpeg" alt="MT Sunda" />
+                  <img class="stack-frame" src="assets/iceskate.jpg" alt="Ice Skating" />
+                  <img class="stack-frame" src="assets/ejji1.jpg" alt="Ejji Coffee" />
+                  <img class="stack-frame" src="assets/k3mart5.jpg" alt="K3 Mart" />
+                  <img class="stack-frame" src="assets/karnaval.jpeg" alt="Karnaval" />
+                  <img class="stack-frame" src="assets/talamau3.jpeg" alt="Talamau" />
                 </div>
+                <span class="polaroid-stamp" id="stack-label">01 / 06 · Muncak</span>
+              </div>
             </div>
 
+            <p class="hand-subcaption">Berikut rekap<br/>beberapa momen berharga kita di 2025.</p>
+          </div>
         </div>
-    </div>
 
-    <!-- Fullscreen Media Preview -->
-    <div id="fullView" class="full-view">
-        <span class="close-full" onclick="closeFull()">&times;</span>
-        <img id="imgFull" src="" alt="">
-        <a id="downloadBtn" href="" download class="download-btn">Download Image ⬇️</a>
-    </div>
-
-    <!-- Modal Surat dengan Animasi Amplop -->
-<div id="m" class="modal">
-    <!-- Overlay untuk klik luar -->
-    <div class="modal-overlay-bg" onclick="closeModal()"></div>
-    
-    <div class="envelope-wrapper">
-        <div class="envelope">
-            <div class="flap"></div>
-            <div class="pocket"></div>
-            
-            <div class="modal-paper">
-                <span class="close-modal" onclick="closeModal()">&times;</span>
-                <div class="paper-content">
-                    <h2 style="font-family: 'Caveat'; font-size: 2.2rem; color: #333;">Hi Anggraini,</h2>
-                    <br>
-                    <p>365/365 Selesai. Banyak banget momen yang kita lewatin bareng, dari yang seru, lucu, sampe yang bikin stress juga ada.</p>
-                    <p>Terima kasih ya sudah jadi bagian temen konyolku di tahun ini.
-                    <p>Aku bikin ini bener-bener buat apresiasi perjalanan kita dalam setahun ini. Dari Januari yang cuma bahas Mobile Legend, sampe akhirnya kita sering ketemuan main bareng.</p>                    
-                    <p>Untuk tahun 2026 semoga kita selalu disehatkan, dilancarkan rejekinya, dipermudah segala urusan magangmu, dan dipermudah dapat pekerjaanku. Dan Semoga di Tahun depan jadi tahun yang bahagia yaAllah, Aamiin.</p>
-                    <br>
-                    <p>Yahh aku ya di Desember iki lagi hopeless-hopeless e gak dapat-dapat kerja + perasaan jadi beban karena gak dapat kerja, jadi aku mau minta maaf ya kalau Desember ini aku banyak drama ke kamu.</p>
-                    <p>Selamat tahun baru ya, Nggik. Jangan terlalu capek, tetap sabar nyari loker magang e aku bakal bantu dan kamu semoga ya saling bantu. Sampai ketemu di Januari!</p>
-                    <br>
-                    <p style="text-align: right; font-weight: bold; font-family: 'Caveat'; font-size: 1.8rem; color: #555;">— Sincerely, Childhood</p>
-                </div>
+        <div class="book-cover-layer" id="book-cover-layer">
+          <div class="book-cover-front">
+            <div class="cover-header">
+              <h1 class="cover-title">Kenangan<br/><span>2025</span></h1>
+              <p class="cover-subtitle">Our Recap · Plenger Edition</p>
             </div>
-        </div>
-    </div>
-</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <!-- CountUp for animated counters -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/countup.js/2.0.7/countUp.min.js"></script>
-    <script src="script.js"></script>
-    <script src="/a.js" defer></script>
+            <div class="cover-sticker" id="cover-sticker">
+              <div class="sticker-stripe"></div>
+              <div class="sticker-grid">
+                <img src="assets/mtsunda1.jpeg" alt="" />
+                <img src="assets/iceskate2.jpg" alt="" />
+                <img src="assets/k3mart3.jpg" alt="" />
+                <img src="assets/ejji2.jpg" alt="" />
+                <img src="assets/karnaval.jpeg" alt="" />
+                <img src="assets/talamau5.jpeg" alt="" />
+                <img src="assets/ganteng.jpeg" alt="" />
+                <img src="assets/cantik.jpeg" alt="" />
+                <img src="assets/masurai.jpeg" alt="" />
+              </div>
+              <div class="sticker-label">Untuk Anggraini</div>
+            </div>
+
+            <div class="cover-doodle-note">
+              <span>Jan</span>
+              <svg viewBox="0 0 40 24"><path d="M5,4 Q8,20 32,16 M26,11 L34,16 L26,21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>Des</span>
+            </div>
+
+            <div class="scroll-cue" id="scroll-cue">
+              <span>Scroll pelan ke bawah untuk membuka</span>
+              <div class="scroll-mouse"><i></i></div>
+            </div>
+          </div>
+          <div class="book-spine">
+            <span>Momen pilihan</span>
+          </div>
+          <div class="book-cover-shadow" id="book-cover-shadow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 02: FROSTED VELLUM REVEAL -->
+    <section class="scene-track" id="scene-vellum" data-chapter="02 · Awal Perjalanan" data-music="default" style="height: 240vh;">
+      <div class="scene-stage paper-cream">
+        <div class="vellum-underneath" id="vellum-underneath">
+          <div class="date-circle-wrap">
+            <span class="hand-date">2025 Recap</span>
+            <svg class="doodle-oval red" viewBox="0 0 240 86" preserveAspectRatio="none" aria-hidden="true">
+              <path class="draw-path" data-draw="vellum-oval" d="M22,52 C14,22 72,8 134,11 C198,14 232,32 224,56 C214,78 148,80 86,75 C32,70 10,55 32,28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div class="sketch-frame-box">
+            <img src="assets/ejji1.jpg" alt="Kenangan 2025" class="vellum-photo" onclick="openFull(this.src)" />
+            <svg class="cross-frame red" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
+              <path class="draw-path" data-draw="vellum-frame" d="M26,4 V376 M4,28 H316 M294,4 V376 M4,352 H316" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <p class="hand-caption">Aku mencatat, kamu melihat.<br/>Yuk buka satu-satu catatan tahun ini!</p>
+          <svg class="scribble-underline red" viewBox="0 0 180 28" aria-hidden="true">
+            <path class="draw-path" data-draw="vellum-sig" d="M12,16 Q54,6 92,15 T168,12 M34,23 Q94,17 150,21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="vellum-sheet" id="vellum-sheet">
+          <div class="vellum-text-block">
+            <p class="vellum-kicker">Prolog · 365 Hari</p>
+            <h2 class="vellum-title">Kira-kira tahun ini bisa dibilang<br/><em>GOOD Year</em> or <em>BAD Year</em> yaa?? 🤔</h2>
+            <p class="vellum-note">Langsung aja… geser kertas ini dengan scroll</p>
+          </div>
+          <div class="vellum-edge-highlight"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 03: REDESIGNED CATATAN RASA (JOURNAL MOOD LOG + PRANK REVEAL) -->
+    <section class="scene-track" id="scene-stats" data-chapter="03 · Catatan Rasa" data-music="default" style="height: 360vh;">
+      <div class="scene-stage paper-cream stats-stage">
+        <div class="stats-notebook-grid" aria-hidden="true"></div>
+
+        <div class="stats-header">
+          <div class="date-circle-wrap compact">
+            <span class="hand-date">Catatan Rasa</span>
+            <svg class="doodle-oval red" viewBox="0 0 240 86" preserveAspectRatio="none" aria-hidden="true">
+              <path class="draw-path" data-draw="stats-oval" d="M22,52 C14,22 72,8 134,11 C198,14 232,32 224,56 C214,78 148,80 86,75 C32,70 10,55 32,28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="stats-sub">Rekap emosi sepanjang tahun ini</p>
+
+          <!-- Progress Tabs (especially helpful on Android stacked cards) -->
+          <div class="mood-step-pills" aria-hidden="true">
+            <span class="mood-pill active" id="mood-pill-1">01 · Sedih</span>
+            <span class="mood-pill" id="mood-pill-2">02 · Pusing</span>
+            <span class="mood-pill" id="mood-pill-3">03 · Bahagia</span>
+          </div>
+        </div>
+
+        <div class="stats-deck">
+          <!-- Card 01: Sedih -->
+          <article class="mood-card mood-sad" id="stat-card-1">
+            <div class="washi-strip washi-blue"></div>
+            <div class="mood-card-top">
+              <span class="mood-badge">LOG 01 · SEDIH</span>
+              <span class="mood-stamp stamp-blue">RAINY</span>
+            </div>
+            <div class="mood-media-frame">
+              <img src="assets/nangis.gif" alt="Nangis Momen" loading="lazy" />
+            </div>
+            <h3 class="mood-title">Nangis Momen</h3>
+            <div class="mood-meter-track" aria-hidden="true">
+              <div class="mood-meter-fill fill-blue" id="mood-bar-1"></div>
+            </div>
+            <div class="mood-counter-row">
+              <span class="mood-num num-blue" id="stat-num-1">0</span>
+              <span class="mood-unit">Kali</span>
+            </div>
+            <p class="mood-whisper">“Tisu habis berapa pack tahun ini…”</p>
+          </article>
+
+          <!-- Card 02: Pusing / Stress -->
+          <article class="mood-card mood-stress" id="stat-card-2">
+            <div class="washi-strip washi-red"></div>
+            <div class="mood-card-top">
+              <span class="mood-badge">LOG 02 · PUSING</span>
+              <span class="mood-stamp stamp-red">OVERLOAD</span>
+            </div>
+            <div class="mood-media-frame">
+              <img src="assets/stress.gif" alt="Stress Momen" loading="lazy" />
+            </div>
+            <h3 class="mood-title">Stress Momen</h3>
+            <div class="mood-meter-track" aria-hidden="true">
+              <div class="mood-meter-fill fill-red" id="mood-bar-2"></div>
+            </div>
+            <div class="mood-counter-row">
+              <span class="mood-num num-red" id="stat-num-2">0</span>
+              <span class="mood-unit">Kali</span>
+            </div>
+            <p class="mood-whisper">“Kepala ngebul tapi tetep gas terus”</p>
+          </article>
+
+          <!-- Card 03: Bahagia + Prank Reveal -->
+          <article class="mood-card mood-happy" id="stat-card-3">
+            <div class="washi-strip washi-yellow"></div>
+            <div class="mood-card-top">
+              <span class="mood-badge">LOG 03 · BAHAGIA</span>
+              <span class="mood-stamp stamp-gold" id="happy-stamp">PLOT TWIST</span>
+            </div>
+            <div class="mood-media-frame">
+              <img id="happy-gif-img" src="assets/ketakutan.gif" data-scared="assets/ketakutan.gif" data-happy="assets/happy2.gif" alt="Bahagia Momen" loading="lazy" />
+            </div>
+            <h3 class="mood-title">Bahagia Momen</h3>
+            <div class="mood-meter-track" aria-hidden="true">
+              <div class="mood-meter-fill fill-gold" id="mood-bar-3"></div>
+            </div>
+            <div class="mood-counter-row happy-counter-wrap">
+              <span class="mood-old-num" id="stat-old-3">
+                4
+                <svg class="red-strike-svg" viewBox="0 0 60 44" aria-hidden="true">
+                  <path id="happy-strike-path" d="M6,36 C20,24 38,14 54,8" fill="none" stroke="#c63636" stroke-width="4.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="mood-num num-gold" id="stat-num-3">10+</span>
+              <span class="mood-unit">Kali ✨</span>
+            </div>
+            <p class="mood-whisper" id="happy-whisper">“Loh masa cuma segitu doang…?”</p>
+
+            <!-- Prank Sticky Note Overlay -->
+            <div class="prank-sticky" id="prank-sticky">
+              <span class="sticky-pin"></span>
+              <p>"Bercanda, pasti ada happy-nya lah! 😜"</p>
+              <small>Scroll lagi dikit →</small>
+            </div>
+          </article>
+        </div>
+
+        <div class="stats-footer-note" id="stats-footer-note">
+          <span class="footer-tape-mini" aria-hidden="true"></span>
+          <p>Ada momen sedih, stress, bahagia… tapi yang paling banyak aku bagikan di halaman selanjutnya adalah <strong>Bahagiaa aja ✨</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTERS 04 – 10: MEMORY CHAPTERS -->
+    <div id="memory-chapters-root"></div>
+
+    <!-- CHAPTER 11: REFLECTION INTERLUDE -->
+    <section class="scene-track" id="scene-reflection" data-chapter="11 · Catatan Kecil" data-music="default" style="height: 190vh;">
+      <div class="scene-stage paper-cream reflection-stage">
+        <div class="torn-wipe torn-top" data-wipe="reflection"></div>
+        <div class="reflection-sheet" id="reflection-sheet">
+          <div class="washi-strip washi-yellow center-tape"></div>
+          <p class="reflection-eyebrow">SEBELUM PENUTUP…</p>
+          <h2 class="reflection-quote">
+            “Masih banyak momen seru lain yang gak sempet tak masukin di sini…”
+          </h2>
+          <p class="reflection-sub">
+            Tapi gapapa, setidaknya aku sempet bikin recap di 2025 ini.
+          </p>
+          <div class="reflection-hint">Scroll terus — ada satu amplop buat kamu ↓</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 12: SINGLE PHYSICAL 3D ENVELOPE + TRI-FOLD FULL LETTER -->
+    <section class="scene-track" id="scene-letter" data-chapter="12 · Surat untuk Anggraini" data-music="letter" style="height: 155vh;">
+      <div class="scene-stage paper-dark-desk letter-stage">
+        <div class="desk-spotlight" aria-hidden="true"></div>
+        <div class="desk-dust" aria-hidden="true"></div>
+
+        <div class="letter-stage-header" id="letter-stage-header">
+          <span class="letter-kicker">A MESSAGE FOR YOU</span>
+          <h2 class="letter-stage-title">Sepucuk Surat di Akhir 2025</h2>
+          <p class="letter-stage-hint" id="letter-stage-hint">Klik amplop atau segel lilinnya untuk membuka surat</p>
+        </div>
+
+        <div class="env3d-scene" id="env3d-scene">
+          <div class="env3d-rig" id="env3d-rig">
+            <div class="env3d-back env-part"></div>
+
+            <div class="env3d-flap-wrap env-part" id="env3d-flap-wrap">
+              <div class="env3d-flap-outer"></div>
+              <div class="env3d-flap-inner"></div>
+            </div>
+
+            <article class="full-letter-paper" id="full-letter-paper" aria-label="Surat untuk Anggraini">
+              <div class="letter-flipper" id="letter-flipper">
+                <!-- SISI DEPAN: SURAT REKAP 2025 -->
+                <div class="letter-side-front">
+                  <button type="button" class="close-letter-x" id="close-letter-btn" aria-label="Tutup surat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+
+                  <div class="fold-panel fold-top" id="fold-top">
+                    <div class="fold-face fold-face-front">
+                      <div class="letter-meta-row">
+                        <span class="letter-date-text">Desember 2025</span>
+                      </div>
+                      <h3 class="letter-greeting">Hi Anggraini,</h3>
+                      <p>365/365 Selesai. Banyak banget momen yang kita lewatin bareng, dari yang seru, lucu, sampe yang bikin stress juga ada.</p>
+                      <p>Terima kasih ya sudah jadi bagian temen konyolku di tahun ini.</p>
+                    </div>
+                    <div class="fold-face fold-face-back"></div>
+                    <div class="fold-shade" id="shade-top"></div>
+                  </div>
+
+                  <div class="fold-panel fold-mid" id="fold-mid">
+                    <div class="fold-face fold-face-front">
+                      <p>Aku bikin ini bener-bener buat apresiasi perjalanan kita dalam setahun ini. Dari Januari yang cuma bahas Mobile Legend, sampe akhirnya kita sering ketemuan main bareng.</p>
+                      <p>Untuk tahun 2026 semoga kita selalu disehatkan, dilancarkan rejekinya, dipermudah segala urusan magangmu, dan dipermudah dapat pekerjaanku. Dan semoga di tahun depan jadi tahun yang bahagia yaAllah, Aamiin.</p>
+                    </div>
+                  </div>
+
+                  <div class="fold-panel fold-bottom" id="fold-bottom">
+                    <div class="fold-face fold-face-front" id="letter-bottom-face">
+                      <p>Yahh aku ya di Desember iki lagi hopeless-hopeless e gak dapat-dapat kerja + perasaan jadi beban karena gak dapat kerja, jadi aku mau minta maaf ya kalau Desember ini aku banyak drama ke kamu.</p>
+                      <p>Selamat tahun baru ya, Nggik. Jangan terlalu capek, tetap sabar nyari loker magang e aku bakal bantu dan kamu semoga ya saling bantu. Sampai ketemu di Januari!</p>
+                      <p class="letter-sign">— Sincerely, Childhood</p>
+
+                      <!-- Pemicu Halus (muncul ~6 detik setelah surat terbuka) -->
+                      <div class="letter-flip-hint-wrap" id="letter-flip-hint">
+                        <button type="button" class="letter-flip-trigger" id="flip-letter-back-btn">
+                          <span>coba balik kertas nya ...</span>
+                          <span class="flip-cue-icon" aria-hidden="true">↻</span>
+                        </button>
+                      </div>
+                      <span class="letter-dogear" id="letter-dogear" aria-hidden="true"></span>
+                    </div>
+                    <div class="fold-face fold-face-back"></div>
+                    <div class="fold-shade" id="shade-bottom"></div>
+                  </div>
+                </div>
+
+                <!-- SISI BELAKANG: PINTU BUKU "SATU NAMA DI HALAMAN TERAKHIR" -->
+                <div class="letter-side-back" id="letter-side-back" aria-hidden="true">
+                  <button type="button" class="close-letter-x is-visible" id="close-letter-back-btn" aria-label="Tutup surat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+
+                  <div class="letter-back-inner">
+                    <p class="secret-kicker">ARSIP TERSEMBUNYI · 2025–2026</p>
+                    <div class="secret-hairline" aria-hidden="true"></div>
+                    <h3 class="secret-title">Satu Nama di<br/>Halaman Terakhir</h3>
+                    <p class="secret-subtitle">Catatan yang tak pernah sempat terucap dari masa kecil hingga dewasa.</p>
+                    <p class="secret-note">“Bacalah pelan-pelan. Tidak ada jawaban yang ditunggu di ujung halaman ini.”</p>
+
+                    <button type="button" class="secret-open-book-btn" id="open-secret-book-btn">
+                      <span>Buka Buku</span>
+                      <span class="secret-btn-arrow" aria-hidden="true">→</span>
+                    </button>
+
+                    <button type="button" class="secret-flip-front-btn" id="flip-letter-front-btn">
+                      ↺ Balik ke depan
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <div class="env3d-pocket-left env-part"></div>
+            <div class="env3d-pocket-right env-part"></div>
+            <div class="env3d-pocket-bottom env-part">
+              <div class="env-address-lines">
+                <span class="env-to-label">Untuk</span>
+                <span class="env-to-name">Anggraini</span>
+              </div>
+            </div>
+
+            <button type="button" class="envelope-open-hit" id="envelope-open-hit" aria-label="Buka amplop surat"></button>
+            <button type="button" class="wax-seal" id="wax-seal" aria-label="Buka segel amplop">
+              <!-- Warm Golden Crack Glow -->
+              <span class="wax-crack-glow" id="wax-crack-glow" aria-hidden="true"></span>
+              <!-- Left Split Half of Organic Melted Wax Seal -->
+              <span class="wax-half wax-half-left" id="wax-half-left" aria-hidden="true">
+                <svg class="wax-blob" viewBox="0 0 100 100">
+                  <defs>
+                    <radialGradient id="waxGradL" cx="34%" cy="28%" r="70%">
+                      <stop offset="0%" stop-color="#c83c40"/>
+                      <stop offset="52%" stop-color="#8f1d23"/>
+                      <stop offset="100%" stop-color="#580e12"/>
+                    </radialGradient>
+                  </defs>
+                  <path d="M51,4 C64,3 76,9 84,19 C92,29 96,42 94,55 C92,68 85,81 73,88 C62,95 47,97 34,92 C21,87 10,77 7,63 C3,50 6,35 14,24 C22,12 37,5 51,4 Z" fill="url(#waxGradL)"/>
+                  <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,222,196,0.3)" stroke-width="2"/>
+                  <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(50,6,9,0.45)" stroke-width="1.5"/>
+                </svg>
+                <span class="wax-letter">A</span>
+              </span>
+              <!-- Right Split Half of Organic Melted Wax Seal -->
+              <span class="wax-half wax-half-right" id="wax-half-right" aria-hidden="true">
+                <svg class="wax-blob" viewBox="0 0 100 100">
+                  <defs>
+                    <radialGradient id="waxGradR" cx="34%" cy="28%" r="70%">
+                      <stop offset="0%" stop-color="#c83c40"/>
+                      <stop offset="52%" stop-color="#8f1d23"/>
+                      <stop offset="100%" stop-color="#580e12"/>
+                    </radialGradient>
+                  </defs>
+                  <path d="M51,4 C64,3 76,9 84,19 C92,29 96,42 94,55 C92,68 85,81 73,88 C62,95 47,97 34,92 C21,87 10,77 7,63 C3,50 6,35 14,24 C22,12 37,5 51,4 Z" fill="url(#waxGradR)"/>
+                  <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,222,196,0.3)" stroke-width="2"/>
+                  <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(50,6,9,0.45)" stroke-width="1.5"/>
+                </svg>
+                <span class="wax-letter">A</span>
+              </span>
+              <!-- Wax Crumbs Bursting Out on Crack -->
+              <span class="wax-crumb wc-1" aria-hidden="true"></span>
+              <span class="wax-crumb wc-2" aria-hidden="true"></span>
+              <span class="wax-crumb wc-3" aria-hidden="true"></span>
+              <span class="wax-crumb wc-4" aria-hidden="true"></span>
+              <span class="wax-crumb wc-5" aria-hidden="true"></span>
+              <span class="wax-crumb wc-6" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 13: CLOSING NEW YEAR 2026 + FIREWORKS & FLOATING MEMORIES -->
+    <section class="scene-track" id="scene-closing" data-chapter="13 · Happy New Year 2026" data-music="closing" style="height: 170vh;">
+      <div class="scene-stage paper-dark-desk closing-stage">
+        <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+        <!-- Ambient Floating 2025 Memory Polaroids in Night Sky -->
+        <div class="closing-memories" id="closing-memories" aria-hidden="true">
+          <figure class="float-mem fm-1"><img src="assets/mtsunda3.jpeg" alt="" loading="lazy" /></figure>
+          <figure class="float-mem fm-2"><img src="assets/iceskate.jpg" alt="" loading="lazy" /></figure>
+          <figure class="float-mem fm-3"><img src="assets/k3mart5.jpg" alt="" loading="lazy" /></figure>
+          <figure class="float-mem fm-4"><img src="assets/ejji1.jpg" alt="" loading="lazy" /></figure>
+          <figure class="float-mem fm-5"><img src="assets/karnaval.jpeg" alt="" loading="lazy" /></figure>
+          <figure class="float-mem fm-6"><img src="assets/talamau3.jpeg" alt="" loading="lazy" /></figure>
+        </div>
+
+        <div class="closing-card" id="closing-card">
+          <div class="closing-washi"></div>
+          <p class="closing-eyebrow">NEW CHAPTER AWAITS</p>
+          <h2 class="closing-title">HAPPY NEW YEAR<br/><span>2026 ✨🎆</span></h2>
+          <p class="closing-sub">See You in January.</p>
+          <div class="closing-divider"></div>
+          <p class="closing-sign">Mari ciptakan lebih banyak kenangan indah.</p>
+          <button type="button" class="replay-btn" id="replay-btn">↺ Putar Ulang dari Awal</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fullscreen Media Lightbox + Download -->
+  <div id="fullView" class="full-view" aria-hidden="true">
+    <button type="button" class="close-full" id="closeFullBtn" aria-label="Tutup">&times;</button>
+    <img id="imgFull" src="" alt="Preview Foto" />
+    <p id="captionFull" class="full-caption"></p>
+    <a id="downloadBtn" href="" download class="download-btn">Download Foto ⬇️</a>
+  </div>
+
+  <!-- Soft Paper Fade Veil when transitioning into halaman-terakhir.html -->
+  <div id="page-fade-veil" class="page-fade-veil" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+  <script src="/a.js" defer></script>
 </body>
 </html>
