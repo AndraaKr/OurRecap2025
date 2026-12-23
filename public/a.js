@@ -261,11 +261,13 @@
       }
     }
 
-    function nextReplayDt(nowP) {
-      var t = nowP !== undefined ? nowP : performance.now();
-      var dt = Math.max(0, Math.round(t - lastReplayPerf));
-      lastReplayPerf = t;
-      return dt;
+    var lastAbsT = 0;
+
+    function nextAbsT() {
+      var t = Math.max(0, Math.round(Date.now() - startedEpoch));
+      if (t < lastAbsT) t = lastAbsT;
+      lastAbsT = t;
+      return t;
     }
 
     function getScenes() {
@@ -504,7 +506,7 @@
           }
         }
         if (!changed) return;
-        pushReplayTuple([5, nextReplayDt(), delta]);
+        pushReplayTuple([15, nextAbsT(), delta]);
       } catch (_) {}
     }
 
@@ -528,7 +530,7 @@
         lastZoomS = s1000;
         lastZoomOx = ox10;
         lastZoomOy = oy10;
-        pushReplayTuple([6, nextReplayDt(nowP), s1000, ox10, oy10]);
+        pushReplayTuple([16, nextAbsT(), s1000, ox10, oy10]);
       } catch (_) {}
     }
 
@@ -812,8 +814,8 @@
       recordWelfordSpeed(clientX, clientY, nowP);
 
       if (!forceImmediate) {
-        var minGapMs = phase === 2 ? 16 : 34;
-        var minDist10k = phase === 2 ? 10 : 28;
+        var minGapMs = 16;
+        var minDist10k = 8;
         if (nowP - lastStrokePerf < minGapMs) return;
         if (
           Math.abs(x10k - lastX10k) < minDist10k &&
@@ -826,7 +828,7 @@
       lastStrokePerf = nowP;
       lastX10k = x10k;
       lastY10k = y10k;
-      pushReplayTuple([3, nextReplayDt(nowP), phase, x10k, y10k]);
+      pushReplayTuple([13, nextAbsT(), phase, x10k, y10k]);
     }
 
     function sendImmediateCustomEvent(evObj, useBeacon) {
@@ -1118,8 +1120,8 @@
             lastX10k = v10k[0];
             lastY10k = v10k[1];
             pushReplayTuple([
-              4,
-              nextReplayDt(nowP),
+              14,
+              nextAbsT(),
               v10k[0],
               v10k[1],
               anchorInfo ? anchorInfo.sel : '',
@@ -1138,20 +1140,28 @@
         true
       );
 
-      // Multi-touch pinch capture (2 fingers)
+      // Dedicated Touch capture (1-finger smooth curves immune to pointercancel + 2-finger pinch)
+      var touchActive = false;
       d.addEventListener(
         'touchstart',
         function (e) {
           try {
-            if (e.touches && e.touches.length >= 2) {
+            if (!e.touches || !e.touches.length) return;
+            var nowP = performance.now();
+            if (e.touches.length >= 2) {
               inPinch = true;
+              touchActive = false;
               isDown = false;
-              var nowP = performance.now();
               var p1 = toVis10k(e.touches[0].clientX, e.touches[0].clientY);
               var p2 = toVis10k(e.touches[1].clientX, e.touches[1].clientY);
               lastPinchPerf = nowP;
-              pushReplayTuple([3, nextReplayDt(nowP), 4, p1[0], p1[1], p2[0], p2[1]]);
+              pushReplayTuple([13, nextAbsT(), 4, p1[0], p1[1], p2[0], p2[1]]);
               recordZoomIfChanged(true);
+            } else if (e.touches.length === 1) {
+              inPinch = false;
+              touchActive = true;
+              isDown = true;
+              emitStrokePoint(1, e.touches[0].clientX, e.touches[0].clientY, nowP, true);
             }
           } catch (_) {}
         },
@@ -1162,41 +1172,56 @@
         'touchmove',
         function (e) {
           try {
-            if (e.touches && e.touches.length >= 2) {
+            if (!e.touches || !e.touches.length) return;
+            var nowP = performance.now();
+            if (e.touches.length >= 2) {
               inPinch = true;
-              var nowP = performance.now();
-              if (nowP - lastPinchPerf >= 24) {
+              touchActive = false;
+              if (nowP - lastPinchPerf >= 20) {
                 lastPinchPerf = nowP;
                 var p1 = toVis10k(e.touches[0].clientX, e.touches[0].clientY);
                 var p2 = toVis10k(e.touches[1].clientX, e.touches[1].clientY);
-                pushReplayTuple([3, nextReplayDt(nowP), 4, p1[0], p1[1], p2[0], p2[1]]);
+                pushReplayTuple([13, nextAbsT(), 4, p1[0], p1[1], p2[0], p2[1]]);
               }
               recordZoomIfChanged(false);
+            } else if (e.touches.length === 1 && !inPinch) {
+              if (!touchActive) {
+                touchActive = true;
+                isDown = true;
+                emitStrokePoint(1, e.touches[0].clientX, e.touches[0].clientY, nowP, true);
+              } else {
+                emitStrokePoint(2, e.touches[0].clientX, e.touches[0].clientY, nowP, false);
+              }
             }
           } catch (_) {}
         },
         { passive: true }
       );
 
-      d.addEventListener(
-        'touchend',
-        function (e) {
-          try {
-            if (inPinch && (!e.touches || e.touches.length < 2)) {
-              inPinch = false;
-              recordZoomIfChanged(true);
-            }
-          } catch (_) {}
-        },
-        { passive: true }
-      );
+      var onTouchFinish = function (e) {
+        try {
+          if (inPinch && (!e.touches || e.touches.length < 2)) {
+            inPinch = false;
+            recordZoomIfChanged(true);
+          }
+          if (touchActive && (!e.touches || e.touches.length === 0)) {
+            touchActive = false;
+            isDown = false;
+            var ct = (e.changedTouches && e.changedTouches[0]) || null;
+            if (ct) emitStrokePoint(3, ct.clientX, ct.clientY, performance.now(), true);
+          }
+        } catch (_) {}
+      };
+      d.addEventListener('touchend', onTouchFinish, { passive: true });
+      d.addEventListener('touchcancel', onTouchFinish, { passive: true });
 
+      // Mouse & Pen capture (skip touch pointerType to avoid duplicates with touch listeners)
       if (w.PointerEvent) {
         d.addEventListener(
           'pointerdown',
           function (e) {
             try {
-              if (inPinch) return;
+              if (e.pointerType === 'touch' || inPinch) return;
               if (activePtrId !== null && activePtrId !== e.pointerId) return;
               activePtrId = e.pointerId;
               isDown = true;
@@ -1210,21 +1235,10 @@
           'pointermove',
           function (e) {
             try {
-              if (inPinch) return;
+              if (e.pointerType === 'touch' || inPinch) return;
               if (isDown && activePtrId !== null && e.pointerId !== activePtrId) return;
-              var list =
-                isDown && typeof e.getCoalescedEvents === 'function'
-                  ? e.getCoalescedEvents()
-                  : null;
-              if (list && list.length > 1) {
-                for (var i = 0; i < list.length; i++) {
-                  var ce = list[i];
-                  var tp = ce.timeStamp && ce.timeStamp > 0 ? ce.timeStamp : performance.now();
-                  emitStrokePoint(2, ce.clientX, ce.clientY, tp, false);
-                }
-              } else {
-                emitStrokePoint(isDown ? 2 : 0, e.clientX, e.clientY, performance.now(), false);
-              }
+              var nowP = performance.now();
+              emitStrokePoint(isDown ? 2 : 0, e.clientX, e.clientY, nowP, false);
             } catch (_) {}
           },
           { passive: true }
@@ -1232,6 +1246,7 @@
 
         var onPtrEnd = function (e) {
           try {
+            if (e.pointerType === 'touch') return;
             if (activePtrId !== null && e.pointerId !== activePtrId) return;
             if (isDown) {
               isDown = false;
@@ -1246,45 +1261,10 @@
         d.addEventListener('pointercancel', onPtrEnd, { passive: true });
       } else {
         d.addEventListener(
-          'touchstart',
-          function (e) {
-            try {
-              if (!inPinch && e.touches && e.touches.length === 1) {
-                isDown = true;
-                emitStrokePoint(1, e.touches[0].clientX, e.touches[0].clientY, performance.now(), true);
-              }
-            } catch (_) {}
-          },
-          { passive: true }
-        );
-        d.addEventListener(
-          'touchmove',
-          function (e) {
-            try {
-              if (!inPinch && e.touches && e.touches.length === 1) {
-                emitStrokePoint(2, e.touches[0].clientX, e.touches[0].clientY, performance.now(), false);
-              }
-            } catch (_) {}
-          },
-          { passive: true }
-        );
-        d.addEventListener(
-          'touchend',
-          function (e) {
-            try {
-              if (isDown) {
-                isDown = false;
-                var t = (e.changedTouches && e.changedTouches[0]) || null;
-                if (t) emitStrokePoint(3, t.clientX, t.clientY, performance.now(), true);
-              }
-            } catch (_) {}
-          },
-          { passive: true }
-        );
-        d.addEventListener(
           'mousemove',
           function (e) {
             try {
+              if (touchActive) return;
               emitStrokePoint(e.buttons ? 2 : 0, e.clientX, e.clientY, performance.now(), false);
             } catch (_) {}
           },

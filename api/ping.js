@@ -656,6 +656,51 @@ async function processTelemetry({
             Math.round(clamp(f[3], -50000, 100000)),
             Math.round(clamp(f[4], -50000, 100000)),
           ]);
+        } else if (type === 13 && f.length >= 5) {
+          const absT = Math.round(clamp(f[1], 0, 86400000));
+          const phase = Math.round(clamp(f[2], 0, 4));
+          const x1 = Math.round(clamp(f[3], 0, 10000));
+          const y1 = Math.round(clamp(f[4], 0, 10000));
+          if (phase === 4 && f.length >= 7) {
+            cleanFrames.push([
+              13,
+              absT,
+              4,
+              x1,
+              y1,
+              Math.round(clamp(f[5], 0, 10000)),
+              Math.round(clamp(f[6], 0, 10000)),
+            ]);
+          } else {
+            cleanFrames.push([13, absT, phase, x1, y1]);
+          }
+        } else if (type === 14 && f.length >= 5) {
+          const absT = Math.round(clamp(f[1], 0, 86400000));
+          cleanFrames.push([
+            14,
+            absT,
+            Math.round(clamp(f[2], 0, 10000)),
+            Math.round(clamp(f[3], 0, 10000)),
+            cleanSelector(f[4]),
+            Math.round(clamp(f[5] ?? 5000, 0, 10000)),
+            Math.round(clamp(f[6] ?? 5000, 0, 10000)),
+            cleanSection(String(f[7] || sess.lastSection)),
+          ]);
+        } else if (type === 15) {
+          const absT = Math.round(clamp(f[1], 0, 86400000));
+          const stObj = sanitizeUiState(f[2]);
+          if (stObj) {
+            cleanFrames.push([15, absT, stObj]);
+          }
+        } else if (type === 16 && f.length >= 5) {
+          const absT = Math.round(clamp(f[1], 0, 86400000));
+          cleanFrames.push([
+            16,
+            absT,
+            Math.round(clamp(f[2], 500, 10000)),
+            Math.round(clamp(f[3], -50000, 100000)),
+            Math.round(clamp(f[4], -50000, 100000)),
+          ]);
         }
       }
       if (cleanFrames.length > 0) {

@@ -53,6 +53,7 @@
       sid: '',
       session: null,
       timeline: [],
+      moveFrames: [],
       awayRanges: [],
       durationMs: 0,
       curMs: 0,
@@ -461,6 +462,7 @@
       if (!rp.durationMs) return;
       const ratio = Number(e.target.value) / 1000;
       rp.curMs = Math.round(ratio * rp.durationMs);
+      rp.lastTick = performance.now();
       applyReplayFrameAt(rp.curMs);
     });
 
@@ -468,8 +470,8 @@
       state.replay.speed = Number(e.target.value) || 1;
     });
 
-    document.getElementById('rp-skip-wrap').addEventListener('click', () => {
-      state.replay.skipIdle = !state.replay.skipIdle;
+    document.getElementById('rp-skip').addEventListener('change', (e) => {
+      state.replay.skipIdle = Boolean(e.target.checked);
       document.getElementById('rp-skip-wrap').classList.toggle('active', state.replay.skipIdle);
     });
 
@@ -694,6 +696,7 @@
         pauseReplay();
         state.replay.sid = '';
         state.replay.timeline = [];
+        state.replay.moveFrames = [];
         state.replay.awayRanges = [];
         renderAwayTimelineBlocks();
         const chipsWrap = document.getElementById('rp-detail-chips');
@@ -724,6 +727,7 @@
       pauseReplay();
       state.replay.sid = '';
       state.replay.timeline = [];
+      state.replay.moveFrames = [];
       state.replay.awayRanges = [];
       renderAwayTimelineBlocks();
       const chipsWrap = document.getElementById('rp-detail-chips');
@@ -869,7 +873,7 @@
           const maxSc = Math.max(0, (doc.documentElement?.scrollHeight || 0) - (win.innerHeight || 0));
           const targetY = Math.round((Math.max(0, Math.min(10000, Number(ui.sy) || 0)) / 10000) * maxSc);
           if (Math.abs((win.scrollY || 0) - targetY) > 2) {
-            win.scrollTo(0, targetY);
+            win.scrollTo({ top: targetY, behavior: 'instant' });
           }
         }
         return;
@@ -904,7 +908,7 @@
         const maxSc = Math.max(0, (doc.documentElement?.scrollHeight || 0) - (win.innerHeight || 0));
         const targetY = Math.round((Math.max(0, Math.min(10000, Number(ui.sy) || 0)) / 10000) * maxSc);
         if (Math.abs((win.scrollY || 0) - targetY) > 2) {
-          win.scrollTo(0, targetY);
+          win.scrollTo({ top: targetY, behavior: 'instant' });
         }
       }
 
@@ -1253,24 +1257,58 @@
     };
     let zoom = { scale: 1, ox: 0, oy: 0 };
 
+    // Separate absolute-time v3 frames (types 13..16) from legacy relative-dt frames (0..6)
+    const hasV3 = rawFrames.some((f) => Array.isArray(f) && Number(f[0]) >= 13);
+    let orderedFrames = [];
+    if (hasV3) {
+      let minV3T = Infinity;
+      const tagged = [];
+      for (let i = 0; i < rawFrames.length; i++) {
+        const f = rawFrames[i];
+        if (!Array.isArray(f) || f.length < 3) continue;
+        const type = Number(f[0]);
+        if (type >= 13) {
+          const absT = Math.max(0, Number(f[1]) || 0);
+          if (absT < minV3T) minV3T = absT;
+          tagged.push({ t: absT, seq: i, f });
+        }
+      }
+      tagged.sort((a, b) => (a.t !== b.t ? a.t - b.t : a.seq - b.seq));
+      const baseT = Number.isFinite(minV3T) ? minV3T : 0;
+      orderedFrames = tagged.map((item) => ({
+        t: Math.max(0, item.t - baseT),
+        type: Number(item.f[0]) - 10,
+        f: item.f,
+      }));
+    } else {
+      let tAcc = 0;
+      for (const f of rawFrames) {
+        if (!Array.isArray(f) || f.length < 3) continue;
+        const dt = Math.max(0, Number(f[1]) || 0);
+        tAcc += dt;
+        orderedFrames.push({ t: tAcc, type: Number(f[0]), f });
+      }
+    }
+
     const timeline = [];
-    let tAcc = 0;
+    const moveFrames = [];
+    let maxFrameT = 0;
     let curX = 5000;
     let curY = 5000;
     let strokeSeq = 0;
     let isPressed = false;
 
-    for (const f of rawFrames) {
-      if (!Array.isArray(f) || f.length < 3) continue;
-      const type = Number(f[0]);
-      const dt = Math.max(0, Number(f[1]) || 0);
-      tAcc += dt;
+    for (const item of orderedFrames) {
+      const f = item.f;
+      const type = item.type;
+      const tCur = item.t;
+      if (tCur > maxFrameT) maxFrameT = tCur;
 
       if (type === 0) {
         curX = Math.max(0, Math.min(10000, curX + (Number(f[2]) || 0) * 10));
         curY = Math.max(0, Math.min(10000, curY + (Number(f[3]) || 0) * 10));
-        timeline.push({
-          t: tAcc,
+        const ev = {
+          t: tCur,
           kind: 'hover',
           phase: 0,
           strokeId: 0,
@@ -1279,13 +1317,15 @@
           y: curY,
           ui: { ...ui },
           zoom: { ...zoom },
-        });
+        };
+        timeline.push(ev);
+        moveFrames.push(ev);
       } else if (type === 1) {
         curX = Math.max(0, Math.min(10000, (Number(f[2]) || 500) * 10));
         curY = Math.max(0, Math.min(10000, (Number(f[3]) || 500) * 10));
-        const secId = String(f[4] || slideIds[ui.mi] || 'slide1');
-        timeline.push({
-          t: tAcc,
+        const secId = String(f[4] || slideIds[ui.mi] || 'scene-cover');
+        const ev = {
+          t: tCur,
           kind: 'click',
           phase: 0,
           strokeId: 0,
@@ -1298,7 +1338,9 @@
           secId,
           ui: { ...ui },
           zoom: { ...zoom },
-        });
+        };
+        timeline.push(ev);
+        moveFrames.push(ev);
       } else if (type === 2) {
         ui.mi = Math.max(0, Math.min(slideIds.length - 1, Number(f[2]) || 0));
         ui.ni = Number(f[3] ?? -1);
@@ -1307,7 +1349,7 @@
         ui.mc = (flags & 1) === 1 ? 1 : 0;
         ui.md = (flags & 2) === 2 ? 1 : 0;
         timeline.push({
-          t: tAcc,
+          t: tCur,
           kind: 'state',
           phase: 0,
           strokeId: isPressed ? strokeSeq : 0,
@@ -1323,8 +1365,8 @@
         curY = Math.max(0, Math.min(10000, Number(f[4]) || 0));
         if (phase === 4 && f.length >= 7) {
           isPressed = false;
-          timeline.push({
-            t: tAcc,
+          const ev = {
+            t: tCur,
             kind: 'pinch',
             phase: 4,
             strokeId: 0,
@@ -1335,12 +1377,14 @@
             y2: Math.max(0, Math.min(10000, Number(f[6]) || curY)),
             ui: { ...ui },
             zoom: { ...zoom },
-          });
+          };
+          timeline.push(ev);
+          moveFrames.push(ev);
         } else if (phase === 1) {
           strokeSeq += 1;
           isPressed = true;
-          timeline.push({
-            t: tAcc,
+          const ev = {
+            t: tCur,
             kind: 'stroke',
             phase: 1,
             strokeId: strokeSeq,
@@ -1349,14 +1393,16 @@
             y: curY,
             ui: { ...ui },
             zoom: { ...zoom },
-          });
+          };
+          timeline.push(ev);
+          moveFrames.push(ev);
         } else if (phase === 2) {
           if (!isPressed) {
             strokeSeq += 1;
             isPressed = true;
           }
-          timeline.push({
-            t: tAcc,
+          const ev = {
+            t: tCur,
             kind: 'stroke',
             phase: 2,
             strokeId: strokeSeq,
@@ -1365,12 +1411,14 @@
             y: curY,
             ui: { ...ui },
             zoom: { ...zoom },
-          });
+          };
+          timeline.push(ev);
+          moveFrames.push(ev);
         } else if (phase === 3) {
           const endStrokeId = isPressed ? strokeSeq : 0;
           isPressed = false;
-          timeline.push({
-            t: tAcc,
+          const ev = {
+            t: tCur,
             kind: 'stroke',
             phase: 3,
             strokeId: endStrokeId,
@@ -1379,11 +1427,13 @@
             y: curY,
             ui: { ...ui },
             zoom: { ...zoom },
-          });
+          };
+          timeline.push(ev);
+          moveFrames.push(ev);
         } else {
           isPressed = false;
-          timeline.push({
-            t: tAcc,
+          const ev = {
+            t: tCur,
             kind: 'hover',
             phase: 0,
             strokeId: 0,
@@ -1392,13 +1442,15 @@
             y: curY,
             ui: { ...ui },
             zoom: { ...zoom },
-          });
+          };
+          timeline.push(ev);
+          moveFrames.push(ev);
         }
       } else if (type === 4 && f.length >= 5) {
         curX = Math.max(0, Math.min(10000, Number(f[2]) || curX));
         curY = Math.max(0, Math.min(10000, Number(f[3]) || curY));
-        timeline.push({
-          t: tAcc,
+        const ev = {
+          t: tCur,
           kind: 'click',
           phase: 0,
           strokeId: 0,
@@ -1408,10 +1460,12 @@
           sel: String(f[4] || ''),
           elRx: Number(f[5] ?? 5000),
           elRy: Number(f[6] ?? 5000),
-          secId: String(f[7] || slideIds[ui.mi] || 'slide1'),
+          secId: String(f[7] || slideIds[ui.mi] || 'scene-cover'),
           ui: { ...ui },
           zoom: { ...zoom },
-        });
+        };
+        timeline.push(ev);
+        moveFrames.push(ev);
       } else if (type === 5 && f[2] && typeof f[2] === 'object') {
         const st = f[2];
         if (st.pg !== undefined) ui.pg = st.pg === 'book' ? 'book' : 'main';
@@ -1436,7 +1490,7 @@
         if (st.vw !== undefined && st.vw > 200) ui.vw = Number(st.vw);
         if (st.vh !== undefined && st.vh > 200) ui.vh = Number(st.vh);
         timeline.push({
-          t: tAcc,
+          t: tCur,
           kind: 'state',
           phase: 0,
           strokeId: isPressed ? strokeSeq : 0,
@@ -1453,7 +1507,7 @@
           oy: (Number(f[4]) || 0) / 10,
         };
         timeline.push({
-          t: tAcc,
+          t: tCur,
           kind: 'zoom',
           phase: 0,
           strokeId: isPressed ? strokeSeq : 0,
@@ -1481,8 +1535,9 @@
     }
 
     rp.timeline = timeline;
+    rp.moveFrames = moveFrames;
     rp.awayRanges = awayRanges;
-    rp.durationMs = Math.max(1000, tAcc, maxAwayEnd);
+    rp.durationMs = Math.max(1000, maxFrameT, maxAwayEnd);
     rp.curMs = 0;
     rp.rawW = initW;
     rp.rawH = initH;
@@ -1751,55 +1806,70 @@
 
     driveIframeToFullState(ifr, cur.ui, liveZoom, rp.stageScale, rp.playing ? 220 : 0, rp.playing);
 
-    // Interpolate pointer/finger head position smoothly along Catmull-Rom curve
-    let cx = (cur.x / 10000) * w;
-    let cy = (cur.y / 10000) * h;
+    // Interpolate pointer/finger head strictly from clean moveFrames (never polluted by scroll/state frames!)
+    const mf = rp.moveFrames || [];
+    let mIdx = -1;
+    for (let i = 0; i < mf.length; i++) {
+      if (mf[i].t <= targetMs) mIdx = i;
+      else break;
+    }
 
-    if (cur.kind === 'click' && (!next || targetMs - cur.t < 240)) {
-      const anchored = resolveAnchoredCanvasPos(cur, ifr, liveZoom, rp.rawW, rp.rawH, w, h);
-      cx = anchored.x;
-      cy = anchored.y;
-    } else if (next && next.t > cur.t && next.t - cur.t <= 400) {
-      const u = (targetMs - cur.t) / (next.t - cur.t);
-      if (cur.strokeId > 0 && next.strokeId === cur.strokeId) {
-        const prevF = lastIdx > 0 && rp.timeline[lastIdx - 1].strokeId === cur.strokeId ? rp.timeline[lastIdx - 1] : cur;
-        const next2F =
-          lastIdx + 2 < rp.timeline.length && rp.timeline[lastIdx + 2].strokeId === cur.strokeId
-            ? rp.timeline[lastIdx + 2]
-            : next;
-        const pt = evalCatmullRomPoint(
-          { x: (prevF.x / 10000) * w, y: (prevF.y / 10000) * h },
-          { x: (cur.x / 10000) * w, y: (cur.y / 10000) * h },
-          { x: (next.x / 10000) * w, y: (next.y / 10000) * h },
-          { x: (next2F.x / 10000) * w, y: (next2F.y / 10000) * h },
-          u
-        );
-        cx = pt.x;
-        cy = pt.y;
-      } else if (next.kind === 'hover' || next.kind === 'pinch') {
-        cx = ((cur.x + (next.x - cur.x) * u) / 10000) * w;
-        cy = ((cur.y + (next.y - cur.y) * u) / 10000) * h;
+    const mCur = mIdx >= 0 ? mf[mIdx] : null;
+    const mNext = mIdx >= 0 && mIdx + 1 < mf.length ? mf[mIdx + 1] : null;
+    let cx = mCur ? (mCur.x / 10000) * w : (cur.x / 10000) * w;
+    let cy = mCur ? (mCur.y / 10000) * h : (cur.y / 10000) * h;
+
+    if (mCur) {
+      if (mCur.kind === 'click' && (!mNext || targetMs - mCur.t < 240)) {
+        const anchored = resolveAnchoredCanvasPos(mCur, ifr, liveZoom, rp.rawW, rp.rawH, w, h);
+        cx = anchored.x;
+        cy = anchored.y;
+      } else if (mNext && mNext.t > mCur.t && mNext.t - mCur.t <= 320) {
+        const u = (targetMs - mCur.t) / (mNext.t - mCur.t);
+        const sameStroke = mCur.strokeId > 0 && mNext.strokeId === mCur.strokeId;
+        const contHover = mCur.kind === 'hover' && mNext.kind === 'hover';
+        if (sameStroke || contHover) {
+          const prevOk =
+            mIdx > 0 &&
+            (sameStroke
+              ? mf[mIdx - 1].strokeId === mCur.strokeId
+              : mf[mIdx - 1].kind === 'hover' && mCur.t - mf[mIdx - 1].t <= 260);
+          const next2Ok =
+            mIdx + 2 < mf.length &&
+            (sameStroke
+              ? mf[mIdx + 2].strokeId === mCur.strokeId
+              : mf[mIdx + 2].kind === 'hover' && mf[mIdx + 2].t - mNext.t <= 260);
+          const p0f = prevOk ? mf[mIdx - 1] : mCur;
+          const p3f = next2Ok ? mf[mIdx + 2] : mNext;
+          const pt = evalCatmullRomPoint(
+            { x: (p0f.x / 10000) * w, y: (p0f.y / 10000) * h },
+            { x: (mCur.x / 10000) * w, y: (mCur.y / 10000) * h },
+            { x: (mNext.x / 10000) * w, y: (mNext.y / 10000) * h },
+            { x: (p3f.x / 10000) * w, y: (p3f.y / 10000) * h },
+            u
+          );
+          cx = pt.x;
+          cy = pt.y;
+        } else if (mNext.kind === 'pinch') {
+          cx = ((mCur.x + (mNext.x - mCur.x) * u) / 10000) * w;
+          cy = ((mCur.y + (mNext.y - mCur.y) * u) / 10000) * h;
+        }
       }
     }
 
-    // Group recent movement points into distinct strokes & render smooth Catmull-Rom curves
+    // Group recent movement points from clean moveFrames into distinct strokes & render Catmull-Rom curves
     const TRAIL_WINDOW_MS = 1800;
     const strokeGroups = [];
     let activeGroup = null;
 
-    for (let j = lastIdx; j >= 0; j--) {
-      const f = rp.timeline[j];
-      if (targetMs - f.t > TRAIL_WINDOW_MS) break;
+    let startMoveScan = mIdx;
+    while (startMoveScan > 0 && targetMs - mf[startMoveScan - 1].t <= TRAIL_WINDOW_MS) {
+      startMoveScan--;
     }
 
-    let startScan = lastIdx;
-    while (startScan > 0 && targetMs - rp.timeline[startScan - 1].t <= TRAIL_WINDOW_MS) {
-      startScan--;
-    }
-
-    for (let j = startScan; j <= lastIdx; j++) {
-      const f = rp.timeline[j];
-      if (f.kind !== 'stroke' && f.kind !== 'hover') continue;
+    for (let j = Math.max(0, startMoveScan); j <= mIdx; j++) {
+      const f = mf[j];
+      if (!f || (f.kind !== 'stroke' && f.kind !== 'hover')) continue;
       const isTouchStroke = f.kind === 'stroke' && f.strokeId > 0;
       const groupKey = isTouchStroke ? `s_${f.strokeId}` : 'hover';
 
@@ -1826,11 +1896,13 @@
       activeGroup.lastT = f.t;
     }
 
-    // Append interpolated live head to currently active stroke so the curve meets the finger dot smoothly
     if (
       strokeGroups.length > 0 &&
-      cur.strokeId > 0 &&
-      strokeGroups[strokeGroups.length - 1].strokeId === cur.strokeId
+      mCur &&
+      ((mCur.strokeId > 0 && strokeGroups[strokeGroups.length - 1].strokeId === mCur.strokeId) ||
+        (mCur.kind === 'hover' &&
+          !strokeGroups[strokeGroups.length - 1].isTouch &&
+          targetMs - mCur.t <= 260))
     ) {
       strokeGroups[strokeGroups.length - 1].pts.push({ x: cx, y: cy, t: targetMs });
       strokeGroups[strokeGroups.length - 1].lastT = targetMs;
@@ -1852,17 +1924,17 @@
         ctx.shadowColor = 'rgba(234, 179, 8, 0.45)';
         ctx.shadowBlur = 6;
       } else {
-        ctx.strokeStyle = `rgba(234, 179, 8, ${(0.38 * fade).toFixed(3)})`;
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = `rgba(234, 179, 8, ${(0.45 * fade).toFixed(3)})`;
+        ctx.lineWidth = 2.4;
       }
       ctx.stroke();
       ctx.restore();
     }
 
     // Render element-anchored click ripples
-    for (let j = startScan; j <= lastIdx; j++) {
-      const f = rp.timeline[j];
-      if (f.kind === 'click') {
+    for (let j = Math.max(0, startMoveScan); j <= mIdx; j++) {
+      const f = mf[j];
+      if (f && f.kind === 'click') {
         const age = targetMs - f.t;
         if (age >= 0 && age <= 750) {
           const p = age / 750;
@@ -1884,13 +1956,13 @@
     }
 
     // Render two-finger pinch gesture or single finger/cursor head
-    if (cur.kind === 'pinch' && targetMs - cur.t <= 350) {
-      let x2 = (cur.x2 / 10000) * w;
-      let y2 = (cur.y2 / 10000) * h;
-      if (next && next.kind === 'pinch' && next.t > cur.t && next.t - cur.t <= 350) {
-        const u = (targetMs - cur.t) / (next.t - cur.t);
-        x2 = ((cur.x2 + (next.x2 - cur.x2) * u) / 10000) * w;
-        y2 = ((cur.y2 + (next.y2 - cur.y2) * u) / 10000) * h;
+    if (mCur && mCur.kind === 'pinch' && targetMs - mCur.t <= 350) {
+      let x2 = (mCur.x2 / 10000) * w;
+      let y2 = (mCur.y2 / 10000) * h;
+      if (mNext && mNext.kind === 'pinch' && mNext.t > mCur.t && mNext.t - mCur.t <= 350) {
+        const u = (targetMs - mCur.t) / (mNext.t - mCur.t);
+        x2 = ((mCur.x2 + (mNext.x2 - mCur.x2) * u) / 10000) * w;
+        y2 = ((mCur.y2 + (mNext.y2 - mCur.y2) * u) / 10000) * h;
       }
       ctx.save();
       ctx.setLineDash([4, 4]);
@@ -1915,8 +1987,8 @@
         ctx.stroke();
       }
       ctx.restore();
-    } else {
-      const touchingNow = Boolean(cur.pressed && (!next || targetMs - cur.t <= 400));
+    } else if (mCur) {
+      const touchingNow = Boolean(mCur.pressed && (!mNext || targetMs - mCur.t <= 400));
       ctx.save();
       if (touchingNow) {
         ctx.beginPath();
@@ -1955,22 +2027,23 @@
 
     const step = (now) => {
       if (!rp.playing) return;
-      const dt = (now - rp.lastTick) * rp.speed;
+      const rawDt = Math.min(100, Math.max(0, now - rp.lastTick));
+      const dt = rawDt * rp.speed;
       rp.lastTick = now;
       let nextMs = rp.curMs + dt;
 
       if (rp.skipIdle) {
         const hitAway = (rp.awayRanges || []).find(
-          (r) => nextMs > r.startMs + 250 && nextMs < r.endMs - 150
+          (r) => nextMs > r.startMs + 250 && nextMs < r.endMs
         );
         if (hitAway) {
-          nextMs = hitAway.endMs;
+          nextMs = hitAway.endMs + 10;
         } else {
           for (let i = 0; i < rp.timeline.length - 1; i++) {
             const a = rp.timeline[i];
             const b = rp.timeline[i + 1];
-            if (a.t <= nextMs && b.t > nextMs && b.t - a.t > 5000 && nextMs - a.t > 800) {
-              nextMs = b.t - 200;
+            if (b.t - a.t > 3000 && nextMs > a.t + 600 && nextMs < b.t - 250) {
+              nextMs = b.t - 150;
               break;
             }
           }
