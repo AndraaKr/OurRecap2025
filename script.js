@@ -801,6 +801,7 @@
   function updateMusicUI(isPaused) {
     musicBtn.classList.toggle('is-paused', isPaused);
     musicLabel.textContent = isPaused ? 'Paused' : 'Playing';
+    musicBtn.dataset.trackIdx = currentTrackKey === 'default' ? String(playlistIndex) : currentTrackKey;
     renderPlaylistUI();
   }
 
@@ -2012,7 +2013,7 @@
     const t = letterAnimT;
     const m = getSceneMetrics(sceneLetterEl);
 
-    const envEnter = letterState === 'closed'
+    const envEnter = letterState === 'closed' && replayLetterMode === null
       ? easeOutCubic(clamp01((smoothedY - (m.top - vh * 0.95)) / (vh * 0.75)))
       : 1;
     const enterY = lerp(64, 0, envEnter);
@@ -2028,8 +2029,13 @@
         : 'Klik amplop atau segel lilinnya untuk membuka surat';
     }
 
-    envRig.style.opacity = `${envEnter}`;
-    envRig.style.transform = `translate3d(0, ${enterY}px, 0) scale(${enterScale})`;
+    if (replayLetterMode !== null) {
+      envRig.style.opacity = '1';
+      envRig.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    } else {
+      envRig.style.opacity = `${envEnter}`;
+      envRig.style.transform = `translate3d(0, ${enterY}px, 0) scale(${enterScale})`;
+    }
 
     const isClosedInteractive = letterState === 'closed' && t < 0.02;
     envelopeOpenHit.style.pointerEvents = isClosedInteractive ? 'auto' : 'none';
@@ -2356,9 +2362,11 @@
       document.body.classList.add(`boil-${boilFrame}`);
     }
 
-    stepLetterAnimation(now);
+    if (replayLetterMode === null) {
+      stepLetterAnimation(now);
+    }
 
-    if (letterState !== 'closed') {
+    if (letterState !== 'closed' && replayLetterMode === null) {
       if (Math.abs(window.scrollY - lockedLetterY) > 1) {
         window.scrollTo(0, lockedLetterY);
       }
@@ -2450,6 +2458,103 @@
       history.replaceState(null, '', window.location.pathname + window.location.search);
     } catch (err) {}
   }
+
+  // Replay sync hooks (hanya dipanggil saat diputar ulang di iframe admin)
+  let replayLetterMode = null;
+
+  window.__applyLetterReplay = function (ltVal, lsVal) {
+    const lt = Number(ltVal) || 0;
+    replayLetterMode = lt;
+    clearTimeout(flipHintTimer);
+    clearTimeout(flipCloseTimer);
+
+    if (lt >= 1) {
+      letterState = 'open';
+      letterAnimT = 1;
+      letterFlipped = lt === 2;
+      if (closeLetterBtn) closeLetterBtn.classList.add('is-visible');
+      if (fullLetterPaper) {
+        fullLetterPaper.classList.add('is-readable', 'is-blooming');
+        fullLetterPaper.style.pointerEvents = 'auto';
+      }
+      if (letterFlipper) letterFlipper.classList.toggle('is-flipped', letterFlipped);
+      if (letterSideBack) letterSideBack.setAttribute('aria-hidden', letterFlipped ? 'false' : 'true');
+      renderSceneLetter();
+      if (fullLetterPaper && fullLetterPaper.scrollHeight > fullLetterPaper.clientHeight && lsVal !== undefined) {
+        const targetScroll =
+          (Math.max(0, Math.min(10000, Number(lsVal) || 0)) / 10000) *
+          (fullLetterPaper.scrollHeight - fullLetterPaper.clientHeight);
+        if (Math.abs(fullLetterPaper.scrollTop - targetScroll) > 1) {
+          fullLetterPaper.scrollTop = targetScroll;
+        }
+      }
+    } else {
+      letterState = 'closed';
+      letterAnimT = 0;
+      letterFlipped = false;
+      if (closeLetterBtn) closeLetterBtn.classList.remove('is-visible');
+      if (fullLetterPaper) fullLetterPaper.classList.remove('is-readable', 'is-blooming');
+      if (letterFlipper) letterFlipper.classList.remove('is-flipped');
+      if (letterSideBack) letterSideBack.setAttribute('aria-hidden', 'true');
+      renderSceneLetter();
+    }
+  };
+
+  window.__applyMusicReplay = function (opts = {}) {
+    const mc = Number(opts.mc ?? 0);
+    const pl = Number(opts.pl ?? 0);
+    const mt = String(opts.mt ?? '');
+    const isDarkScene = lastActiveSceneId === 'scene-letter' || lastActiveSceneId === 'scene-closing';
+
+    if (musicPillGroup) {
+      musicPillGroup.classList.toggle('visible', mc > 0);
+      musicPillGroup.classList.toggle('dark-hud', isDarkScene);
+    }
+    if (musicBtn) {
+      musicBtn.classList.toggle('visible', mc > 0);
+      musicBtn.classList.toggle('is-paused', mc === 2);
+      musicBtn.classList.toggle('dark-hud', isDarkScene);
+      musicLabel.textContent = mc === 2 ? 'Paused' : 'Playing';
+    }
+    if (mt === 'letter' || mt === 'closing') {
+      currentTrackKey = mt;
+    } else if (/^\d+$/.test(mt)) {
+      const idx = Math.max(0, Math.min(MAIN_PLAYLIST.length - 1, Number(mt)));
+      currentTrackKey = 'default';
+      if (playlistIndex !== idx || !(audioPool.default.getAttribute('src') || '').includes(MAIN_PLAYLIST[idx].src)) {
+        playlistIndex = idx;
+        audioPool.default.src = MAIN_PLAYLIST[idx].src;
+        audioPool.default.load();
+      }
+    }
+    if (musicPopup) {
+      musicPopup.classList.toggle('dark-hud', isDarkScene);
+      musicPopup.classList.toggle('open', pl === 1 && mc > 0);
+      musicPopup.setAttribute('aria-hidden', pl === 1 && mc > 0 ? 'false' : 'true');
+    }
+    if (musicListBtn) {
+      musicListBtn.setAttribute('aria-expanded', pl === 1 && mc > 0 ? 'true' : 'false');
+    }
+    renderPlaylistUI();
+    if (mpToggleBtn) mpToggleBtn.textContent = mc === 2 ? '▶' : '⏸';
+
+    const wantSound = Boolean(opts.soundOn) && Boolean(opts.isPlaying) && mc === 1 && !opts.videoPlaying;
+    const active = getActiveAudio();
+    Object.values(audioPool).forEach((ch) => {
+      if (ch !== active) {
+        ch.muted = true;
+        if (!ch.paused) ch.pause();
+      }
+    });
+    if (active) {
+      active.muted = !wantSound;
+      if (wantSound) {
+        if (active.paused) active.play().catch(() => {});
+      } else if (!active.paused) {
+        active.pause();
+      }
+    }
+  };
 
   requestAnimationFrame(tick);
 })();

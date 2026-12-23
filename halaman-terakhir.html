@@ -681,6 +681,7 @@
             const tr = getCurrentBookTrack();
             const paused = active.paused;
             bookMusicBtn.classList.toggle('is-paused', paused);
+            bookMusicBtn.dataset.trackIdx = String(currentBookTrackIdx);
             bookMusicLabel.textContent = paused ? 'Musik Jeda' : tr.title;
             bookMusicBtn.title = `${currentBookTrackIdx + 1}/${BOOK_PLAYLIST.length} · ${tr.title} — ${tr.artist}`;
         }
@@ -1282,6 +1283,130 @@
         };
         document.addEventListener('click', unlockBookMusicOnce, { passive: true });
         document.addEventListener('touchstart', unlockBookMusicOnce, { passive: true });
+
+        function renderChapterInstant(index) {
+            if (index < 0 || index >= CHAPTERS.length) return;
+            currentChapterIndex = index;
+            const chapter = CHAPTERS[currentChapterIndex];
+            chapterIndicator.textContent = `Bab ${chapter.roman} dari VII`;
+            chapterNumber.textContent = chapter.label;
+            chapterTitle.textContent = chapter.title;
+            chapterBody.innerHTML = '';
+            chapter.paragraphs.forEach((text, i) => {
+                const p = document.createElement('p');
+                if (i === 0) {
+                    p.className = 'first-letter:font-display first-letter:text-5xl first-letter:float-left first-letter:mr-3 first-letter:leading-[0.85] first-letter:text-paper-accent dark:first-letter:text-night-accent';
+                }
+                p.textContent = text;
+                chapterBody.appendChild(p);
+            });
+            if (chapter.quote) {
+                const bq = document.createElement('blockquote');
+                bq.className = 'my-10 pl-5 sm:pl-6 border-l-2 border-paper-accent/50 dark:border-night-accent/50 font-display italic text-xl sm:text-2xl leading-relaxed text-paper-muted dark:text-night-muted';
+                bq.textContent = `“${chapter.quote}”`;
+                chapterBody.appendChild(bq);
+            }
+            if (chapter.photos && chapter.photos.length > 0) {
+                chapterGalleryGrid.innerHTML = '';
+                chapter.photos.forEach(photo => {
+                    chapterGalleryGrid.appendChild(createPhotoCard(photo));
+                });
+                chapterGallery.classList.remove('hidden');
+            } else {
+                chapterGallery.classList.add('hidden');
+                chapterGalleryGrid.innerHTML = '';
+            }
+            if (chapter.isLast) chapterSignature.classList.remove('hidden');
+            else chapterSignature.classList.add('hidden');
+            btnPrevLabel.textContent = currentChapterIndex === 0 ? 'Sampul' : 'Bab Sebelumnya';
+            if (currentChapterIndex === CHAPTERS.length - 1) {
+                btnNextLabel.textContent = 'Tutup Buku & Ikhlaskan';
+                btnNextArrow.classList.add('hidden');
+            } else {
+                btnNextLabel.textContent = 'Bab Selanjutnya';
+                btnNextArrow.classList.remove('hidden');
+            }
+            renderTocList();
+            chapterArticle.classList.remove('opacity-0');
+            chapterArticle.classList.add('opacity-100');
+            updateReadingProgress();
+        }
+
+        window.__applyBookReplay = function (opts = {}) {
+            document.body.classList.remove('page-enter');
+            document.body.classList.add('page-ready');
+            if (opts.bt !== undefined) {
+                document.documentElement.classList.toggle('dark', Number(opts.bt) === 1);
+                updateThemeUI();
+            }
+            const bk = String(opts.bk || 'cover');
+            const views = { cover: coverView, reader: readerView, closing: closingView };
+            const targetView = bk === 'closing' ? 'closing' : (bk.startsWith('ch') ? 'reader' : 'cover');
+            Object.keys(views).forEach((k) => {
+                const el = views[k];
+                if (!el) return;
+                if (k === targetView) {
+                    el.classList.remove('hidden', 'opacity-0');
+                    el.classList.add('flex', 'opacity-100');
+                } else {
+                    el.classList.remove('flex', 'opacity-100');
+                    el.classList.add('hidden', 'opacity-0');
+                }
+            });
+            currentView = targetView;
+            if (targetView === 'reader') {
+                progressContainer.classList.remove('opacity-0');
+                progressContainer.classList.add('opacity-100');
+                const chIdx = Math.max(0, Math.min(6, (parseInt(bk.slice(2), 10) || 1) - 1));
+                if (chIdx !== currentChapterIndex || !chapterTitle.textContent) {
+                    renderChapterInstant(chIdx);
+                }
+            } else {
+                progressContainer.classList.remove('opacity-100');
+                progressContainer.classList.add('opacity-0');
+            }
+
+            if (opts.sy !== undefined) {
+                const maxSc = Math.max(0, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0));
+                const targetY = Math.round((Math.max(0, Math.min(10000, Number(opts.sy) || 0)) / 10000) * maxSc);
+                if (Math.abs((window.scrollY || 0) - targetY) > 2) {
+                    window.scrollTo({ top: targetY, behavior: 'instant' });
+                }
+                updateReadingProgress();
+            }
+
+            if (opts.mt !== undefined && /^\d+$/.test(String(opts.mt))) {
+                const idx = Math.max(0, Math.min(BOOK_PLAYLIST.length - 1, Number(opts.mt)));
+                currentBookTrackIdx = idx;
+                const tr = BOOK_PLAYLIST[idx];
+                const el = getActiveBookAudio();
+                if (el && !(el.getAttribute('src') || '').includes(tr.src)) {
+                    el.src = tr.src;
+                }
+            }
+            const wantSound = Boolean(opts.soundOn) && Boolean(opts.isPlaying) && Number(opts.mc ?? 1) !== 2;
+            const active = getActiveBookAudio();
+            bookChannels.forEach((ch) => {
+                if (ch !== active) {
+                    ch.muted = true;
+                    if (!ch.paused) ch.pause();
+                }
+            });
+            if (active) {
+                active.muted = !wantSound;
+                if (wantSound) {
+                    if (active.paused) active.play().catch(() => {});
+                } else if (!active.paused) {
+                    active.pause();
+                }
+            }
+            if (bookMusicBtn && bookMusicLabel) {
+                const tr = getCurrentBookTrack();
+                const isPausedUi = Number(opts.mc ?? 1) === 2;
+                bookMusicBtn.classList.toggle('is-paused', isPausedUi);
+                bookMusicLabel.textContent = isPausedUi ? 'Musik Jeda' : tr.title;
+            }
+        };
 
         requestAnimationFrame(() => {
             document.body.classList.remove('page-enter');

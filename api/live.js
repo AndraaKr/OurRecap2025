@@ -38,13 +38,14 @@ async function fetchLiveBuckets(redis, hideInternal, hideBot) {
   if (!sids.length) return { online: [], offline: [] };
 
   const vals = await redis.mget(sids.map((id) => `sess:${id}`));
-  const online = [];
-  const offline = [];
+  const rawOnline = [];
+  const rawOffline = [];
 
   if (Array.isArray(vals)) {
     for (const v of vals) {
       const s = parseEntry(v);
       if (!s || !s.sid) continue;
+      if (s.closed === true) continue;
       if (hideInternal && s.isInternal) continue;
       if (hideBot && s.isBot) continue;
 
@@ -54,9 +55,11 @@ async function fetchLiveBuckets(redis, hideInternal, hideBot) {
 
       const isAway = Boolean(s.away);
       const awayStart = Number(s.awayStart) || (isAway ? lastSeenAt : 0);
+      const isStale = isAway && ageMs > STALE_AWAY_MS;
 
       const entry = {
         sid: s.sid,
+        fp: s.fp || s.sid,
         visitNum: s.visitNum || 1,
         section: s.lastSection || '',
         lastSection: s.lastSection || '',
@@ -71,25 +74,52 @@ async function fetchLiveBuckets(redis, hideInternal, hideBot) {
         engagementScore: s.engagementScore || 0,
         away: isAway,
         awayStart,
-        stale: isAway && ageMs > STALE_AWAY_MS,
+        stale: isStale,
         alive: Boolean(s.alive),
         secret: s.secret || null,
       };
 
       if (isAway) {
-        if (ageMs < OFFLINE_AWAY_MS) {
-          online.push(entry);
-        } else {
-          offline.push({ ...entry, stale: true, offline: true });
+        if (!isStale && ageMs < OFFLINE_AWAY_MS) {
+          rawOnline.push(entry);
+        } else if (ageMs < OFFLINE_AWAY_MS) {
+          rawOffline.push({ ...entry, stale: true, offline: true });
         }
       } else if (ageMs < ACTIVE_WINDOW_MS) {
-        online.push(entry);
+        rawOnline.push(entry);
       }
     }
   }
 
-  online.sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
-  offline.sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+  // Deduplicate by fingerprint (fp): 1 device/ID only appears once in Live!
+  // Prefer active (non-away) session over away, then most recent lastSeenAt.
+  const onlineByFp = new Map();
+  for (const e of rawOnline) {
+    const key = e.fp || e.sid;
+    const prev = onlineByFp.get(key);
+    if (!prev) {
+      onlineByFp.set(key, e);
+      continue;
+    }
+    if (prev.away && !e.away) {
+      onlineByFp.set(key, e);
+    } else if (prev.away === e.away && e.lastSeenAt > prev.lastSeenAt) {
+      onlineByFp.set(key, e);
+    }
+  }
+  const online = [...onlineByFp.values()].sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+
+  const offlineByFp = new Map();
+  for (const e of rawOffline) {
+    const key = e.fp || e.sid;
+    if (onlineByFp.has(key)) continue;
+    const prev = offlineByFp.get(key);
+    if (!prev || e.lastSeenAt > prev.lastSeenAt) {
+      offlineByFp.set(key, e);
+    }
+  }
+  const offline = [...offlineByFp.values()].sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+
   return { online, offline };
 }
 

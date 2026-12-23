@@ -198,6 +198,7 @@
     var awayStart = 0;
     var awayTimer = null;
     var audioAlive = false;
+    var isInternalNav = false;
 
     var lastReplayPerf = startedPerf;
     var lastStrokePerf = 0;
@@ -432,12 +433,18 @@
           }
         }
 
+        var bBtn = d.getElementById('book-music-btn');
+        var bMc = bBtn ? (bBtn.classList.contains('is-paused') ? 2 : 1) : 0;
+        var bMt = bBtn && bBtn.dataset ? String(bBtn.dataset.trackIdx || '') : '';
+
         return {
           pg: 'book',
           sy: sy,
           sec: info.secId,
           bk: bk,
           bt: d.documentElement && d.documentElement.classList.contains('dark') ? 1 : 0,
+          mc: bMc,
+          mt: bMt,
           fv: bFv,
           iz: bIz,
           vw: w.innerWidth || 0,
@@ -454,10 +461,14 @@
       }
 
       var mcEl = d.getElementById('music-control');
+      var mpEl = d.getElementById('music-popup');
+      var mpgEl = d.getElementById('music-pill-group');
       var mc = 0;
-      if (mcEl && mcEl.classList.contains('visible')) {
+      if (mcEl && (mcEl.classList.contains('visible') || (mpgEl && mpgEl.classList.contains('visible')))) {
         mc = mcEl.classList.contains('is-paused') ? 2 : 1;
       }
+      var pl = mpEl && mpEl.classList.contains('open') ? 1 : 0;
+      var mt = mcEl && mcEl.dataset ? String(mcEl.dataset.trackIdx || '') : '';
 
       var paperEl = d.getElementById('full-letter-paper');
       var flipperEl = d.getElementById('letter-flipper');
@@ -491,6 +502,8 @@
         fi: info.filmIdx,
         ov: ov,
         mc: mc,
+        pl: pl,
+        mt: mt,
         lt: lt,
         ls: ls,
         fv: fv,
@@ -861,12 +874,21 @@
 
       w.addEventListener('secret-book-opened', function () {
         try {
+          isInternalNav = true;
           sendImmediateCustomEvent(
             { event: 'secret-book-opened', section: 'scene-letter', t: Date.now() - startedEpoch },
             true
           );
         } catch (_) {}
       });
+      if (isBookPage) {
+        d.addEventListener('click', function (ev) {
+          try {
+            var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="index.html"]') : null;
+            if (a) isInternalNav = true;
+          } catch (_) {}
+        }, true);
+      }
 
       w.addEventListener('book_opened', function () {
         try {
@@ -1023,6 +1045,9 @@
           var watchIds = [
             'intro-overlay',
             'music-control',
+            'music-pill-group',
+            'music-popup',
+            'book-music-btn',
             'fullView',
             'imgFull',
             'videoFullView',
@@ -1041,7 +1066,7 @@
             if (node) {
               mo.observe(node, {
                 attributes: true,
-                attributeFilter: ['style', 'class', 'src', 'aria-hidden', 'data-zs', 'data-zx', 'data-zy', 'data-fs-active'],
+                attributeFilter: ['style', 'class', 'src', 'aria-hidden', 'data-zs', 'data-zx', 'data-zy', 'data-fs-active', 'data-track-idx'],
               });
             }
           }
@@ -1337,6 +1362,19 @@
         try {
           finishAway(true);
           flushBatch(true);
+          if (!isInternalNav) {
+            sendPayload(
+              {
+                sid: sid,
+                fp: fpVal,
+                h: host,
+                event: 'leave',
+                section: activeSec,
+                t: Date.now() - startedEpoch,
+              },
+              true
+            );
+          }
         } catch (_) {}
       });
     }

@@ -60,6 +60,7 @@
       playing: false,
       speed: 1,
       skipIdle: true,
+      soundOn: false,
       rafId: 0,
       lastTick: 0,
       ripples: [],
@@ -323,6 +324,7 @@
                 <input id="rp-skip" type="checkbox" checked style="display:none">
                 Lewati jeda
               </label>
+              <button id="rp-sound" class="btn-ctrl" type="button" title="Nyalakan / matikan suara musik saat replay">🔇 Suara Mati</button>
             </div>
           </div>
         </div>
@@ -473,6 +475,15 @@
     document.getElementById('rp-skip').addEventListener('change', (e) => {
       state.replay.skipIdle = Boolean(e.target.checked);
       document.getElementById('rp-skip-wrap').classList.toggle('active', state.replay.skipIdle);
+    });
+    document.getElementById('rp-sound').addEventListener('click', () => {
+      state.replay.soundOn = !state.replay.soundOn;
+      const btn = document.getElementById('rp-sound');
+      if (btn) {
+        btn.textContent = state.replay.soundOn ? '🔊 Suara Aktif' : '🔇 Suara Mati';
+        btn.classList.toggle('active', state.replay.soundOn);
+      }
+      applyReplayFrameAt(state.replay.curMs);
     });
 
     document.addEventListener('visibilitychange', () => {
@@ -818,8 +829,21 @@
 
       const wantBook = ui.pg === 'book';
       const wantSrc = wantBook ? '/halaman-terakhir.html?admin=1' : '/?admin=1';
+      ifr._lastReplayArgs = { ui, zoom, stageScale, speedMs, isPlaying };
+      if (!ifr._replayOnloadBound) {
+        ifr._replayOnloadBound = true;
+        ifr.addEventListener('load', () => {
+          const last = ifr._lastReplayArgs;
+          if (last) {
+            setTimeout(() => {
+              driveIframeToFullState(ifr, last.ui, last.zoom, last.stageScale, last.speedMs, last.isPlaying);
+            }, 60);
+          }
+        });
+      }
       if (ifr.dataset.pageSrc !== wantSrc) {
         ifr.dataset.pageSrc = wantSrc;
+        ifr.dataset.bookCh = '';
         ifr.dataset.booted = '1';
         ifr.src = wantSrc;
         return;
@@ -829,29 +853,43 @@
       const win = ifr.contentWindow;
       if (!doc || !win) return;
 
-      doc.querySelectorAll('audio').forEach((a) => {
-        try {
-          a.muted = true;
-          if (!a.paused) a.pause();
-        } catch (_) {}
-      });
+      const soundOn = Boolean(state.replay.soundOn);
 
       if (wantBook) {
-        if (ui.bt !== undefined && doc.documentElement) {
-          doc.documentElement.classList.toggle('dark', ui.bt === 1);
-        }
-        const bk = String(ui.bk || 'cover');
-        if (bk === 'cover' && typeof win.showCover === 'function') {
-          const cov = doc.getElementById('cover-view') || doc.getElementById('view-cover');
-          if (cov && cov.classList.contains('hidden')) win.showCover();
-        } else if (bk === 'closing' && typeof win.showClosing === 'function') {
-          const cls = doc.getElementById('closing-view') || doc.getElementById('view-closing');
-          if (cls && cls.classList.contains('hidden')) win.showClosing();
-        } else if (bk.startsWith('ch') && typeof win.openChapter === 'function') {
-          const chIdx = Math.max(0, Math.min(6, (parseInt(bk.slice(2), 10) || 1) - 1));
-          if (ifr.dataset.bookCh !== String(chIdx)) {
-            ifr.dataset.bookCh = String(chIdx);
-            win.openChapter(chIdx);
+        if (typeof win.__applyBookReplay === 'function') {
+          win.__applyBookReplay({
+            bk: String(ui.bk || 'cover'),
+            bt: ui.bt,
+            sy: ui.sy,
+            mc: ui.mc ?? 1,
+            mt: ui.mt || '',
+            soundOn,
+            isPlaying,
+          });
+        } else {
+          if (ui.bt !== undefined && doc.documentElement) {
+            doc.documentElement.classList.toggle('dark', ui.bt === 1);
+          }
+          const bk = String(ui.bk || 'cover');
+          if (bk === 'cover' && typeof win.showCover === 'function') {
+            const cov = doc.getElementById('cover-view') || doc.getElementById('view-cover');
+            if (cov && cov.classList.contains('hidden')) win.showCover();
+          } else if (bk === 'closing' && typeof win.showClosing === 'function') {
+            const cls = doc.getElementById('closing-view') || doc.getElementById('view-closing');
+            if (cls && cls.classList.contains('hidden')) win.showClosing();
+          } else if (bk.startsWith('ch') && typeof win.openChapter === 'function') {
+            const chIdx = Math.max(0, Math.min(6, (parseInt(bk.slice(2), 10) || 1) - 1));
+            if (ifr.dataset.bookCh !== String(chIdx)) {
+              ifr.dataset.bookCh = String(chIdx);
+              win.openChapter(chIdx);
+            }
+          }
+          if (ui.sy !== undefined) {
+            const maxSc = Math.max(0, (doc.documentElement?.scrollHeight || 0) - (win.innerHeight || 0));
+            const targetY = Math.round((Math.max(0, Math.min(10000, Number(ui.sy) || 0)) / 10000) * maxSc);
+            if (Math.abs((win.scrollY || 0) - targetY) > 2) {
+              win.scrollTo({ top: targetY, behavior: 'instant' });
+            }
           }
         }
 
@@ -878,14 +916,6 @@
             if (pmReadout) pmReadout.textContent = '100%';
           }
         }
-
-        if (ui.sy !== undefined) {
-          const maxSc = Math.max(0, (doc.documentElement?.scrollHeight || 0) - (win.innerHeight || 0));
-          const targetY = Math.round((Math.max(0, Math.min(10000, Number(ui.sy) || 0)) / 10000) * maxSc);
-          if (Math.abs((win.scrollY || 0) - targetY) > 2) {
-            win.scrollTo({ top: targetY, behavior: 'instant' });
-          }
-        }
         return;
       }
 
@@ -907,13 +937,6 @@
         }
       }
 
-      const mcEl = doc.getElementById('music-control');
-      if (mcEl) {
-        const mc = ui.mc ?? 0;
-        mcEl.classList.toggle('visible', mc > 0);
-        mcEl.classList.toggle('is-paused', mc === 2);
-      }
-
       if (ui.sy !== undefined) {
         const maxSc = Math.max(0, (doc.documentElement?.scrollHeight || 0) - (win.innerHeight || 0));
         const targetY = Math.round((Math.max(0, Math.min(10000, Number(ui.sy) || 0)) / 10000) * maxSc);
@@ -922,30 +945,68 @@
         }
       }
 
-      // Letter 3D paper + flip back side
-      const paperEl = doc.getElementById('full-letter-paper');
-      const flipperEl = doc.getElementById('letter-flipper');
-      const backSideEl = doc.getElementById('letter-side-back');
-      if (paperEl) {
-        const lt = Number(ui.lt || 0);
-        if (lt >= 1) {
-          paperEl.classList.add('is-readable', 'is-blooming');
-          paperEl.style.opacity = '1';
-          paperEl.style.pointerEvents = 'auto';
-          if (flipperEl) flipperEl.classList.toggle('is-flipped', lt === 2);
-          if (backSideEl) backSideEl.setAttribute('aria-hidden', lt === 2 ? 'false' : 'true');
-          if (paperEl.scrollHeight > paperEl.clientHeight && ui.ls !== undefined) {
-            const targetScroll =
-              (Math.max(0, Math.min(10000, Number(ui.ls) || 0)) / 10000) *
-              (paperEl.scrollHeight - paperEl.clientHeight);
-            if (Math.abs(paperEl.scrollTop - targetScroll) > 1) {
-              paperEl.scrollTop = targetScroll;
+      const isVideoPlayingNow = Boolean(ui.vd && String(ui.vd).split('|')[1] === '1');
+      if (typeof win.__applyMusicReplay === 'function') {
+        win.__applyMusicReplay({
+          mc: ui.mc ?? 0,
+          pl: ui.pl ?? 0,
+          mt: ui.mt || '',
+          soundOn,
+          isPlaying,
+          videoPlaying: isVideoPlayingNow,
+        });
+      } else {
+        const mc = ui.mc ?? 0;
+        const mpgEl = doc.getElementById('music-pill-group');
+        const mcEl = doc.getElementById('music-control');
+        const mpEl = doc.getElementById('music-popup');
+        const isDark = ui.sec === 'scene-letter' || ui.sec === 'scene-closing';
+        if (mpgEl) {
+          mpgEl.classList.toggle('visible', mc > 0);
+          mpgEl.classList.toggle('dark-hud', isDark);
+        }
+        if (mcEl) {
+          mcEl.classList.toggle('visible', mc > 0);
+          mcEl.classList.toggle('is-paused', mc === 2);
+          mcEl.classList.toggle('dark-hud', isDark);
+          const lbl = mcEl.querySelector('.music-label');
+          if (lbl) lbl.textContent = mc === 2 ? 'Paused' : 'Playing';
+        }
+        if (mpEl) {
+          mpEl.classList.toggle('dark-hud', isDark);
+          mpEl.classList.toggle('open', Number(ui.pl || 0) === 1 && mc > 0);
+        }
+      }
+
+      // Letter 3D paper + unfolded envelope + flip back side
+      if (typeof win.__applyLetterReplay === 'function') {
+        win.__applyLetterReplay(Number(ui.lt || 0), ui.ls);
+      } else {
+        const paperEl = doc.getElementById('full-letter-paper');
+        const flipperEl = doc.getElementById('letter-flipper');
+        const backSideEl = doc.getElementById('letter-side-back');
+        if (paperEl) {
+          const lt = Number(ui.lt || 0);
+          if (lt >= 1) {
+            paperEl.classList.add('is-readable', 'is-blooming');
+            paperEl.style.opacity = '1';
+            paperEl.style.zIndex = '20';
+            paperEl.style.pointerEvents = 'auto';
+            if (flipperEl) flipperEl.classList.toggle('is-flipped', lt === 2);
+            if (backSideEl) backSideEl.setAttribute('aria-hidden', lt === 2 ? 'false' : 'true');
+            if (paperEl.scrollHeight > paperEl.clientHeight && ui.ls !== undefined) {
+              const targetScroll =
+                (Math.max(0, Math.min(10000, Number(ui.ls) || 0)) / 10000) *
+                (paperEl.scrollHeight - paperEl.clientHeight);
+              if (Math.abs(paperEl.scrollTop - targetScroll) > 1) {
+                paperEl.scrollTop = targetScroll;
+              }
             }
+          } else {
+            paperEl.classList.remove('is-readable', 'is-blooming');
+            if (flipperEl) flipperEl.classList.remove('is-flipped');
+            if (backSideEl) backSideEl.setAttribute('aria-hidden', 'true');
           }
-        } else {
-          paperEl.classList.remove('is-readable', 'is-blooming');
-          if (flipperEl) flipperEl.classList.remove('is-flipped');
-          if (backSideEl) backSideEl.setAttribute('aria-hidden', 'true');
         }
       }
 
@@ -1302,6 +1363,8 @@
       ld: 1,
       ov: 0,
       mc: 0,
+      pl: 0,
+      mt: '',
       md: 0,
       ms: 0,
       lt: 0,
@@ -1538,6 +1601,8 @@
         if (st.ld !== undefined) ui.ld = Number(st.ld);
         if (st.ov !== undefined) ui.ov = Number(st.ov);
         if (st.mc !== undefined) ui.mc = Number(st.mc);
+        if (st.pl !== undefined) ui.pl = Number(st.pl);
+        if (st.mt !== undefined) ui.mt = String(st.mt || '');
         if (st.md !== undefined) ui.md = Number(st.md);
         if (st.ms !== undefined) ui.ms = Number(st.ms) || 0;
         if (st.lt !== undefined) ui.lt = Number(st.lt) || 0;
@@ -2141,8 +2206,8 @@
     try {
       const ifr = document.getElementById('rp-iframe');
       if (ifr && ifr.contentDocument) {
-        ifr.contentDocument.querySelectorAll('video').forEach((v) => {
-          if (!v.paused) v.pause();
+        ifr.contentDocument.querySelectorAll('video, audio').forEach((m) => {
+          if (!m.paused) m.pause();
         });
       }
     } catch (_) {}
@@ -2185,6 +2250,7 @@
   function ingestLivePayload(rawOnline, rawOffline) {
     const now = Date.now();
     const nextOnline = [];
+    const nextOffline = new Map();
 
     for (const u of rawOnline) {
       if (!u || !u.sid) continue;
@@ -2204,22 +2270,16 @@
       if (prev.wasAway && !isAway) {
         prev.rejoinUntil = now + 1200;
         prev.frozenSec = null;
-        state.offlineMap.delete(sid);
         setTimeout(() => {
           const card = document.querySelector(`.sess-card[data-sid="${sid}"]`);
           if (card) card.classList.remove('rejoin');
         }, 1220);
       }
 
-      if (isAway) {
-        state.offlineMap.delete(sid);
-        const isStale = Boolean(u.stale) || ageMs > 25000;
-        if (isStale) {
-          if (prev.frozenSec === null) {
-            prev.frozenSec = Math.max(0, Math.round((lastSeenAt - awayStart) / 1000));
-          }
-        } else {
-          prev.frozenSec = null;
+      const isStale = isAway && (Boolean(u.stale) || ageMs > 25000);
+      if (isStale) {
+        if (prev.frozenSec === null) {
+          prev.frozenSec = Math.max(0, Math.round((lastSeenAt - awayStart) / 1000));
         }
       } else {
         prev.frozenSec = null;
@@ -2234,11 +2294,11 @@
         lastSeenAt,
         away: isAway,
         awayStart,
-        stale: isAway && (Boolean(u.stale) || ageMs > 25000),
+        stale: isStale,
       };
 
-      if (isAway && ageMs >= 300000) {
-        state.offlineMap.set(sid, { ...item, stale: true, offline: true });
+      if (isStale) {
+        nextOffline.set(sid, { ...item, stale: true, offline: true });
       } else {
         nextOnline.push(item);
       }
@@ -2247,8 +2307,8 @@
     for (const o of rawOffline) {
       if (!o || !o.sid) continue;
       const sid = o.sid;
-      if (nextOnline.some((x) => x.sid === sid)) continue;
-      const lastSeenAt = Number(o.lastSeenAt) || now - 300000;
+      if (nextOnline.some((x) => x.sid === sid || (x.fp && o.fp && x.fp === o.fp))) continue;
+      const lastSeenAt = Number(o.lastSeenAt) || now - 26000;
       const awayStart = Number(o.awayStart) || lastSeenAt;
       const prev = state.liveMeta.get(sid) || {
         wasAway: true,
@@ -2262,7 +2322,7 @@
       prev.wasAway = true;
       prev.lastSeenAt = lastSeenAt;
       state.liveMeta.set(sid, prev);
-      state.offlineMap.set(sid, {
+      nextOffline.set(sid, {
         ...o,
         lastSeenAt,
         away: true,
@@ -2272,9 +2332,16 @@
       });
     }
 
+    // Prune stale liveMeta entries no longer reported by server
+    const aliveIds = new Set([...nextOnline.map((x) => x.sid), ...nextOffline.keys()]);
+    for (const k of state.liveMeta.keys()) {
+      if (!aliveIds.has(k)) state.liveMeta.delete(k);
+    }
+
+    state.offlineMap = nextOffline;
     nextOnline.sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
     state.online = nextOnline;
-    state.offline = [...state.offlineMap.values()].sort(
+    state.offline = [...nextOffline.values()].sort(
       (a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0)
     );
     renderLiveBanner();
@@ -2356,8 +2423,18 @@
     if (!liveList.length && !offlineList.length) {
       strip.classList.remove('visible');
       strip.innerHTML = '';
+      strip.dataset.sig = '';
       return;
     }
+
+    const sig = [
+      ...liveList.map((u) => `L:${u.sid}:${u.away ? 1 : 0}:${u.stale ? 1 : 0}:${u.lastSection || ''}:${u.awayStart || 0}`),
+      ...offlineList.map((u) => `O:${u.sid}:${u.lastSection || ''}:${u.awayStart || 0}`),
+    ].join('|');
+    if (strip.dataset.sig === sig) {
+      return;
+    }
+    strip.dataset.sig = sig;
 
     strip.classList.add('visible');
     const parts = [];

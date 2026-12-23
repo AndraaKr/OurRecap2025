@@ -62,6 +62,8 @@ function sanitizeUiState(raw) {
   if (raw.ld !== undefined) out.ld = Math.round(clamp(raw.ld, 0, 1));
   if (raw.ov !== undefined) out.ov = Math.round(clamp(raw.ov, 0, 2));
   if (raw.mc !== undefined) out.mc = Math.round(clamp(raw.mc, 0, 2));
+  if (raw.pl !== undefined) out.pl = Math.round(clamp(raw.pl, 0, 1));
+  if (raw.mt !== undefined) out.mt = cleanStr(String(raw.mt || ''), 20);
   if (raw.md !== undefined) out.md = Math.round(clamp(raw.md, 0, 1));
   if (raw.ms !== undefined) out.ms = Math.round(clamp(raw.ms, 0, 10000));
   if (raw.lt !== undefined) out.lt = Math.round(clamp(raw.lt, 0, 2));
@@ -277,6 +279,11 @@ async function processTelemetry({
     events.length > 0 &&
     events.every((e) => e.event === 'awayStart' || e.event === 'awayTick' || e.event === 'awayEnd') &&
     !batch;
+  const isLeaveOnly =
+    events.length > 0 &&
+    events.every((e) => e.event === 'leave' || e.event === 'awayEnd') &&
+    events.some((e) => e.event === 'leave') &&
+    !batch;
 
   let visitNum = existing?.visitNum || 1;
   if (isNewSession) {
@@ -451,7 +458,16 @@ async function processTelemetry({
       continue;
     }
 
+    if (ev.event === 'leave') {
+      sess.away = false;
+      sess.awayStart = 0;
+      sess.closed = true;
+      sess.closedAt = now;
+      continue;
+    }
+
     if (ev.event === 'awayStart') {
+      sess.closed = false;
       sess.away = true;
       sess.awayStart = now;
       if (ev.section) sess.lastSection = cleanSection(ev.section);
@@ -459,6 +475,7 @@ async function processTelemetry({
     }
 
     if (ev.event === 'awayTick') {
+      sess.closed = false;
       sess.away = true;
       if (sess.awayTicks.length < 600) {
         sess.awayTicks.push({
@@ -755,17 +772,25 @@ async function processTelemetry({
     sess.geoSource = 'ip';
   }
 
+  if (!isLeaveOnly && (batch || events.some((e) => e.event !== 'leave' && e.event !== 'awayEnd'))) {
+    sess.closed = false;
+  }
+
   sess.viewedSections = [...viewedSet];
   sess.engagementScore = computeEngagementScore(sess);
 
   await redis.set(sessKey, JSON.stringify(sess), { ex: 2592000 });
 
-  if (isNewSession) {
+  if (isNewSession && !isLeaveOnly) {
     await redis.lpush('visits', sid);
     await redis.ltrim('visits', 0, 9999);
   }
 
-  await redis.zadd('live:z', { score: now, member: sid });
+  if (isLeaveOnly) {
+    await redis.zrem('live:z', sid);
+  } else {
+    await redis.zadd('live:z', { score: now, member: sid });
+  }
   await redis.zremrangebyscore('live:z', 0, now - 600000);
 
   if (isNewSession && hasOpen) {
