@@ -410,14 +410,50 @@
     </div>
   </div>
 
-  <!-- Floating Music Control -->
-  <button id="music-control" class="music-control" type="button" aria-label="Toggle Musik">
-    <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="music-label">Playing</span>
-  </button>
+  <!-- Floating Music Control + Playlist Trigger & Popup -->
+  <div id="music-hud-wrap" class="music-hud-wrap">
+    <div class="music-pill-group" id="music-pill-group">
+      <button id="music-control" class="music-control" type="button" aria-label="Toggle Musik">
+        <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="music-label">Playing</span>
+      </button>
+      <button id="music-list-btn" class="music-list-btn" type="button" aria-label="Buka daftar lagu" aria-expanded="false" aria-controls="music-popup" title="Daftar Lagu">
+        <span aria-hidden="true">♫</span>
+      </button>
+    </div>
 
-  <!-- Background Music Audio (Local Preloaded File for Instant Playback) -->
-  <audio id="bgMusic" loop preload="auto">
+    <div id="music-popup" class="music-popup" role="dialog" aria-label="Daftar lagu" aria-hidden="true">
+      <div class="mp-head">
+        <span class="mp-kicker">PLAYLIST · LATAR MUSIK</span>
+        <button type="button" id="mp-close-btn" class="mp-close-btn" aria-label="Tutup playlist">&times;</button>
+      </div>
+      <div class="mp-now">
+        <div class="mp-now-meta">
+          <div id="mp-now-title" class="mp-now-title">—</div>
+          <div id="mp-now-artist" class="mp-now-artist">—</div>
+        </div>
+        <div class="mp-progress-wrap">
+          <div id="mp-progress-bar" class="mp-progress-bar" role="slider" aria-label="Progres lagu" tabindex="0">
+            <div id="mp-progress-fill" class="mp-progress-fill"></div>
+          </div>
+          <div class="mp-time-row">
+            <span id="mp-time-cur">0:00</span>
+            <span id="mp-time-dur">0:00</span>
+          </div>
+        </div>
+        <div class="mp-controls">
+          <button type="button" id="mp-prev-btn" class="mp-ctrl-btn" aria-label="Lagu sebelumnya" title="Sebelumnya">⏮</button>
+          <button type="button" id="mp-toggle-btn" class="mp-ctrl-btn mp-ctrl-main" aria-label="Putar atau jeda" title="Putar / Jeda">⏸</button>
+          <button type="button" id="mp-next-btn" class="mp-ctrl-btn" aria-label="Lagu berikutnya" title="Berikutnya">⏭</button>
+        </div>
+      </div>
+      <ul id="mp-track-list" class="mp-track-list"></ul>
+      <p id="mp-scene-note" class="mp-scene-note" hidden>Sedang memutar musik khusus bab ini. Klik lagu di atas untuk beralih ke playlist.</p>
+    </div>
+  </div>
+
+  <!-- Background Music Audio (Multi-Track Playlist Managed by script.js) -->
+  <audio id="bgMusic" preload="auto">
     <source src="assets/audio/default.m4a" type="audio/mp4" />
   </audio>
 
@@ -509,7 +545,7 @@
           </div>
 
           <div class="sketch-frame-box">
-            <img src="assets/ejji1.jpg" alt="Kenangan 2025" class="vellum-photo" onclick="openFull(this.src)" />
+            <img src="assets/ejji1.jpg" alt="Kenangan 2025" class="vellum-photo" onclick="openFull(this.src, 'Kenangan 2025')" />
             <svg class="cross-frame red" viewBox="0 0 320 380" preserveAspectRatio="none" aria-hidden="true">
               <path class="draw-path" data-draw="vellum-frame" d="M26,4 V376 M4,28 H316 M294,4 V376 M4,352 H316" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
             </svg>
@@ -846,12 +882,28 @@
 
   </main>
 
-  <!-- Fullscreen Media Lightbox + Download -->
+  <!-- Fullscreen Media Lightbox + Zoom + Download -->
   <div id="fullView" class="full-view" aria-hidden="true">
     <button type="button" class="close-full" id="closeFullBtn" aria-label="Tutup">&times;</button>
-    <img id="imgFull" src="" alt="Preview Foto" />
+    <div class="full-img-stage" id="fullImgStage">
+      <img id="imgFull" src="" alt="Preview Foto" draggable="false" />
+    </div>
     <p id="captionFull" class="full-caption"></p>
-    <a id="downloadBtn" href="" download class="download-btn">Download Foto ⬇️</a>
+    <div class="full-toolbar">
+      <div class="full-zoom-controls" role="group" aria-label="Kontrol zoom foto">
+        <button type="button" id="zoomOutBtn" class="zoom-btn" aria-label="Perkecil">&minus;</button>
+        <button type="button" id="zoomResetBtn" class="zoom-btn zoom-readout" aria-label="Reset zoom">100%</button>
+        <button type="button" id="zoomInBtn" class="zoom-btn" aria-label="Perbesar">+</button>
+      </div>
+      <a id="downloadBtn" href="" download class="download-btn">Download Foto ⬇️</a>
+    </div>
+  </div>
+
+  <!-- Fullscreen Video Stage (Escapes card transforms & locks active slide) -->
+  <div id="videoFullView" class="video-full-view" aria-hidden="true">
+    <button type="button" class="close-full close-video-full" id="closeVideoFullBtn" aria-label="Keluar layar penuh">&times;</button>
+    <div class="video-full-stage" id="videoFullStage"></div>
+    <p id="videoFullCaption" class="full-caption video-full-caption"></p>
   </div>
 
   <!-- Soft Paper Fade Veil when transitioning into halaman-terakhir.html -->

@@ -405,9 +405,9 @@
       var sy = getDocScroll10k();
 
       if (isBookPage) {
-        var coverEl = d.getElementById('view-cover');
-        var readerEl = d.getElementById('view-reader');
-        var closingEl = d.getElementById('view-closing');
+        var coverEl = d.getElementById('cover-view') || d.getElementById('view-cover');
+        var readerEl = d.getElementById('reader-view') || d.getElementById('view-reader');
+        var closingEl = d.getElementById('closing-view') || d.getElementById('view-closing');
         var bk = 'cover';
         if (closingEl && !closingEl.classList.contains('hidden')) {
           bk = 'closing';
@@ -423,9 +423,13 @@
         var pm = d.getElementById('photo-modal');
         var pmImg = d.getElementById('photo-modal-img');
         var bFv = '';
+        var bIz = '';
         if (pm && !pm.classList.contains('hidden') && pmImg) {
           var pSrc = pmImg.getAttribute('src') || pmImg.src || '';
           if (pSrc) bFv = toRelAsset(pSrc);
+          if (pmImg.dataset && pmImg.dataset.zs) {
+            bIz = pmImg.dataset.zs + ',' + (pmImg.dataset.zx || '0') + ',' + (pmImg.dataset.zy || '0');
+          }
         }
 
         return {
@@ -435,6 +439,7 @@
           bk: bk,
           bt: d.documentElement && d.documentElement.classList.contains('dark') ? 1 : 0,
           fv: bFv,
+          iz: bIz,
           vw: w.innerWidth || 0,
           vh: w.innerHeight || 0,
         };
@@ -470,9 +475,13 @@
       var fvEl = d.getElementById('fullView');
       var imgFull = d.getElementById('imgFull');
       var fv = '';
+      var iz = '';
       if (fvEl && fvEl.classList.contains('open') && imgFull) {
         var rawSrc = imgFull.getAttribute('src') || imgFull.src || '';
         if (rawSrc) fv = toRelAsset(rawSrc);
+        if (imgFull.dataset && imgFull.dataset.zs) {
+          iz = imgFull.dataset.zs + ',' + (imgFull.dataset.zx || '0') + ',' + (imgFull.dataset.zy || '0');
+        }
       }
 
       return {
@@ -485,6 +494,7 @@
         lt: lt,
         ls: ls,
         fv: fv,
+        iz: iz,
         vd: activeVideoStr,
         vw: w.innerWidth || 0,
         vh: w.innerHeight || 0,
@@ -943,8 +953,18 @@
                 try {
                   var src = toRelAsset(vEl.getAttribute('src') || vEl.currentSrc || '');
                   if (!src) return;
+                  var isFs =
+                    (vEl.dataset && vEl.dataset.fsActive === '1') ||
+                    d.fullscreenElement === vEl ||
+                    d.webkitFullscreenElement === vEl;
                   activeVideoStr =
-                    src + '|' + (vEl.paused ? '0' : '1') + '|' + (vEl.currentTime || 0).toFixed(2);
+                    src +
+                    '|' +
+                    (vEl.paused ? '0' : '1') +
+                    '|' +
+                    (vEl.currentTime || 0).toFixed(2) +
+                    '|' +
+                    (isFs ? '1' : '0');
                   pushReplayState(false);
                 } catch (_) {}
               };
@@ -952,12 +972,31 @@
               vEl.addEventListener('pause', syncVid);
               vEl.addEventListener('seeked', syncVid);
               vEl.addEventListener('ended', syncVid);
+              vEl.addEventListener('webkitbeginfullscreen', syncVid);
+              vEl.addEventListener('webkitendfullscreen', syncVid);
             })(vid);
           }
         } catch (_) {}
       }
       bindVideos();
       setTimeout(bindVideos, 800);
+      d.addEventListener('fullscreenchange', function () {
+        try {
+          var vids = d.querySelectorAll('video');
+          for (var fi = 0; fi < vids.length; fi++) {
+            var vv = vids[fi];
+            if (!vv.paused || (vv.dataset && vv.dataset.fsActive === '1')) {
+              var s = toRelAsset(vv.getAttribute('src') || vv.currentSrc || '');
+              if (s) {
+                var fsNow = (vv.dataset && vv.dataset.fsActive === '1') || d.fullscreenElement === vv || d.webkitFullscreenElement === vv;
+                activeVideoStr = s + '|' + (vv.paused ? '0' : '1') + '|' + (vv.currentTime || 0).toFixed(2) + '|' + (fsNow ? '1' : '0');
+                pushReplayState(false);
+              }
+              break;
+            }
+          }
+        } catch (_) {}
+      });
 
       try {
         var paper = d.getElementById('full-letter-paper');
@@ -986,12 +1025,13 @@
             'music-control',
             'fullView',
             'imgFull',
+            'videoFullView',
             'full-letter-paper',
             'letter-flipper',
             'letter-flip-hint',
-            'view-cover',
-            'view-reader',
-            'view-closing',
+            'cover-view',
+            'reader-view',
+            'closing-view',
             'photo-modal',
             'photo-modal-img',
             'toc-modal',
@@ -1001,7 +1041,7 @@
             if (node) {
               mo.observe(node, {
                 attributes: true,
-                attributeFilter: ['style', 'class', 'src', 'aria-hidden'],
+                attributeFilter: ['style', 'class', 'src', 'aria-hidden', 'data-zs', 'data-zx', 'data-zy', 'data-fs-active'],
               });
             }
           }

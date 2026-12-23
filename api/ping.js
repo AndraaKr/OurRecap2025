@@ -67,6 +67,7 @@ function sanitizeUiState(raw) {
   if (raw.lt !== undefined) out.lt = Math.round(clamp(raw.lt, 0, 2));
   if (raw.ls !== undefined) out.ls = Math.round(clamp(raw.ls, 0, 10000));
   if (raw.fv !== undefined) out.fv = cleanStr(String(raw.fv || ''), 160);
+  if (raw.iz !== undefined) out.iz = cleanStr(String(raw.iz || ''), 48);
   if (raw.vd !== undefined) out.vd = cleanStr(String(raw.vd || ''), 180);
   if (raw.bk !== undefined) out.bk = cleanStr(String(raw.bk || ''), 24);
   if (raw.bt !== undefined) out.bt = Math.round(clamp(raw.bt, 0, 1));

@@ -842,10 +842,10 @@
         }
         const bk = String(ui.bk || 'cover');
         if (bk === 'cover' && typeof win.showCover === 'function') {
-          const cov = doc.getElementById('view-cover');
+          const cov = doc.getElementById('cover-view') || doc.getElementById('view-cover');
           if (cov && cov.classList.contains('hidden')) win.showCover();
         } else if (bk === 'closing' && typeof win.showClosing === 'function') {
-          const cls = doc.getElementById('view-closing');
+          const cls = doc.getElementById('closing-view') || doc.getElementById('view-closing');
           if (cls && cls.classList.contains('hidden')) win.showClosing();
         } else if (bk.startsWith('ch') && typeof win.openChapter === 'function') {
           const chIdx = Math.max(0, Math.min(6, (parseInt(bk.slice(2), 10) || 1) - 1));
@@ -857,15 +857,25 @@
 
         const pm = doc.getElementById('photo-modal');
         const pmImg = doc.getElementById('photo-modal-img');
+        const pmReadout = doc.getElementById('photo-zoom-readout');
         if (pm && pmImg) {
-          const fvSrc = String(ui.fv || '').trim();
+          const fvRaw = String(ui.fv || '').trim();
+          const fvSrc = fvRaw && !fvRaw.startsWith('/') && !/^https?:/i.test(fvRaw) ? `/${fvRaw}` : fvRaw;
           if (fvSrc) {
             if (pmImg.getAttribute('src') !== fvSrc) pmImg.setAttribute('src', fvSrc);
             pm.classList.remove('hidden');
             pm.classList.add('flex');
+            const [zsRaw, zxRaw, zyRaw] = String(ui.iz || '1,0,0').split(',');
+            const zs = Math.max(1, Math.min(4, Number.parseFloat(zsRaw) || 1));
+            const zx = Number.parseFloat(zxRaw) || 0;
+            const zy = Number.parseFloat(zyRaw) || 0;
+            pmImg.style.transform = `translate3d(${zx.toFixed(1)}px, ${zy.toFixed(1)}px, 0) scale(${zs.toFixed(3)})`;
+            if (pmReadout) pmReadout.textContent = `${Math.round(zs * 100)}%`;
           } else {
             pm.classList.remove('flex');
             pm.classList.add('hidden');
+            pmImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            if (pmReadout) pmReadout.textContent = '100%';
           }
         }
 
@@ -939,25 +949,37 @@
         }
       }
 
-      // Lightbox photo (#fullView.open)
+      // Lightbox photo (#fullView.open) + internal zoom/pan sync
       const fvEl = doc.getElementById('fullView');
       const imgFull = doc.getElementById('imgFull');
       const dlBtn = doc.getElementById('downloadBtn');
+      const zReadout = doc.getElementById('zoomResetBtn');
       if (fvEl && imgFull) {
-        const fvSrc = String(ui.fv || '').trim();
+        const fvRaw = String(ui.fv || '').trim();
+        const fvSrc = fvRaw && !fvRaw.startsWith('/') && !/^https?:/i.test(fvRaw) ? `/${fvRaw}` : fvRaw;
         if (fvSrc) {
           if (imgFull.getAttribute('src') !== fvSrc) imgFull.setAttribute('src', fvSrc);
           if (dlBtn && dlBtn.getAttribute('href') !== fvSrc) dlBtn.setAttribute('href', fvSrc);
           fvEl.classList.add('open');
           fvEl.setAttribute('aria-hidden', 'false');
+          const [zsRaw, zxRaw, zyRaw] = String(ui.iz || '1,0,0').split(',');
+          const zs = Math.max(1, Math.min(4, Number.parseFloat(zsRaw) || 1));
+          const zx = Number.parseFloat(zxRaw) || 0;
+          const zy = Number.parseFloat(zyRaw) || 0;
+          imgFull.style.transform = `translate3d(${zx.toFixed(1)}px, ${zy.toFixed(1)}px, 0) scale(${zs.toFixed(3)})`;
+          if (zReadout) zReadout.textContent = `${Math.round(zs * 100)}%`;
         } else {
           fvEl.classList.remove('open');
           fvEl.setAttribute('aria-hidden', 'true');
+          imgFull.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          if (zReadout) zReadout.textContent = '100%';
         }
       }
 
-      // Active video playback sync
+      // Active video playback + fullscreen overlay sync
       const vdStr = String(ui.vd || '').trim();
+      const vfsView = doc.getElementById('videoFullView');
+      const vfsStage = doc.getElementById('videoFullStage');
       const videos = doc.querySelectorAll('video');
       if (!vdStr) {
         videos.forEach((v) => {
@@ -965,15 +987,23 @@
             if (!v.paused) v.pause();
           } catch (_) {}
         });
+        if (vfsView && vfsView.classList.contains('open')) {
+          vfsView.classList.remove('open');
+          vfsView.setAttribute('aria-hidden', 'true');
+          if (vfsStage) vfsStage.innerHTML = '';
+        }
       } else {
-        const [vSrc, vPlayFlag, vTimeRaw] = vdStr.split('|');
+        const [vSrc, vPlayFlag, vTimeRaw, vFsFlag] = vdStr.split('|');
         const wantPlay = vPlayFlag === '1' && Boolean(isPlaying);
         const wantTime = Number.parseFloat(vTimeRaw) || 0;
+        const wantFs = vFsFlag === '1';
+        let matchedVid = null;
         videos.forEach((v) => {
           try {
             v.muted = true;
             const rawAttr = (v.getAttribute('src') || '').replace(/^\/+/, '');
             if (rawAttr && rawAttr === vSrc) {
+              matchedVid = v;
               if (Number.isFinite(wantTime) && Math.abs((v.currentTime || 0) - wantTime) > 0.75) {
                 v.currentTime = wantTime;
               }
@@ -982,11 +1012,39 @@
               } else if (!wantPlay && !v.paused) {
                 v.pause();
               }
-            } else if (!v.paused) {
+            } else if (!v.paused && !(vfsStage && vfsStage.contains(v))) {
               v.pause();
             }
           } catch (_) {}
         });
+        if (vfsView && vfsStage) {
+          if (wantFs && matchedVid) {
+            const wantSrcAbs = vSrc.startsWith('/') ? vSrc : `/${vSrc}`;
+            let mirror = vfsStage.querySelector('video');
+            if (!mirror || mirror.getAttribute('src') !== wantSrcAbs) {
+              vfsStage.innerHTML = '';
+              mirror = doc.createElement('video');
+              mirror.setAttribute('src', wantSrcAbs);
+              mirror.muted = true;
+              mirror.playsInline = true;
+              mirror.controls = true;
+              mirror.style.maxWidth = '100%';
+              mirror.style.maxHeight = '100%';
+              vfsStage.appendChild(mirror);
+            }
+            if (Number.isFinite(wantTime) && Math.abs((mirror.currentTime || 0) - wantTime) > 0.75) {
+              mirror.currentTime = wantTime;
+            }
+            if (wantPlay && mirror.paused) mirror.play().catch(() => {});
+            else if (!wantPlay && !mirror.paused) mirror.pause();
+            vfsView.classList.add('open');
+            vfsView.setAttribute('aria-hidden', 'false');
+          } else if (vfsView.classList.contains('open')) {
+            vfsView.classList.remove('open');
+            vfsView.setAttribute('aria-hidden', 'true');
+            vfsStage.innerHTML = '';
+          }
+        }
       }
     } catch (_) {}
   }
@@ -1249,6 +1307,7 @@
       lt: 0,
       ls: 0,
       fv: '',
+      iz: '',
       vd: '',
       bk: 'cover',
       bt: 0,
@@ -1484,6 +1543,7 @@
         if (st.lt !== undefined) ui.lt = Number(st.lt) || 0;
         if (st.ls !== undefined) ui.ls = Number(st.ls) || 0;
         if (st.fv !== undefined) ui.fv = String(st.fv || '');
+        if (st.iz !== undefined) ui.iz = String(st.iz || '');
         if (st.vd !== undefined) ui.vd = String(st.vd || '');
         if (st.bk !== undefined) ui.bk = String(st.bk || 'cover');
         if (st.bt !== undefined) ui.bt = Number(st.bt) || 0;
@@ -1791,17 +1851,21 @@
 
     const slideIds = Object.keys(SLIDE_META);
     const secId = cur.ui.sec || slideIds[cur.ui.mi] || 'scene-cover';
+    const vdParts = cur.ui.vd ? cur.ui.vd.split('|') : [];
+    const imgZ = cur.ui.iz ? Number.parseFloat(cur.ui.iz.split(',')[0]) || 1 : 1;
     const extraState = cur.ui.pg === 'book'
-      ? ` · 📖 ${cur.ui.bk || 'Buku'}`
+      ? ` · 📖 ${cur.ui.bk || 'Buku'}${cur.ui.fv ? ` · 🖼${imgZ > 1.04 ? ` ${imgZ.toFixed(1)}×` : ' Foto'}` : ''}`
       : cur.ui.fv
-        ? ' · 🖼 Foto'
+        ? ` · 🖼 Foto${imgZ > 1.04 ? ` (${imgZ.toFixed(1)}×)` : ''}`
         : cur.ui.lt === 2
           ? ' · 💌 Balik Surat'
           : cur.ui.lt === 1 || cur.ui.md === 1
             ? ' · ✉️ Surat'
-            : cur.ui.vd && cur.ui.vd.split('|')[1] === '1'
-              ? ' · ▶ Video'
-              : '';
+            : vdParts[3] === '1'
+              ? ' · ⛶ Video FS'
+              : vdParts[1] === '1'
+                ? ' · ▶ Video'
+                : '';
     document.getElementById('rp-sec-badge').textContent = `Bab: #${secId}${extraState}`;
 
     driveIframeToFullState(ifr, cur.ui, liveZoom, rp.stageScale, rp.playing ? 220 : 0, rp.playing);

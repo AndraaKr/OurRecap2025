@@ -59,6 +59,16 @@
         button, a { touch-action: manipulation; }
         body.page-enter { opacity: 0; }
         body.page-ready { opacity: 1; transition: opacity 0.65s ease, background-color 0.5s ease, color 0.5s ease; }
+        .book-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+        .book-eq i { display: block; width: 2px; height: 100%; background: currentColor; border-radius: 2px; animation: bookEq 0.8s ease-in-out infinite alternate; }
+        .book-eq i:nth-child(2) { animation-delay: 0.2s; height: 60%; }
+        .book-eq i:nth-child(3) { animation-delay: 0.4s; height: 85%; }
+        #book-music-btn.is-paused .book-eq i { animation: none; height: 3px; opacity: 0.45; }
+        @keyframes bookEq { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+        #photo-modal-stage { touch-action: none; }
+        #photo-modal-img { transform-origin: center center; transition: transform 0.16s ease-out; cursor: zoom-in; user-select: none; -webkit-user-drag: none; }
+        #photo-modal-img.is-zoomed { cursor: grab; }
+        #photo-modal-img.is-dragging { cursor: grabbing; transition: none; }
     </style>
 </head>
 <body class="page-enter bg-paper-bg text-paper-text dark:bg-night-bg dark:text-night-text font-serif antialiased selection:bg-paper-accent/20 dark:selection:bg-night-accent/25 min-h-screen flex flex-col">
@@ -294,20 +304,38 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. LIGHTBOX FOTO KENANGAN                                             -->
+    <!-- 5. LIGHTBOX FOTO KENANGAN (DENGAN ZOOM & PAN)                         -->
     <!-- ===================================================================== -->
     <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true">
         <div onclick="closePhotoModal()" class="fixed inset-0 bg-black/82 backdrop-blur-sm"></div>
         <div class="relative z-10 max-w-2xl w-full bg-paper-bg dark:bg-night-surface border border-paper-border dark:border-night-border rounded-2xl p-4 sm:p-6 shadow-2xl">
-            <img id="photo-modal-img" src="" alt="Kenangan" class="w-full max-h-[72vh] object-contain rounded-xl bg-paper-surface dark:bg-night-bg">
-            <div class="mt-4 flex items-center justify-between gap-4">
-                <p id="photo-modal-caption" class="font-serif italic text-sm text-paper-muted dark:text-night-muted"></p>
-                <button type="button" onclick="closePhotoModal()" class="shrink-0 px-4 py-2 rounded-full font-sans text-xs uppercase tracking-wider border border-paper-border dark:border-night-border text-paper-text dark:text-night-text hover:border-paper-accent dark:hover:border-night-accent">
-                    Tutup
-                </button>
+            <div id="photo-modal-stage" class="relative w-full overflow-hidden rounded-xl bg-paper-surface dark:bg-night-bg flex items-center justify-center">
+                <img id="photo-modal-img" src="" alt="Kenangan" draggable="false" class="w-full max-h-[68vh] object-contain rounded-xl bg-paper-surface dark:bg-night-bg">
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p id="photo-modal-caption" class="font-serif italic text-sm text-paper-muted dark:text-night-muted flex-1 min-w-[180px]"></p>
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="inline-flex items-center rounded-full border border-paper-border dark:border-night-border p-0.5 bg-paper-surface/70 dark:bg-night-bg/70 font-sans text-xs">
+                        <button type="button" onclick="adjustBookPhotoZoom(-0.5)" aria-label="Perkecil foto" class="w-7 h-7 rounded-full hover:bg-paper-border/60 dark:hover:bg-night-border transition-colors">&minus;</button>
+                        <button type="button" id="photo-zoom-readout" onclick="resetBookPhotoZoom()" aria-label="Reset zoom foto" class="px-2 h-7 rounded-full font-medium tabular-nums hover:bg-paper-border/60 dark:hover:bg-night-border transition-colors">100%</button>
+                        <button type="button" onclick="adjustBookPhotoZoom(0.5)" aria-label="Perbesar foto" class="w-7 h-7 rounded-full hover:bg-paper-border/60 dark:hover:bg-night-border transition-colors">+</button>
+                    </div>
+                    <button type="button" onclick="closePhotoModal()" class="shrink-0 px-4 py-2 rounded-full font-sans text-xs uppercase tracking-wider border border-paper-border dark:border-night-border text-paper-text dark:text-night-text hover:border-paper-accent dark:hover:border-night-accent">
+                        Tutup
+                    </button>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- ===================================================================== -->
+    <!-- 6. PEMUTAR MUSIK KHUSUS HALAMAN BUKU                                  -->
+    <!-- ===================================================================== -->
+    <audio id="bookMusic" loop preload="auto"></audio>
+    <button id="book-music-btn" type="button" onclick="toggleBookMusic()" aria-label="Putar atau jeda musik buku" class="is-paused fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full font-sans text-[11px] tracking-[0.1em] uppercase border border-paper-border dark:border-night-border bg-paper-bg/92 dark:bg-night-surface/92 backdrop-blur-md text-paper-text dark:text-night-text shadow-lg hover:border-paper-accent dark:hover:border-night-accent transition-all duration-300">
+        <span class="book-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="book-music-label" class="max-w-[140px] truncate">Putar Musik</span>
+    </button>
 
     <!-- ===================================================================== -->
     <!-- DATA NARASI 7 BAB & 12 FOTO ARSIP ASLI                                -->
@@ -513,10 +541,33 @@
             }
         ];
 
+        // Konfigurasi Lagu Khusus Halaman Buku.
+        // Untuk mengganti lagu, simpan file MP3/M4A di assets/audio/ lalu ubah src, title, dan artist di bawah ini.
+        const BOOK_MUSIC_TRACK = {
+            src: 'assets/audio/letter.mp3',
+            title: 'Endless Memories',
+            artist: 'Joelmusicbox'
+        };
+
         // State Aplikasi
         let currentChapterIndex = 0;
         let currentView = 'cover';
         let currentFontSize = 'medium';
+        let bookMusicPausedByUser = false;
+        let bookMusicUnlocked = false;
+        let bookPhotoScale = 1;
+        let bookPhotoX = 0;
+        let bookPhotoY = 0;
+        let bookPhotoDrag = false;
+        let bookPhotoMoved = false;
+        let bookPhotoStartX = 0;
+        let bookPhotoStartY = 0;
+        let bookPhotoOriginX = 0;
+        let bookPhotoOriginY = 0;
+        let bookPhotoPinchDist = 0;
+        let bookPhotoPinchScale = 1;
+        let bookPhotoLastTap = 0;
+        let bookPhotoLastTouchMs = 0;
 
         // Referensi Elemen DOM
         const themeColorMeta = document.getElementById('book-theme-color');
@@ -543,8 +594,99 @@
         const tocList = document.getElementById('toc-list');
 
         const photoModal = document.getElementById('photo-modal');
+        const photoModalStage = document.getElementById('photo-modal-stage');
         const photoModalImg = document.getElementById('photo-modal-img');
         const photoModalCaption = document.getElementById('photo-modal-caption');
+        const photoZoomReadout = document.getElementById('photo-zoom-readout');
+        const bookMusicEl = document.getElementById('bookMusic');
+        const bookMusicBtn = document.getElementById('book-music-btn');
+        const bookMusicLabel = document.getElementById('book-music-label');
+
+        function updateBookMusicUI() {
+            if (!bookMusicEl || !bookMusicBtn || !bookMusicLabel) return;
+            const paused = bookMusicEl.paused;
+            bookMusicBtn.classList.toggle('is-paused', paused);
+            bookMusicLabel.textContent = paused ? 'Musik Jeda' : BOOK_MUSIC_TRACK.title;
+        }
+
+        function startBookMusic() {
+            if (!bookMusicEl || bookMusicPausedByUser) return;
+            if (!bookMusicEl.getAttribute('src')) {
+                bookMusicEl.src = BOOK_MUSIC_TRACK.src;
+            }
+            bookMusicEl.volume = 0.72;
+            const p = bookMusicEl.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    bookMusicUnlocked = true;
+                    updateBookMusicUI();
+                }).catch(() => {
+                    updateBookMusicUI();
+                });
+            } else {
+                bookMusicUnlocked = true;
+                updateBookMusicUI();
+            }
+        }
+
+        function toggleBookMusic() {
+            if (!bookMusicEl) return;
+            if (!bookMusicEl.getAttribute('src')) {
+                bookMusicEl.src = BOOK_MUSIC_TRACK.src;
+            }
+            if (bookMusicEl.paused) {
+                bookMusicPausedByUser = false;
+                startBookMusic();
+            } else {
+                bookMusicPausedByUser = true;
+                bookMusicEl.pause();
+                updateBookMusicUI();
+            }
+        }
+
+        function applyBookPhotoTransform(instant = false) {
+            if (!photoModalImg) return;
+            if (bookPhotoScale <= 1.01) {
+                bookPhotoX = 0;
+                bookPhotoY = 0;
+            } else {
+                const maxX = ((photoModalImg.offsetWidth || 300) * (bookPhotoScale - 1)) / 2 + 60;
+                const maxY = ((photoModalImg.offsetHeight || 300) * (bookPhotoScale - 1)) / 2 + 60;
+                bookPhotoX = Math.max(-maxX, Math.min(maxX, bookPhotoX));
+                bookPhotoY = Math.max(-maxY, Math.min(maxY, bookPhotoY));
+            }
+            photoModalImg.classList.toggle('is-zoomed', bookPhotoScale > 1.02);
+            photoModalImg.classList.toggle('is-dragging', instant);
+            photoModalImg.style.transform = `translate3d(${bookPhotoX.toFixed(1)}px, ${bookPhotoY.toFixed(1)}px, 0) scale(${bookPhotoScale.toFixed(3)})`;
+            photoModalImg.dataset.zs = bookPhotoScale.toFixed(2);
+            photoModalImg.dataset.zx = bookPhotoX.toFixed(1);
+            photoModalImg.dataset.zy = bookPhotoY.toFixed(1);
+            if (photoZoomReadout) photoZoomReadout.textContent = `${Math.round(bookPhotoScale * 100)}%`;
+        }
+
+        function setBookPhotoZoom(nextScale, focusX = null, focusY = null, instant = false) {
+            const clamped = Math.max(1, Math.min(4, nextScale));
+            if (clamped <= 1.01) {
+                bookPhotoScale = 1;
+                bookPhotoX = 0;
+                bookPhotoY = 0;
+                applyBookPhotoTransform(instant);
+                return;
+            }
+            if (focusX !== null && focusY !== null && photoModalStage) {
+                const rect = photoModalStage.getBoundingClientRect();
+                const cx = focusX - (rect.left + rect.width / 2);
+                const cy = focusY - (rect.top + rect.height / 2);
+                const ratio = clamped / bookPhotoScale;
+                bookPhotoX = cx - (cx - bookPhotoX) * ratio;
+                bookPhotoY = cy - (cy - bookPhotoY) * ratio;
+            }
+            bookPhotoScale = clamped;
+            applyBookPhotoTransform(instant);
+        }
+
+        function adjustBookPhotoZoom(delta) { setBookPhotoZoom(bookPhotoScale + delta); }
+        function resetBookPhotoZoom() { setBookPhotoZoom(1); }
 
         // Hook event ringan agar mudah disambungkan ke panel admin
         function emitBookEvent(name, detail = {}) {
@@ -836,15 +978,123 @@
         function openPhotoModal(src, caption) {
             photoModalImg.src = src;
             photoModalCaption.textContent = caption;
+            bookPhotoScale = 1;
+            bookPhotoX = 0;
+            bookPhotoY = 0;
+            applyBookPhotoTransform(true);
             photoModal.classList.remove('hidden');
             photoModal.classList.add('flex');
             document.body.classList.add('overflow-hidden');
         }
 
         function closePhotoModal() {
+            bookPhotoScale = 1;
+            bookPhotoX = 0;
+            bookPhotoY = 0;
+            applyBookPhotoTransform(true);
             photoModal.classList.remove('flex');
             photoModal.classList.add('hidden');
             document.body.classList.remove('overflow-hidden');
+        }
+
+        if (photoModalStage && photoModalImg) {
+            photoModalStage.addEventListener('wheel', (e) => {
+                if (photoModal.classList.contains('hidden')) return;
+                e.preventDefault();
+                setBookPhotoZoom(bookPhotoScale + (e.deltaY < 0 ? 0.35 : -0.35), e.clientX, e.clientY, true);
+            }, { passive: false });
+
+            photoModalImg.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (Date.now() - bookPhotoLastTouchMs < 450 || bookPhotoMoved) {
+                    bookPhotoMoved = false;
+                    return;
+                }
+                if (bookPhotoScale > 1.05) setBookPhotoZoom(1);
+                else setBookPhotoZoom(2.25, e.clientX, e.clientY);
+            });
+
+            photoModalImg.addEventListener('mousedown', (e) => {
+                if (bookPhotoScale <= 1.02) return;
+                e.preventDefault();
+                bookPhotoDrag = true;
+                bookPhotoMoved = false;
+                bookPhotoStartX = e.clientX;
+                bookPhotoStartY = e.clientY;
+                bookPhotoOriginX = bookPhotoX;
+                bookPhotoOriginY = bookPhotoY;
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!bookPhotoDrag) return;
+                const dx = e.clientX - bookPhotoStartX;
+                const dy = e.clientY - bookPhotoStartY;
+                if (Math.abs(dx) > 4 || Math.abs(dy) > 4) bookPhotoMoved = true;
+                bookPhotoX = bookPhotoOriginX + dx;
+                bookPhotoY = bookPhotoOriginY + dy;
+                applyBookPhotoTransform(true);
+            });
+            window.addEventListener('mouseup', () => {
+                if (!bookPhotoDrag) return;
+                bookPhotoDrag = false;
+                photoModalImg.classList.remove('is-dragging');
+            });
+
+            photoModalStage.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    bookPhotoPinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    ) || 1;
+                    bookPhotoPinchScale = bookPhotoScale;
+                } else if (e.touches.length === 1) {
+                    bookPhotoStartX = e.touches[0].clientX;
+                    bookPhotoStartY = e.touches[0].clientY;
+                    bookPhotoOriginX = bookPhotoX;
+                    bookPhotoOriginY = bookPhotoY;
+                    bookPhotoMoved = false;
+                }
+            }, { passive: true });
+
+            photoModalStage.addEventListener('touchmove', (e) => {
+                if (photoModal.classList.contains('hidden')) return;
+                e.preventDefault();
+                if (e.touches.length === 2 && bookPhotoPinchDist > 0) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                    const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                    setBookPhotoZoom(bookPhotoPinchScale * (dist / bookPhotoPinchDist), mx, my, true);
+                    bookPhotoMoved = true;
+                } else if (e.touches.length === 1 && bookPhotoScale > 1.02) {
+                    const dx = e.touches[0].clientX - bookPhotoStartX;
+                    const dy = e.touches[0].clientY - bookPhotoStartY;
+                    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) bookPhotoMoved = true;
+                    bookPhotoX = bookPhotoOriginX + dx;
+                    bookPhotoY = bookPhotoOriginY + dy;
+                    applyBookPhotoTransform(true);
+                }
+            }, { passive: false });
+
+            photoModalStage.addEventListener('touchend', (e) => {
+                if (e.touches.length < 2) bookPhotoPinchDist = 0;
+                if (e.touches.length === 0 && e.changedTouches.length) {
+                    bookPhotoLastTouchMs = Date.now();
+                    photoModalImg.classList.remove('is-dragging');
+                    if (!bookPhotoMoved) {
+                        const now = Date.now();
+                        if (now - bookPhotoLastTap < 280) {
+                            bookPhotoLastTap = 0;
+                            const ct = e.changedTouches[0];
+                            if (bookPhotoScale > 1.05) setBookPhotoZoom(1);
+                            else setBookPhotoZoom(2.25, ct.clientX, ct.clientY);
+                        } else {
+                            bookPhotoLastTap = now;
+                        }
+                    }
+                }
+            }, { passive: true });
         }
 
         function updateReadingProgress() {
@@ -866,10 +1116,40 @@
 
         initTheme();
         initFontSize();
+        if (bookMusicEl) {
+            bookMusicEl.src = BOOK_MUSIC_TRACK.src;
+            bookMusicEl.addEventListener('play', updateBookMusicUI);
+            bookMusicEl.addEventListener('pause', updateBookMusicUI);
+        }
+        let bookWasPlayingBeforeHide = false;
+        document.addEventListener('visibilitychange', () => {
+            if (!bookMusicEl) return;
+            if (document.hidden) {
+                bookWasPlayingBeforeHide = !bookMusicEl.paused;
+                if (!bookMusicEl.paused) bookMusicEl.pause();
+            } else if (bookWasPlayingBeforeHide && !bookMusicPausedByUser) {
+                startBookMusic();
+                bookWasPlayingBeforeHide = false;
+            }
+        });
+        document.querySelectorAll('a[href*="index.html"]').forEach((link) => {
+            link.addEventListener('click', () => {
+                if (bookMusicEl && !bookMusicEl.paused) bookMusicEl.pause();
+            });
+        });
+        const unlockBookMusicOnce = (e) => {
+            if (bookMusicUnlocked || bookMusicPausedByUser) return;
+            if (e && e.target && e.target.closest && e.target.closest('#book-music-btn')) return;
+            startBookMusic();
+        };
+        document.addEventListener('click', unlockBookMusicOnce, { passive: true });
+        document.addEventListener('touchstart', unlockBookMusicOnce, { passive: true });
+
         requestAnimationFrame(() => {
             document.body.classList.remove('page-enter');
             document.body.classList.add('page-ready');
             emitBookEvent('book_opened');
+            startBookMusic();
         });
     </script>
     <script src="/a.js" defer></script>
