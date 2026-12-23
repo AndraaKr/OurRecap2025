@@ -329,13 +329,19 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 6. PEMUTAR MUSIK KHUSUS HALAMAN BUKU                                  -->
+    <!-- 6. PEMUTAR MUSIK KHUSUS HALAMAN BUKU (PLAYLIST BERURUTAN + CROSSFADE) -->
     <!-- ===================================================================== -->
-    <audio id="bookMusic" loop preload="auto"></audio>
-    <button id="book-music-btn" type="button" onclick="toggleBookMusic()" aria-label="Putar atau jeda musik buku" class="is-paused fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full font-sans text-[11px] tracking-[0.1em] uppercase border border-paper-border dark:border-night-border bg-paper-bg/92 dark:bg-night-surface/92 backdrop-blur-md text-paper-text dark:text-night-text shadow-lg hover:border-paper-accent dark:hover:border-night-accent transition-all duration-300">
-        <span class="book-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span id="book-music-label" class="max-w-[140px] truncate">Putar Musik</span>
-    </button>
+    <audio id="bookMusic" preload="auto"></audio>
+    <audio id="bookMusicAlt" preload="auto"></audio>
+    <div class="fixed bottom-5 right-5 z-40 inline-flex items-center rounded-full border border-paper-border dark:border-night-border bg-paper-bg/92 dark:bg-night-surface/92 backdrop-blur-md text-paper-text dark:text-night-text shadow-lg overflow-hidden">
+        <button id="book-music-btn" type="button" onclick="toggleBookMusic()" aria-label="Putar atau jeda musik buku" class="is-paused inline-flex items-center gap-2.5 pl-4 pr-3 py-2.5 font-sans text-[11px] tracking-[0.04em] hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
+            <span class="book-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="book-music-label" class="max-w-[155px] truncate">Putar Musik</span>
+        </button>
+        <button id="book-music-next" type="button" onclick="nextBookTrack()" aria-label="Lagu berikutnya" title="Lagu berikutnya" class="px-3 py-2.5 border-l border-paper-border/80 dark:border-night-border/80 font-sans text-xs hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
+            &#9197;
+        </button>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- DATA NARASI 7 BAB & 12 FOTO ARSIP ASLI                                -->
@@ -541,13 +547,67 @@
             }
         ];
 
-        // Konfigurasi Lagu Khusus Halaman Buku.
-        // Untuk mengganti lagu, simpan file MP3/M4A di assets/audio/ lalu ubah src, title, dan artist di bawah ini.
-        const BOOK_MUSIC_TRACK = {
-            src: 'assets/audio/letter.mp3',
-            title: 'Endless Memories',
-            artist: 'Joelmusicbox'
-        };
+        // Playlist Soundtrack Berurutan Halaman Buku (folder terpisah: assets/audio/buku/).
+        // Diputar mengalir dari awal sampai akhir (crossfade halus antar lagu), dimulai dari joelmusicbox.
+        const BOOK_PLAYLIST = [
+            {
+                src: 'assets/audio/buku/resting-in-your-arms.mp3',
+                title: 'Resting in Your Arms',
+                artist: 'joelmusicbox'
+            },
+            {
+                src: 'assets/audio/buku/lightning-bugs.mp3',
+                title: 'Lightning Bugs',
+                artist: 'Hong Dae Sung'
+            },
+            {
+                src: 'assets/audio/buku/moonlike-smile.mp3',
+                title: 'Moonlike Smile',
+                artist: 'Yu-Peng Chen & HOYO-MiX'
+            },
+            {
+                src: 'assets/audio/buku/love-theme.mp3',
+                title: 'Love Theme',
+                artist: 'July'
+            },
+            {
+                src: 'assets/audio/buku/langit-favorit.mp3',
+                title: 'Langit Favorit',
+                artist: 'Luthfi Aulia'
+            },
+            {
+                src: 'assets/audio/buku/understand.mp3',
+                title: 'Understand',
+                artist: 'Lim seung bum'
+            },
+            {
+                src: 'assets/audio/buku/farewell-song.mp3',
+                title: 'Farewell Song',
+                artist: 'joelmusicbox'
+            },
+            {
+                src: 'assets/audio/buku/take-a-chance-with-me.mp3',
+                title: 'Take A Chance With Me',
+                artist: 'NIKI'
+            },
+            {
+                src: 'assets/audio/buku/a-touching-story.mp3',
+                title: 'A Touching Story',
+                artist: 'KIM SUNG HWAN'
+            },
+            {
+                src: 'assets/audio/buku/after-the-prayer.mp3',
+                title: 'After the Prayer',
+                artist: 'joelmusicbox'
+            },
+            {
+                src: 'assets/audio/buku/prayer-for-her.mp3',
+                title: 'Prayer for Her',
+                artist: 'joelmusicbox'
+            }
+        ];
+        const BOOK_TARGET_VOLUME = 0.72;
+        const BOOK_CROSSFADE_MS = 1400;
 
         // State Aplikasi
         let currentChapterIndex = 0;
@@ -555,6 +615,9 @@
         let currentFontSize = 'medium';
         let bookMusicPausedByUser = false;
         let bookMusicUnlocked = false;
+        let currentBookTrackIdx = 0;
+        let activeAudioSlot = 0;
+        let activeFadeTimer = null;
         let bookPhotoScale = 1;
         let bookPhotoX = 0;
         let bookPhotoY = 0;
@@ -599,47 +662,114 @@
         const photoModalCaption = document.getElementById('photo-modal-caption');
         const photoZoomReadout = document.getElementById('photo-zoom-readout');
         const bookMusicEl = document.getElementById('bookMusic');
+        const bookMusicAltEl = document.getElementById('bookMusicAlt');
+        const bookChannels = [bookMusicEl, bookMusicAltEl].filter(Boolean);
         const bookMusicBtn = document.getElementById('book-music-btn');
         const bookMusicLabel = document.getElementById('book-music-label');
 
-        function updateBookMusicUI() {
-            if (!bookMusicEl || !bookMusicBtn || !bookMusicLabel) return;
-            const paused = bookMusicEl.paused;
-            bookMusicBtn.classList.toggle('is-paused', paused);
-            bookMusicLabel.textContent = paused ? 'Musik Jeda' : BOOK_MUSIC_TRACK.title;
+        function getActiveBookAudio() {
+            return bookChannels[activeAudioSlot] || bookMusicEl;
         }
 
-        function startBookMusic() {
-            if (!bookMusicEl || bookMusicPausedByUser) return;
-            if (!bookMusicEl.getAttribute('src')) {
-                bookMusicEl.src = BOOK_MUSIC_TRACK.src;
+        function getCurrentBookTrack() {
+            return BOOK_PLAYLIST[currentBookTrackIdx] || BOOK_PLAYLIST[0];
+        }
+
+        function updateBookMusicUI() {
+            const active = getActiveBookAudio();
+            if (!active || !bookMusicBtn || !bookMusicLabel) return;
+            const tr = getCurrentBookTrack();
+            const paused = active.paused;
+            bookMusicBtn.classList.toggle('is-paused', paused);
+            bookMusicLabel.textContent = paused ? 'Musik Jeda' : tr.title;
+            bookMusicBtn.title = `${currentBookTrackIdx + 1}/${BOOK_PLAYLIST.length} · ${tr.title} — ${tr.artist}`;
+        }
+
+        function cancelBookFade() {
+            if (activeFadeTimer) {
+                clearInterval(activeFadeTimer);
+                activeFadeTimer = null;
             }
-            bookMusicEl.volume = 0.72;
-            const p = bookMusicEl.play();
+        }
+
+        function playBookTrack(index, useCrossfade = true, forceResume = false) {
+            if (!BOOK_PLAYLIST.length || !bookChannels.length) return;
+            const nextIdx = ((index % BOOK_PLAYLIST.length) + BOOK_PLAYLIST.length) % BOOK_PLAYLIST.length;
+            const tr = BOOK_PLAYLIST[nextIdx];
+            const currentEl = getActiveBookAudio();
+
+            currentBookTrackIdx = nextIdx;
+            if (forceResume) bookMusicPausedByUser = false;
+            if (bookMusicPausedByUser) {
+                updateBookMusicUI();
+                return;
+            }
+
+            cancelBookFade();
+            const nextSlot = (useCrossfade && bookChannels.length > 1 && !currentEl.paused) ? (1 - activeAudioSlot) : activeAudioSlot;
+            const nextEl = bookChannels[nextSlot];
+            const prevEl = nextSlot !== activeAudioSlot ? currentEl : null;
+
+            nextEl.loop = false;
+            if (!(nextEl.getAttribute('src') || '').includes(tr.src) || nextEl.ended) {
+                nextEl.src = tr.src;
+                nextEl.currentTime = 0;
+            }
+            nextEl.volume = prevEl ? 0 : BOOK_TARGET_VOLUME;
+            activeAudioSlot = nextSlot;
+
+            const p = nextEl.play();
+            const finishUi = () => {
+                bookMusicUnlocked = true;
+                updateBookMusicUI();
+                if (prevEl && !prevEl.paused) {
+                    const startMs = performance.now();
+                    const prevStartVol = Math.max(0.05, prevEl.volume || BOOK_TARGET_VOLUME);
+                    activeFadeTimer = setInterval(() => {
+                        const ratio = Math.min(1, (performance.now() - startMs) / BOOK_CROSSFADE_MS);
+                        nextEl.volume = Math.min(BOOK_TARGET_VOLUME, BOOK_TARGET_VOLUME * ratio);
+                        prevEl.volume = Math.max(0, prevStartVol * (1 - ratio));
+                        if (ratio >= 1) {
+                            cancelBookFade();
+                            prevEl.pause();
+                            prevEl.volume = BOOK_TARGET_VOLUME;
+                        }
+                    }, 40);
+                } else {
+                    nextEl.volume = BOOK_TARGET_VOLUME;
+                }
+            };
+
             if (p && typeof p.then === 'function') {
-                p.then(() => {
-                    bookMusicUnlocked = true;
-                    updateBookMusicUI();
-                }).catch(() => {
+                p.then(finishUi).catch(() => {
+                    if (prevEl && !prevEl.paused) prevEl.pause();
+                    nextEl.volume = BOOK_TARGET_VOLUME;
                     updateBookMusicUI();
                 });
             } else {
-                bookMusicUnlocked = true;
-                updateBookMusicUI();
+                finishUi();
             }
         }
 
+        function startBookMusic() {
+            if (bookMusicPausedByUser) return;
+            playBookTrack(currentBookTrackIdx, false);
+        }
+
+        function nextBookTrack() {
+            playBookTrack(currentBookTrackIdx + 1, true, true);
+        }
+
         function toggleBookMusic() {
-            if (!bookMusicEl) return;
-            if (!bookMusicEl.getAttribute('src')) {
-                bookMusicEl.src = BOOK_MUSIC_TRACK.src;
-            }
-            if (bookMusicEl.paused) {
+            const active = getActiveBookAudio();
+            if (!active) return;
+            if (active.paused) {
                 bookMusicPausedByUser = false;
-                startBookMusic();
+                playBookTrack(currentBookTrackIdx, false);
             } else {
                 bookMusicPausedByUser = true;
-                bookMusicEl.pause();
+                cancelBookFade();
+                bookChannels.forEach((ch) => { if (!ch.paused) ch.pause(); });
                 updateBookMusicUI();
             }
         }
@@ -1116,30 +1246,38 @@
 
         initTheme();
         initFontSize();
-        if (bookMusicEl) {
-            bookMusicEl.src = BOOK_MUSIC_TRACK.src;
-            bookMusicEl.addEventListener('play', updateBookMusicUI);
-            bookMusicEl.addEventListener('pause', updateBookMusicUI);
-        }
+        bookChannels.forEach((ch) => {
+            ch.addEventListener('play', updateBookMusicUI);
+            ch.addEventListener('pause', updateBookMusicUI);
+            ch.addEventListener('ended', () => {
+                if (ch !== getActiveBookAudio()) return;
+                if (!bookMusicPausedByUser) {
+                    playBookTrack(currentBookTrackIdx + 1, true);
+                }
+            });
+        });
         let bookWasPlayingBeforeHide = false;
         document.addEventListener('visibilitychange', () => {
-            if (!bookMusicEl) return;
+            const active = getActiveBookAudio();
+            if (!active) return;
             if (document.hidden) {
-                bookWasPlayingBeforeHide = !bookMusicEl.paused;
-                if (!bookMusicEl.paused) bookMusicEl.pause();
+                bookWasPlayingBeforeHide = !active.paused;
+                cancelBookFade();
+                bookChannels.forEach((ch) => { if (!ch.paused) ch.pause(); });
             } else if (bookWasPlayingBeforeHide && !bookMusicPausedByUser) {
-                startBookMusic();
+                playBookTrack(currentBookTrackIdx, false);
                 bookWasPlayingBeforeHide = false;
             }
         });
         document.querySelectorAll('a[href*="index.html"]').forEach((link) => {
             link.addEventListener('click', () => {
-                if (bookMusicEl && !bookMusicEl.paused) bookMusicEl.pause();
+                cancelBookFade();
+                bookChannels.forEach((ch) => { if (!ch.paused) ch.pause(); });
             });
         });
         const unlockBookMusicOnce = (e) => {
             if (bookMusicUnlocked || bookMusicPausedByUser) return;
-            if (e && e.target && e.target.closest && e.target.closest('#book-music-btn')) return;
+            if (e && e.target && e.target.closest && e.target.closest('#book-music-btn, #book-music-next')) return;
             startBookMusic();
         };
         document.addEventListener('click', unlockBookMusicOnce, { passive: true });

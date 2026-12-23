@@ -12,8 +12,9 @@
     (navigator.maxTouchPoints > 0);
   const themeColorMeta = document.getElementById('theme-color-meta');
 
-  // Urutan playlist musik utama (Chapters 01–11).
-  // Untuk menambah atau mengganti lagu, simpan file MP3/M4A di assets/audio/ lalu daftarkan di sini sesuai urutan putar.
+  // Urutan playlist musik utama (khusus Chapters 01–11: dari Sampul hingga sebelum Surat).
+  // Musik Surat (letter.mp3) dan Penutup (closing.mp3) melekat khusus di bab masing-masing.
+  // Tambahkan file MP3/M4A baru ke assets/audio/ lalu daftarkan di array ini sesuai urutan putar.
   const MAIN_PLAYLIST = [
     {
       id: 'track-1',
@@ -24,9 +25,30 @@
     },
     {
       id: 'track-2',
-      title: 'Endless Memories',
-      artist: 'Joelmusicbox',
-      src: 'assets/audio/letter.mp3',
+      title: 'everything u are',
+      artist: 'Hindia',
+      src: 'assets/audio/everything-u-are.mp3',
+      type: 'audio/mpeg'
+    },
+    {
+      id: 'track-3',
+      title: 'Tarot',
+      artist: '.Feast',
+      src: 'assets/audio/tarot.mp3',
+      type: 'audio/mpeg'
+    },
+    {
+      id: 'track-4',
+      title: 'Garam & Madu (Slowed & Reverb)',
+      artist: 'Tenxi, Naykilla & Jemsii',
+      src: 'assets/audio/garam-dan-madu.mp3',
+      type: 'audio/mpeg'
+    },
+    {
+      id: 'track-5',
+      title: 'mejikuhibiniu',
+      artist: 'Tenxi',
+      src: 'assets/audio/mejikuhibiniu.mp3',
       type: 'audio/mpeg'
     }
   ];
@@ -558,19 +580,28 @@
     if (!mpTrackList) return;
     const active = getActiveAudio();
     const isPaused = !active || active.paused;
+    const isDedicatedScene = currentTrackKey !== 'default';
     const info = getChapterDisplayInfo();
     if (mpNowTitle) mpNowTitle.textContent = info.title;
     if (mpNowArtist) mpNowArtist.textContent = info.artist;
     if (mpToggleBtn) mpToggleBtn.textContent = isPaused ? '▶' : '⏸';
-    if (mpSceneNote) mpSceneNote.hidden = currentTrackKey === 'default';
+    if (mpPrevBtn) mpPrevBtn.disabled = isDedicatedScene || MAIN_PLAYLIST.length <= 1;
+    if (mpNextBtn) mpNextBtn.disabled = isDedicatedScene || MAIN_PLAYLIST.length <= 1;
+    if (mpSceneNote) {
+      mpSceneNote.hidden = !isDedicatedScene;
+      if (isDedicatedScene) {
+        mpSceneNote.textContent = 'Musik ini melekat khusus di bab ini. Playlist bisa diganti di halaman Sampul hingga sebelum Surat.';
+      }
+    }
 
     mpTrackList.innerHTML = '';
     MAIN_PLAYLIST.forEach((tr, idx) => {
-      const isCurrent = currentTrackKey === 'default' && idx === playlistIndex;
+      const isCurrent = !isDedicatedScene && idx === playlistIndex;
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `mp-track-item${isCurrent ? ' is-active' : ''}`;
+      btn.disabled = isDedicatedScene;
+      btn.className = `mp-track-item${isCurrent ? ' is-active' : ''}${isDedicatedScene ? ' is-locked' : ''}`;
       btn.innerHTML = `
         <span class="mp-track-num">${String(idx + 1).padStart(2, '0')}</span>
         <span class="mp-track-info">
@@ -580,6 +611,7 @@
         ${isCurrent ? `<span class="mp-track-badge">${isPaused ? '⏸' : '♫'}</span>` : ''}
       `;
       btn.addEventListener('click', () => {
+        if (currentTrackKey !== 'default') return;
         playPlaylistTrack(idx, true);
       });
       li.appendChild(btn);

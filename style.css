@@ -881,8 +881,9 @@ body.boil-2 .paper-grain-overlay { background-position: -3px 5px, 9px 21px; }
   justify-content: center;
   transition: transform 0.15s ease, background 0.15s ease;
 }
-.mp-ctrl-btn:hover { transform: scale(1.06); }
-.mp-ctrl-btn:active { transform: scale(0.94); }
+.mp-ctrl-btn:hover:not(:disabled) { transform: scale(1.06); }
+.mp-ctrl-btn:active:not(:disabled) { transform: scale(0.94); }
+.mp-ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .music-popup.dark-hud .mp-ctrl-btn {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.18);
@@ -921,8 +922,10 @@ body.boil-2 .paper-grain-overlay { background-position: -3px 5px, 9px 21px; }
   font-family: inherit;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
-.mp-track-item:hover { background: rgba(35, 31, 28, 0.06); }
-.music-popup.dark-hud .mp-track-item:hover { background: rgba(255, 255, 255, 0.08); }
+.mp-track-item:hover:not(:disabled) { background: rgba(35, 31, 28, 0.06); }
+.music-popup.dark-hud .mp-track-item:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+.mp-track-item.is-locked,
+.mp-track-item:disabled { opacity: 0.42; cursor: not-allowed; }
 .mp-track-item.is-active {
   background: rgba(185, 56, 56, 0.11);
   border-color: rgba(185, 56, 56, 0.34);
