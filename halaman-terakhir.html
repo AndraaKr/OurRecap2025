@@ -637,7 +637,8 @@
             {
                 src: 'assets/audio/buku/langit-favorit.mp3',
                 title: 'Langit Favorit',
-                artist: 'Luthfi Aulia'
+                artist: 'Luthfi Aulia',
+                volume: 0.32
             },
             {
                 src: 'assets/audio/buku/lightning-bugs.mp3',
@@ -868,9 +869,14 @@
             }
         }
 
+        function getBookTrackVolume(tr = getCurrentBookTrack()) {
+            return (tr && typeof tr.volume === 'number') ? tr.volume : BOOK_TARGET_VOLUME;
+        }
+
         function finishBookFadeImmediately() {
             cancelBookFade();
             const active = getActiveBookAudio();
+            const targetVol = getBookTrackVolume();
             bookChannels.forEach((ch) => {
                 if (ch !== active) {
                     if (!ch.paused) ch.pause();
@@ -878,7 +884,7 @@
                 }
             });
             if (active) {
-                try { active.volume = BOOK_TARGET_VOLUME; } catch (_) {}
+                try { active.volume = targetVol; } catch (_) {}
             }
         }
 
@@ -916,6 +922,7 @@
             if (!BOOK_PLAYLIST.length || !bookChannels.length) return;
             const nextIdx = ((index % BOOK_PLAYLIST.length) + BOOK_PLAYLIST.length) % BOOK_PLAYLIST.length;
             const tr = BOOK_PLAYLIST[nextIdx];
+            const targetVol = getBookTrackVolume(tr);
             const currentEl = getActiveBookAudio();
 
             currentBookTrackIdx = nextIdx;
@@ -938,7 +945,7 @@
                 nextEl.src = tr.src;
                 nextEl.currentTime = 0;
             }
-            try { nextEl.volume = prevEl ? 0 : BOOK_TARGET_VOLUME; } catch (_) {}
+            try { nextEl.volume = prevEl ? 0 : targetVol; } catch (_) {}
             activeAudioSlot = nextSlot;
 
             const p = nextEl.play();
@@ -956,7 +963,7 @@
                         }
                         const ratio = Math.min(1, (performance.now() - startMs) / BOOK_CROSSFADE_MS);
                         try {
-                            nextEl.volume = Math.min(BOOK_TARGET_VOLUME, BOOK_TARGET_VOLUME * ratio);
+                            nextEl.volume = Math.min(targetVol, targetVol * ratio);
                             prevEl.volume = Math.max(0, prevStartVol * (1 - ratio));
                         } catch (_) {}
                         if (ratio >= 1) {
@@ -967,7 +974,7 @@
                     }, 40);
                 } else {
                     if (prevEl && !prevEl.paused) prevEl.pause();
-                    try { nextEl.volume = BOOK_TARGET_VOLUME; } catch (_) {}
+                    try { nextEl.volume = targetVol; } catch (_) {}
                 }
             };
 
@@ -981,14 +988,14 @@
                         prevEl.muted = false;
                         prevEl.src = tr.src;
                         prevEl.currentTime = 0;
-                        try { prevEl.volume = BOOK_TARGET_VOLUME; } catch (_) {}
+                        try { prevEl.volume = targetVol; } catch (_) {}
                         prevEl.play().then(() => {
                             bookMusicUnlocked = true;
                             updateBookMusicUI();
                         }).catch(() => updateBookMusicUI());
                         return;
                     }
-                    try { nextEl.volume = BOOK_TARGET_VOLUME; } catch (_) {}
+                    try { nextEl.volume = targetVol; } catch (_) {}
                     updateBookMusicUI();
                 });
             } else {
@@ -1679,6 +1686,7 @@
             });
             if (active) {
                 active.muted = !wantSound;
+                try { active.volume = getBookTrackVolume(); } catch (_) {}
                 if (wantSound) {
                     if (active.paused) active.play().catch(() => {});
                 } else if (!active.paused) {
