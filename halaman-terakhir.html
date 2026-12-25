@@ -153,7 +153,7 @@
 
                 <!-- Tengah: Indikator Bab Aktif -->
                 <div id="chapter-indicator" class="font-sans text-[10px] sm:text-xs tracking-[0.12em] sm:tracking-[0.18em] uppercase whitespace-nowrap text-paper-accent dark:text-night-accent select-none text-center">
-                    Bab I dari VII
+                    Prolog
                 </div>
 
                 <!-- Kanan: Kontrol Ukuran Huruf & Toggle Tema -->
@@ -177,7 +177,7 @@
                 <!-- Header Bab -->
                 <div class="mb-12 sm:mb-14">
                     <p id="chapter-number" class="font-sans text-xs tracking-[0.24em] uppercase text-paper-accent dark:text-night-accent mb-3.5">
-                        Bab I
+                        Prolog
                     </p>
                     <h2 id="chapter-title" class="font-display text-3xl sm:text-[42px] font-normal leading-[1.2] text-paper-text dark:text-night-text mb-6"></h2>
                     <div class="w-12 h-[1px] bg-paper-accent/50 dark:bg-night-accent/50"></div>
@@ -210,7 +210,7 @@
                 </button>
 
                 <button id="btn-next" type="button" onclick="nextChapter()" class="group inline-flex items-center gap-2.5 py-3 px-6 rounded-full font-sans text-xs sm:text-sm tracking-wide border border-paper-accent/70 dark:border-night-accent/70 bg-paper-surface/50 dark:bg-night-surface/60 text-paper-text dark:text-night-text hover:bg-paper-accent hover:text-paper-bg dark:hover:bg-night-accent dark:hover:text-night-bg transition-all duration-300">
-                    <span id="btn-next-label">Bab Selanjutnya</span>
+                    <span id="btn-next-label">Mulai Bab I</span>
                     <span id="btn-next-arrow" class="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true">&rarr;</span>
                 </button>
             </nav>
@@ -257,7 +257,7 @@
                     &larr; Kembali ke Rekap 2025
                 </a>
                 <button type="button" onclick="openChapter(0)" class="w-full sm:w-auto px-6 py-3 rounded-full font-sans text-xs tracking-[0.14em] uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
-                    Baca Ulang dari Bab I
+                    Baca Ulang dari Awal
                 </button>
             </div>
         </main>
@@ -270,7 +270,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 4. MODAL / DRAWER DAFTAR ISI (7 BAB)                                  -->
+    <!-- 4. MODAL / DRAWER DAFTAR ISI (PROLOG & 7 BAB)                         -->
     <!-- ===================================================================== -->
     <div id="toc-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="toc-heading">
         <div onclick="closeToc()" class="fixed inset-0 bg-paper-text/30 dark:bg-black/70 backdrop-blur-sm transition-opacity"></div>
@@ -344,16 +344,35 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- DATA NARASI 7 BAB & 12 FOTO ARSIP ASLI                                -->
+    <!-- DATA NARASI PROLOG, 7 BAB & 12 FOTO ARSIP ASLI                        -->
     <!-- ===================================================================== -->
     <script>
         const CHAPTERS = [
             {
+                chNum: 0,
+                roman: "Prolog",
+                label: "Prolog",
+                indicator: "Prolog",
+                title: "Apa Kabar?",
+                minTrackIdx: null,
+                paragraphs: [
+                    "Bagaimana kabarmu di sana, dan bagaimana harimu berjalan belakangan ini? Pertanyaan sederhana itu kerap singgah di kepalaku meski tidak pernah lagi menemukan alamat untuk dikirim. Jika suatu saat jemarimu tidak sengaja menelusuri sudut rahasia ini di antara deretan arsip OurRecap2025, anggap saja tulisan ini sekadar sapaan hangat yang dititipkan lewat angin sore. Aku membayangkanmu sedang duduk tenang bersama minuman favoritmu, menyelesaikan tugas-tugas kuliah, atau tertawa lepas di tengah lingkaran teman-teman barumu. Sungguh, aku hanya berharap kamu baik-baik saja—secara utuh, tanpa kurang suatu apa pun.",
+                    "Jujur saja, buku kecil ini tidak kubuat untuk mengusik ketenanganmu, tidak pula untuk meminta jawaban atas cerita yang sudah lama usai. Halaman-halaman ini hanyalah ruang sunyi tempat aku merapikan apa yang pernah tersisa. Setelah hampir tiga ratus enam puluh hari kita tidak lagi bertukar kabar, aku merasa sudah waktunya melipat rapi potongan-potongan kenangan yang dulu sempat berserakan di kepala.",
+                    "Kalau kamu sempat bertanya-tanya bagaimana kabarku sekarang, biarlah aku menjawabnya dengan jujur. Di awal tahun 2026 kemarin—tepat setelah hari-hari perpisahan yang sunyi itu—aku sempat jatuh ke titik yang sangat redup. Rasa bingung, kehilangan arah, dan sesak yang datang tanpa permisi membuatku nyaris kehilangan gairah untuk melakukan apa pun, bahkan sekadar menyuap makan. Ada malam-malam ketika aku terbangun di tengah gelap hanya untuk menyadari bahwa ruang obrolan kita yang dulu selalu hangat kini telah berubah menjadi lorong yang sepi.",
+                    "Namun waktu ternyata selalu tahu cara menyembuhkan dengan tenang. Pelan-pelan aku mulai belajar berdiri kembali. Sekarang aku sudah mulai bekerja, menata ritme hidup yang baru, dan menyibukkan hari-hariku di depan layar—bergelut dengan desain, barisan kode, tenggat waktu, dan berbagai hal teknis yang menjaga pikiranku tetap berjalan ke depan. Hari-hariku kini diisi oleh rutinitas yang sederhana, tetapi cukup untuk membuat dada kembali terasa lapang.",
+                    "Keheningan yang dulu terasa mengepung dan menakutkan, perlahan berubah menjadi ruang yang aman. Aku tidak akan berpura-pura bahwa namamu telah hilang sepenuhnya dari ingatan. Tidak. Di malam-malam tertentu ketika hujan turun deras atau saat daftar lagu lama tidak sengaja terputar, bayangan senyummu masih sesekali lewat melintas. Bedanya, kini kehadiran ingatan itu tidak lagi meninggalkan perih. Ia datang layaknya kawan lama yang sekadar menyapa, lalu pamit kembali dengan santun.",
+                    "Aku baik-baik saja sekarang, sungguh. Dan buku kecil ini akhirnya selesai kutulis bukan untuk memanggilmu pulang ke masa lalu, melainkan agar seluruh rasa kagum, terima kasih, dan kalimat-kalimat yang dulu tertahan di tenggorokan bisa menemukan muara akhirnya dengan tenang dan terhormat."
+                ],
+                quote: "Ada sapaan yang tidak lagi menuntut jawaban; ia hanya dititipkan dengan lembut, agar cerita yang pernah hidup bisa ditutup dengan rapi dan lapang."
+            },
+            {
+                chNum: 1,
                 roman: "I",
                 label: "Bab I",
-                title: "Apa Kabar? Cahaya di Jalan Pertigaan dan Bunga Kertas Merah",
+                indicator: "Bab I dari VII",
+                title: "Cahaya di Jalan Pertigaan dan Bunga Kertas Merah",
+                minTrackIdx: 1,
                 paragraphs: [
-                    "Apa kabar? Barangkali itu pertanyaan paling sederhana sekaligus paling aneh untuk kutulis sekarang, mengingat jarak di antara kita sudah cukup tenang untuk tidak lagi saling menanyakan hari masing-masing. Kalau suatu saat halaman ini sempat terbuka di layarmu, aku hanya ingin tahu bagaimana harimu belakangan ini—dan sembari menunggu jawaban yang sebenarnya tidak pernah kuharapkan untuk kembali, biarlah aku memutar ulang bagaimana semuanya bermula.",
                     "Kalau aku menarik ingatan jauh ke belakang, cerita tentang kamu tidak pernah dimulai dari sebuah pertemuan yang rumit. Semuanya tumbuh begitu sederhana saat kita masih duduk di bangku kelas empat atau lima sekolah dasar, tepat di tengah riuh lomba tujuh belas Agustus di jalan pertigaan perumahan kita. Aspal sore yang penuh tawa anak-anak seumuran, tali rafia yang dibentangkan melintang dari sisi ke sisi, dan terik matahari yang mulai condong ke barat—di antara seluruh keramaian itu, mataku selalu jatuh pada satu titik: kamu tampak paling bersinar dibanding siapa pun di sana, terutama rambut hitam panjangmu yang selalu berkilau setiap kali tertiup angin.",
                     "Entah bagaimana semesta seolah ikut merestui kekaguman polos itu. Di rumah, orang tua dan keluargaku sering sekali menjodoh-jodohkan aku denganmu dalam candaan sehari-hari yang selalu sukses membuatku salah tingkah. Mama, yang memang gemar memotret agar momen-momen kecil tidak hilang ditelan waktu, entah mendapat dorongan dari mana hingga lensa kameranya hampir selalu menangkap sosokmu di setiap perlombaan maupun acara warga—termasuk potret dirimu mengenakan mahkota bunga kecil yang hingga hari ini masih tersimpan rapi di album kenangan rumahku.",
                     "Dari sekadar saling pandang di keramaian lomba, kita mulai akrab lewat kebiasaan sore yang sederhana. Kita sering bermain keluar bersama teman-teman sebaya, berjalan beriringan menuju masjid untuk sholat tarawih berjamaah, hingga duduk bersila mengaji bersama. Tidak ada kecanggungan, tidak ada jarak yang perlu diukur, dan tidak ada pikiran tentang masa depan yang rumit—hanya dua anak kecil yang tumbuh di perumahan yang sama.",
@@ -387,9 +406,12 @@
                 ]
             },
             {
+                chNum: 2,
                 roman: "II",
                 label: "Bab II",
+                indicator: "Bab II dari VII",
                 title: "Pohon Pisang di Rumah Pak Tari dan Dua Bulan yang Terputus",
+                minTrackIdx: null,
                 paragraphs: [
                     "Keberanian anak kecil kadang datang di waktu yang paling tidak terduga. Malam itu, di sela ibadah bulan Ramadan, jamaah di masjid baru saja selesai menunaikan sholat tarawih dan imam mulai membacakan khutbah sebelum sholat witir dimulai. Dengan jantung yang berdegup kencang, aku bersama sahabatku memberanikan diri mengajakmu keluar sebentar dari barisan, melangkah pelan menuju sudut dekat rumah Pak Tari—jauh sebelum rumah itu dibangun megah seperti sekarang.",
                     "Di bawah rimbun pohon pisang yang gelap dan sunyi, terpisah dari riuh suara jamaah di dalam masjid, versi kecilku mengumpulkan seluruh keberanian yang dimilikinya. Tanpa rangkaian kalimat indah, aku mengucap bahwa aku menyukaimu dan mengajakmu berpacaran. Namun rasa panik yang tiba-tiba menyergap, ditambah panggilan iqamah tanda sholat witir akan segera dimulai, membuat malam itu terpotong begitu saja. Entah jawaban apa yang sempat terucap dari bibirmu malam itu, aku terlalu gugup untuk menangkapnya dengan jelas sebelum kita bergegas kembali ke masjid.",
@@ -400,9 +422,12 @@
                 quote: "Ada percakapan yang terpotong bukan karena kehabisan kata, melainkan karena waktu mendadak menutup pintunya sebelum sempat terjawab."
             },
             {
+                chNum: 3,
                 roman: "III",
                 label: "Bab III",
+                indicator: "Bab III dari VII",
                 title: "Pertemuan Tahunan, Nugaspace, dan Kejutan di Tahun 2025",
+                minTrackIdx: 4,
                 paragraphs: [
                     "Bertahun-tahun berlalu begitu cepat, membawa kita tumbuh dewasa di bawah langit lingkungan yang sama namun dengan kesibukan yang berbeda. Jarak di antara rumah kita tetap dekat, tetapi percakapan di antara kita seakan hanya diberi jatah setahun sekali—setiap kali Karang Taruna kembali menggelar lomba tujuh belas Agustus. Di sela kepanitiaan dan riuh warga, kita mulai kembali bertukar sapa; obrolan singkat yang terasa akrab namun tetap menjaga batas, tempat kamu sesekali bercerita sedikit tentang kisah-kisahmu.",
                     "Lalu tahun 2025 datang tanpa aba-aba, membawa kejutan yang tidak pernah masuk dalam rencanaku. Di usiaku yang menginjak dua puluh tiga tahun dan usiamu yang sembilan belas tahun, semesta seolah memutar ulang waktu dan mendekatkan kita kembali dengan cara yang sangat alami. Awalnya hanya obrolan ringan seputar game Mobile Legends dan janji iseng untuk muncak gunung virtual bersama di dalam Roblox.",
@@ -439,9 +464,12 @@
                 ]
             },
             {
+                chNum: 4,
                 roman: "IV",
                 label: "Bab IV",
+                indicator: "Bab IV dari VII",
                 title: "Jembatan Joyoboyo, Rencana yang Tertunda, dan Kalimat yang Tertahan",
+                minTrackIdx: 5,
                 paragraphs: [
                     "Ada satu malam di tahun 2025 yang masih kuingat setiap detail udaranya. Malam itu kamu mengajakku singgah ke FamilyMart—sebuah pengalaman pertamaku menginjakkan kaki ke sana, yang diam-diam kututupi dengan berpura-pura sudah pernah berkunjung sebelumnya agar tidak terlihat canggung di hadapanmu. Hal-hal kecil seperti itu selalu membuatku berusaha tampil tenang setiap kali berada di dekatmu.",
                     "Namun ketenanganku diuji tepat saat kita melaju pulang di atas motor membelah lampu-lampu jalanan Surabaya. Di balik deru mesin dan angin malam, kamu tiba-tiba melontarkan pertanyaan yang membuat jantungku berdetak dua kali lebih cepat: “Mas, kalau aku deket sama Krisna sekarang, kamu cemburu nggak?” Aku menjawab dengan topeng datar yang kaku, berusaha menyembunyikan gemuruh di dada di balik kalimat bahwa aku tidak punya hak untuk merasa cemburu.",
@@ -453,9 +481,12 @@
                 quote: "Kadang yang paling menyakitkan dari sebuah cerita bukanlah penolakan, melainkan keberanian yang datang terlambat saat pintu sudah perlahan tertutup."
             },
             {
+                chNum: 5,
                 roman: "V",
                 label: "Bab V",
+                indicator: "Bab V dari VII",
                 title: "Lima Belas Januari dan Hujan di Tunjungan",
+                minTrackIdx: 6,
                 paragraphs: [
                     "Malam pergantian tahun menuju 2026 menjadi salah satu puncak paling hangat dalam perjalananku bersamamu. Saat kamu membuka rangkuman kenangan 2025 yang kurangkai khusus untukmu dan mengaku menangis haru membacanya, aku merasa seluruh waktu yang kuhabiskan untuk menyusunnya terbayar lunas. Namun di balik layar kebahagiaan itu, bulan Januari justru datang membawa kenyataan yang jauh lebih berat: hari-hariku dipenuhi rasa terpuruk karena belum juga mendapatkan pekerjaan, sementara bayang-bayang kehadiran sosok baru perlahan mulai mengisi ruang di hidupmu.",
                     "Aku tahu aku tidak sanggup terus berada terlalu dekat jika hanya untuk menyimpan sesak sendirian. Maka pada tanggal lima belas Januari 2026, aku diam-diam menyusun rencana perjalanan seharian sebagai caraku sendiri untuk berpamitan dan menyimpan kenangan terakhir bersamamu dengan sebaik-baiknya.",
@@ -517,9 +548,12 @@
                 ]
             },
             {
+                chNum: 6,
                 roman: "VI",
                 label: "Bab VI",
+                indicator: "Bab VI dari VII",
                 title: "Malam di Surabaya dan Kalimat yang Kutelan",
+                minTrackIdx: 7,
                 paragraphs: [
                     "Aku sempat mengira hujan di bulan Januari itu sudah menjadi halaman paling akhir yang tidak akan pernah mendapat tambahan. Namun semesta ternyata masih menyimpan satu kejutan singkat di sebuah gedung pernikahan di Surabaya, tidak jauh dari kawasan Tunjungan Plaza. Aku datang tanpa ekspektasi apa pun, hanya menemani orang tua memenuhi undangan.",
                     "Betapa terkejutnya aku saat menyadari kehadiranmu di antara keramaian tamu. Refleks pertamaku tentu saja menghindar—mencari sudut yang aman agar tidak merusak suasana malam itu maupun membuatmu merasa tidak nyaman. Namun rencana kecilku gagal total begitu aku melihat Papa dan papamu ternyata duduk akrab di meja yang sama, mengobrol santai seolah jarak di antara kita berdua tidak pernah ada.",
@@ -531,9 +565,12 @@
                 quote: "Ada kalanya mencintai seseorang dengan dewasa berarti cukup mendengarkan ceritanya dengan bangga, lalu menelan kembali rindu yang tidak lagi perlu diucapkan."
             },
             {
+                chNum: 7,
                 roman: "VII",
                 label: "Bab VII",
+                indicator: "Bab VII dari VII",
                 title: "Satu Nama yang Kusebut dalam Doa",
+                minTrackIdx: 9,
                 paragraphs: [
                     "Setelah hujan di bulan Januari reda dan malam singkat di Surabaya itu ikut berlalu menjadi kenangan, hari-hari di antara kita perlahan meredup dengan tenang tanpa pernah ada pertengkaran atau kata putus yang terucap. Bukan karena aku membencimu, dan bukan pula karena aku ingin bersikap dingin—melainkan karena aku sadar sepenuhnya bahwa perasaan manusia tidak bekerja seperti saklar lampu yang bisa dimatikan seketika hanya karena keadaan telah berubah.",
                     "Menahan diri dan menjaga jarak adalah satu-satunya cara paling terhormat yang kumiliki untuk menghargai pilihanmu dan duniamu yang baru. Aku tidak ingin menjadi bayang-bayang yang mengganggu ketenanganmu, dan aku pun perlu melindungi hatiku sendiri agar tidak terus melangkah melewati batas yang bukan lagi milikku.",
@@ -548,12 +585,18 @@
         ];
 
         // Playlist Soundtrack Berurutan Halaman Buku (folder terpisah: assets/audio/buku/).
-        // Diputar mengalir dari awal sampai akhir (crossfade halus antar lagu), dimulai dari joelmusicbox.
+        // Mengalir sesuai urutan jika dibaca santai; jika pembaca berpindah cepat ke bab yang punya checkpoint suasana,
+        // lagu akan langsung crossfade ke trek yang cocok tanpa mengganggu bab yang tidak memerlukan ganti lagu.
         const BOOK_PLAYLIST = [
             {
                 src: 'assets/audio/buku/resting-in-your-arms.mp3',
                 title: 'Resting in Your Arms',
                 artist: 'joelmusicbox'
+            },
+            {
+                src: 'assets/audio/buku/langit-favorit.mp3',
+                title: 'Langit Favorit',
+                artist: 'Luthfi Aulia'
             },
             {
                 src: 'assets/audio/buku/lightning-bugs.mp3',
@@ -569,11 +612,6 @@
                 src: 'assets/audio/buku/love-theme.mp3',
                 title: 'Love Theme',
                 artist: 'July'
-            },
-            {
-                src: 'assets/audio/buku/langit-favorit.mp3',
-                title: 'Langit Favorit',
-                artist: 'Luthfi Aulia'
             },
             {
                 src: 'assets/audio/buku/understand.mp3',
@@ -615,9 +653,12 @@
         let currentFontSize = 'medium';
         let bookMusicPausedByUser = false;
         let bookMusicUnlocked = false;
+        let bookAltChannelUnlocked = false;
+        let bookPlaylistHasLooped = false;
         let currentBookTrackIdx = 0;
         let activeAudioSlot = 0;
         let activeFadeTimer = null;
+        let lastBookMediaPosSyncMs = 0;
         let bookPhotoScale = 1;
         let bookPhotoX = 0;
         let bookPhotoY = 0;
@@ -675,6 +716,98 @@
             return BOOK_PLAYLIST[currentBookTrackIdx] || BOOK_PLAYLIST[0];
         }
 
+        function resolveBookAssetUrl(relPath) {
+            try {
+                return new URL(relPath, window.location.href).href;
+            } catch (_) {
+                return relPath;
+            }
+        }
+
+        function syncBookMediaPosition(force = false) {
+            if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+            const now = performance.now();
+            if (!force && now - lastBookMediaPosSyncMs < 900) return;
+            const active = getActiveBookAudio();
+            if (!active || !Number.isFinite(active.duration) || active.duration <= 0) return;
+            lastBookMediaPosSyncMs = now;
+            try {
+                navigator.mediaSession.setPositionState({
+                    duration: active.duration,
+                    playbackRate: active.playbackRate || 1,
+                    position: Math.max(0, Math.min(active.duration, active.currentTime || 0))
+                });
+            } catch (_) {}
+        }
+
+        function syncBookMediaSession() {
+            if (!('mediaSession' in navigator)) return;
+            const active = getActiveBookAudio();
+            const tr = getCurrentBookTrack();
+            try {
+                if (typeof window.MediaMetadata === 'function') {
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: tr.title,
+                        artist: tr.artist,
+                        album: 'Satu Nama di Halaman Terakhir',
+                        artwork: [
+                            { src: resolveBookAssetUrl('assets/buku/buku-kecil-lomba.jpg'), sizes: '512x512', type: 'image/jpeg' }
+                        ]
+                    });
+                }
+                navigator.mediaSession.playbackState = active && !active.paused ? 'playing' : 'paused';
+            } catch (_) {}
+            syncBookMediaPosition(true);
+        }
+
+        function initBookMediaSession() {
+            if (!('mediaSession' in navigator)) return;
+            const setHandler = (action, fn) => {
+                try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
+            };
+            setHandler('play', () => {
+                bookMusicPausedByUser = false;
+                playBookTrack(currentBookTrackIdx, false, true);
+            });
+            setHandler('pause', () => {
+                bookMusicPausedByUser = true;
+                cancelBookFade();
+                bookChannels.forEach((ch) => { if (!ch.paused) ch.pause(); });
+                updateBookMusicUI();
+            });
+            setHandler('stop', () => {
+                bookMusicPausedByUser = true;
+                cancelBookFade();
+                bookChannels.forEach((ch) => { if (!ch.paused) ch.pause(); });
+                updateBookMusicUI();
+            });
+            setHandler('previoustrack', () => prevBookTrack());
+            setHandler('nexttrack', () => nextBookTrack());
+            setHandler('seekto', (details) => {
+                const active = getActiveBookAudio();
+                if (!active || !details || !Number.isFinite(details.seekTime)) return;
+                if (Number.isFinite(active.duration) && active.duration > 0) {
+                    active.currentTime = Math.max(0, Math.min(active.duration, details.seekTime));
+                    syncBookMediaPosition(true);
+                }
+            });
+            setHandler('seekbackward', (details) => {
+                const active = getActiveBookAudio();
+                if (!active) return;
+                const offset = (details && details.seekOffset) || 10;
+                active.currentTime = Math.max(0, (active.currentTime || 0) - offset);
+                syncBookMediaPosition(true);
+            });
+            setHandler('seekforward', (details) => {
+                const active = getActiveBookAudio();
+                if (!active || !Number.isFinite(active.duration)) return;
+                const offset = (details && details.seekOffset) || 10;
+                active.currentTime = Math.min(active.duration, (active.currentTime || 0) + offset);
+                syncBookMediaPosition(true);
+            });
+        }
+        initBookMediaSession();
+
         function updateBookMusicUI() {
             const active = getActiveBookAudio();
             if (!active || !bookMusicBtn || !bookMusicLabel) return;
@@ -684,12 +817,57 @@
             bookMusicBtn.dataset.trackIdx = String(currentBookTrackIdx);
             bookMusicLabel.textContent = paused ? 'Musik Jeda' : tr.title;
             bookMusicBtn.title = `${currentBookTrackIdx + 1}/${BOOK_PLAYLIST.length} · ${tr.title} — ${tr.artist}`;
+            syncBookMediaSession();
         }
 
         function cancelBookFade() {
             if (activeFadeTimer) {
                 clearInterval(activeFadeTimer);
                 activeFadeTimer = null;
+            }
+        }
+
+        function finishBookFadeImmediately() {
+            cancelBookFade();
+            const active = getActiveBookAudio();
+            bookChannels.forEach((ch) => {
+                if (ch !== active) {
+                    if (!ch.paused) ch.pause();
+                    try { ch.volume = BOOK_TARGET_VOLUME; } catch (_) {}
+                }
+            });
+            if (active) {
+                try { active.volume = BOOK_TARGET_VOLUME; } catch (_) {}
+            }
+        }
+
+        function unlockAltBookChannel() {
+            if (bookAltChannelUnlocked || bookChannels.length < 2) return;
+            const altEl = bookChannels[1 - activeAudioSlot];
+            if (!altEl || !altEl.paused) {
+                bookAltChannelUnlocked = true;
+                return;
+            }
+            bookAltChannelUnlocked = true;
+            const preloadTrack = BOOK_PLAYLIST[(currentBookTrackIdx + 1) % BOOK_PLAYLIST.length] || BOOK_PLAYLIST[0];
+            if (!(altEl.getAttribute('src') || '')) {
+                altEl.src = preloadTrack.src;
+            }
+            altEl.muted = true;
+            const p = altEl.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    if (altEl !== getActiveBookAudio()) {
+                        altEl.pause();
+                        altEl.currentTime = 0;
+                    }
+                    altEl.muted = false;
+                }).catch(() => {
+                    altEl.muted = false;
+                    bookAltChannelUnlocked = false;
+                });
+            } else {
+                altEl.muted = false;
             }
         }
 
@@ -707,44 +885,69 @@
             }
 
             cancelBookFade();
-            const nextSlot = (useCrossfade && bookChannels.length > 1 && !currentEl.paused) ? (1 - activeAudioSlot) : activeAudioSlot;
+            // Di latar belakang (document.hidden), gunakan elemen audio aktif yang sama agar OS tidak menjeda transisi lagu.
+            const allowCrossfade = useCrossfade && !document.hidden && bookChannels.length > 1 && !currentEl.paused;
+            const nextSlot = allowCrossfade ? (1 - activeAudioSlot) : activeAudioSlot;
             const nextEl = bookChannels[nextSlot];
             const prevEl = nextSlot !== activeAudioSlot ? currentEl : null;
 
             nextEl.loop = false;
+            nextEl.muted = false;
             if (!(nextEl.getAttribute('src') || '').includes(tr.src) || nextEl.ended) {
                 nextEl.src = tr.src;
                 nextEl.currentTime = 0;
             }
-            nextEl.volume = prevEl ? 0 : BOOK_TARGET_VOLUME;
+            try { nextEl.volume = prevEl ? 0 : BOOK_TARGET_VOLUME; } catch (_) {}
             activeAudioSlot = nextSlot;
 
             const p = nextEl.play();
             const finishUi = () => {
                 bookMusicUnlocked = true;
                 updateBookMusicUI();
-                if (prevEl && !prevEl.paused) {
+                if (prevEl && !prevEl.paused && !document.hidden) {
                     const startMs = performance.now();
-                    const prevStartVol = Math.max(0.05, prevEl.volume || BOOK_TARGET_VOLUME);
+                    let prevStartVol = BOOK_TARGET_VOLUME;
+                    try { prevStartVol = Math.max(0.05, prevEl.volume || BOOK_TARGET_VOLUME); } catch (_) {}
                     activeFadeTimer = setInterval(() => {
+                        if (document.hidden || nextEl.paused) {
+                            finishBookFadeImmediately();
+                            return;
+                        }
                         const ratio = Math.min(1, (performance.now() - startMs) / BOOK_CROSSFADE_MS);
-                        nextEl.volume = Math.min(BOOK_TARGET_VOLUME, BOOK_TARGET_VOLUME * ratio);
-                        prevEl.volume = Math.max(0, prevStartVol * (1 - ratio));
+                        try {
+                            nextEl.volume = Math.min(BOOK_TARGET_VOLUME, BOOK_TARGET_VOLUME * ratio);
+                            prevEl.volume = Math.max(0, prevStartVol * (1 - ratio));
+                        } catch (_) {}
                         if (ratio >= 1) {
                             cancelBookFade();
                             prevEl.pause();
-                            prevEl.volume = BOOK_TARGET_VOLUME;
+                            try { prevEl.volume = BOOK_TARGET_VOLUME; } catch (_) {}
                         }
                     }, 40);
                 } else {
-                    nextEl.volume = BOOK_TARGET_VOLUME;
+                    if (prevEl && !prevEl.paused) prevEl.pause();
+                    try { nextEl.volume = BOOK_TARGET_VOLUME; } catch (_) {}
                 }
             };
 
             if (p && typeof p.then === 'function') {
                 p.then(finishUi).catch(() => {
-                    if (prevEl && !prevEl.paused) prevEl.pause();
-                    nextEl.volume = BOOK_TARGET_VOLUME;
+                    // Fallback aman jika channel cadangan diblokir autoplay: putar langsung di channel utama yang sudah ter-unlock.
+                    if (prevEl && prevEl !== nextEl) {
+                        activeAudioSlot = bookChannels.indexOf(prevEl);
+                        if (activeAudioSlot < 0) activeAudioSlot = 0;
+                        prevEl.loop = false;
+                        prevEl.muted = false;
+                        prevEl.src = tr.src;
+                        prevEl.currentTime = 0;
+                        try { prevEl.volume = BOOK_TARGET_VOLUME; } catch (_) {}
+                        prevEl.play().then(() => {
+                            bookMusicUnlocked = true;
+                            updateBookMusicUI();
+                        }).catch(() => updateBookMusicUI());
+                        return;
+                    }
+                    try { nextEl.volume = BOOK_TARGET_VOLUME; } catch (_) {}
                     updateBookMusicUI();
                 });
             } else {
@@ -752,13 +955,42 @@
             }
         }
 
+        function syncBookTrackForChapter(chapter) {
+            if (!chapter || chapter.minTrackIdx === null || chapter.minTrackIdx === undefined) return;
+            if (bookPlaylistHasLooped) return;
+            if (currentBookTrackIdx >= chapter.minTrackIdx) return;
+            if (bookMusicPausedByUser) {
+                currentBookTrackIdx = chapter.minTrackIdx;
+                updateBookMusicUI();
+                return;
+            }
+            playBookTrack(chapter.minTrackIdx, !document.hidden);
+        }
+
         function startBookMusic() {
             if (bookMusicPausedByUser) return;
+            const active = getActiveBookAudio();
+            const tr = getCurrentBookTrack();
+            if (active && !active.paused && (active.getAttribute('src') || '').includes(tr.src)) {
+                bookMusicUnlocked = true;
+                updateBookMusicUI();
+                return;
+            }
             playBookTrack(currentBookTrackIdx, false);
         }
 
+        function prevBookTrack() {
+            const active = getActiveBookAudio();
+            if (active && active.currentTime > 3) {
+                active.currentTime = 0;
+                syncBookMediaPosition(true);
+                return;
+            }
+            playBookTrack(currentBookTrackIdx - 1, !document.hidden, true);
+        }
+
         function nextBookTrack() {
-            playBookTrack(currentBookTrackIdx + 1, true, true);
+            playBookTrack(currentBookTrackIdx + 1, !document.hidden, true);
         }
 
         function toggleBookMusic() {
@@ -767,6 +999,7 @@
             if (active.paused) {
                 bookMusicPausedByUser = false;
                 playBookTrack(currentBookTrackIdx, false);
+                unlockAltBookChannel();
             } else {
                 bookMusicPausedByUser = true;
                 cancelBookFade();
@@ -980,15 +1213,36 @@
             return figure;
         }
 
+        function updateChapterNavLabels() {
+            if (currentChapterIndex === 0) {
+                btnPrevLabel.textContent = 'Sampul';
+                btnNextLabel.textContent = 'Mulai Bab I';
+                btnNextArrow.classList.remove('hidden');
+                return;
+            }
+            btnPrevLabel.textContent = currentChapterIndex === 1 ? 'Prolog' : 'Bab Sebelumnya';
+            if (currentChapterIndex === CHAPTERS.length - 1) {
+                btnNextLabel.textContent = 'Tutup Buku & Ikhlaskan';
+                btnNextArrow.classList.add('hidden');
+            } else {
+                btnNextLabel.textContent = 'Bab Selanjutnya';
+                btnNextArrow.classList.remove('hidden');
+            }
+        }
+
         function openChapter(index) {
             if (index < 0 || index >= CHAPTERS.length) return;
             currentChapterIndex = index;
+            const targetChapter = CHAPTERS[currentChapterIndex];
+            // Sinkronkan musik langsung saat klik bab (bukan di dalam setTimeout) agar aman di Safari iOS.
+            syncBookTrackForChapter(targetChapter);
 
             const renderContent = () => {
                 const chapter = CHAPTERS[currentChapterIndex];
-                emitBookEvent('book_chapter_viewed', { chapter: currentChapterIndex + 1, roman: chapter.roman });
+                const chNum = chapter.chNum !== undefined ? chapter.chNum : currentChapterIndex;
+                emitBookEvent('book_chapter_viewed', { chapter: chNum, roman: chapter.roman });
 
-                chapterIndicator.textContent = `Bab ${chapter.roman} dari VII`;
+                chapterIndicator.textContent = chapter.indicator || `Bab ${chapter.roman} dari VII`;
                 chapterNumber.textContent = chapter.label;
                 chapterTitle.textContent = chapter.title;
 
@@ -1026,16 +1280,7 @@
                     chapterSignature.classList.add('hidden');
                 }
 
-                btnPrevLabel.textContent = currentChapterIndex === 0 ? 'Sampul' : 'Bab Sebelumnya';
-
-                if (currentChapterIndex === CHAPTERS.length - 1) {
-                    btnNextLabel.textContent = 'Tutup Buku & Ikhlaskan';
-                    btnNextArrow.classList.add('hidden');
-                } else {
-                    btnNextLabel.textContent = 'Bab Selanjutnya';
-                    btnNextArrow.classList.remove('hidden');
-                }
-
+                updateChapterNavLabels();
                 renderTocList();
                 updateReadingProgress();
             };
@@ -1083,8 +1328,9 @@
                         : 'text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text hover:bg-paper-surface/60 dark:hover:bg-night-bg/40'
                 }`;
 
+                const tocMarker = chapter.chNum === 0 ? 'PROLOG' : `${chapter.roman}.`;
                 btn.innerHTML = `
-                    <span class="font-sans text-[11px] tracking-widest uppercase w-8 shrink-0 text-paper-accent dark:text-night-accent">${chapter.roman}.</span>
+                    <span class="font-sans text-[11px] tracking-widest uppercase w-14 shrink-0 text-paper-accent dark:text-night-accent">${tocMarker}</span>
                     <span class="font-display text-lg sm:text-xl leading-snug">${chapter.title}</span>
                 `;
 
@@ -1250,24 +1496,29 @@
         bookChannels.forEach((ch) => {
             ch.addEventListener('play', updateBookMusicUI);
             ch.addEventListener('pause', updateBookMusicUI);
+            ch.addEventListener('loadedmetadata', () => {
+                if (ch === getActiveBookAudio()) syncBookMediaPosition(true);
+            });
+            ch.addEventListener('timeupdate', () => {
+                if (ch === getActiveBookAudio()) syncBookMediaPosition(false);
+            });
             ch.addEventListener('ended', () => {
                 if (ch !== getActiveBookAudio()) return;
                 if (!bookMusicPausedByUser) {
-                    playBookTrack(currentBookTrackIdx + 1, true);
+                    if (currentBookTrackIdx >= BOOK_PLAYLIST.length - 1) {
+                        bookPlaylistHasLooped = true;
+                    }
+                    playBookTrack(currentBookTrackIdx + 1, !document.hidden);
                 }
             });
         });
-        let bookWasPlayingBeforeHide = false;
+        // Biarkan musik buku tetap berputar di latar belakang (gaya Spotify) saat pindah aplikasi atau kunci layar.
+        // Jika kebetulan sedang di tengah crossfade saat tab disembunyikan, selesaikan transisi agar volume tetap penuh.
         document.addEventListener('visibilitychange', () => {
-            const active = getActiveBookAudio();
-            if (!active) return;
             if (document.hidden) {
-                bookWasPlayingBeforeHide = !active.paused;
-                cancelBookFade();
-                bookChannels.forEach((ch) => { if (!ch.paused) ch.pause(); });
-            } else if (bookWasPlayingBeforeHide && !bookMusicPausedByUser) {
-                playBookTrack(currentBookTrackIdx, false);
-                bookWasPlayingBeforeHide = false;
+                if (activeFadeTimer) finishBookFadeImmediately();
+            } else {
+                updateBookMusicUI();
             }
         });
         document.querySelectorAll('a[href*="index.html"]').forEach((link) => {
@@ -1277,9 +1528,13 @@
             });
         });
         const unlockBookMusicOnce = (e) => {
-            if (bookMusicUnlocked || bookMusicPausedByUser) return;
             if (e && e.target && e.target.closest && e.target.closest('#book-music-btn, #book-music-next')) return;
-            startBookMusic();
+            if (!bookMusicPausedByUser && !bookMusicUnlocked) {
+                startBookMusic();
+            }
+            if (!bookAltChannelUnlocked && !bookMusicPausedByUser) {
+                unlockAltBookChannel();
+            }
         };
         document.addEventListener('click', unlockBookMusicOnce, { passive: true });
         document.addEventListener('touchstart', unlockBookMusicOnce, { passive: true });
@@ -1288,7 +1543,7 @@
             if (index < 0 || index >= CHAPTERS.length) return;
             currentChapterIndex = index;
             const chapter = CHAPTERS[currentChapterIndex];
-            chapterIndicator.textContent = `Bab ${chapter.roman} dari VII`;
+            chapterIndicator.textContent = chapter.indicator || `Bab ${chapter.roman} dari VII`;
             chapterNumber.textContent = chapter.label;
             chapterTitle.textContent = chapter.title;
             chapterBody.innerHTML = '';
@@ -1318,14 +1573,7 @@
             }
             if (chapter.isLast) chapterSignature.classList.remove('hidden');
             else chapterSignature.classList.add('hidden');
-            btnPrevLabel.textContent = currentChapterIndex === 0 ? 'Sampul' : 'Bab Sebelumnya';
-            if (currentChapterIndex === CHAPTERS.length - 1) {
-                btnNextLabel.textContent = 'Tutup Buku & Ikhlaskan';
-                btnNextArrow.classList.add('hidden');
-            } else {
-                btnNextLabel.textContent = 'Bab Selanjutnya';
-                btnNextArrow.classList.remove('hidden');
-            }
+            updateChapterNavLabels();
             renderTocList();
             chapterArticle.classList.remove('opacity-0');
             chapterArticle.classList.add('opacity-100');
@@ -1357,7 +1605,8 @@
             if (targetView === 'reader') {
                 progressContainer.classList.remove('opacity-0');
                 progressContainer.classList.add('opacity-100');
-                const chIdx = Math.max(0, Math.min(6, (parseInt(bk.slice(2), 10) || 1) - 1));
+                const parsedCh = parseInt(bk.slice(2), 10);
+                const chIdx = Number.isFinite(parsedCh) ? Math.max(0, Math.min(CHAPTERS.length - 1, parsedCh)) : 1;
                 if (chIdx !== currentChapterIndex || !chapterTitle.textContent) {
                     renderChapterInstant(chIdx);
                 }

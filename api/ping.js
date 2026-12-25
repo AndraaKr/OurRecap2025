@@ -437,7 +437,7 @@ async function processTelemetry({
     }
 
     if (ev.event === 'book_chapter_viewed') {
-      const chNum = Math.round(clamp(ev.chapter ?? ev.ch ?? 1, 1, 7));
+      const chNum = Math.round(clamp(ev.chapter ?? ev.ch ?? 0, 0, 7));
       sess.secret.bookPageOpened = true;
       if (!sess.secret.bookChapters.includes(chNum)) {
         sess.secret.bookChapters.push(chNum);

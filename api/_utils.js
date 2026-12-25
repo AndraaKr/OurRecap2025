@@ -20,6 +20,7 @@ export const SLIDE_ORDER = [
 
 export const BOOK_SECTIONS = [
   'book-cover',
+  'book-ch-0',
   'book-ch-1',
   'book-ch-2',
   'book-ch-3',

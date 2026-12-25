@@ -53,6 +53,20 @@
     }
   ];
 
+  // Checkpoint lagu minimum saat masuk bagian tertentu.
+  // Dimulai dari "Best Day Of My Life" (#1); saat masuk Roblox Era (atau bab setelahnya) jika masih di #1,
+  // langsung ganti ke lagu berikutnya (#2: everything u are). Jika pembaca santai dan lagu sudah lanjut sendiri, urutan tetap mengalir.
+  const MAIN_SCENE_MIN_TRACK = {
+    'chapter-roblox': 1,
+    'chapter-billiard': 1,
+    'chapter-iceskate': 1,
+    'chapter-k3mart': 1,
+    'chapter-ejji': 1,
+    'chapter-karnaval': 1,
+    'chapter-nugaspace': 1,
+    'scene-reflection': 1
+  };
+
   // Local preloaded audio files in assets/audio/ for instant switching
   const MUSIC_TRACKS = {
     default: MAIN_PLAYLIST[0].src,
@@ -549,9 +563,12 @@
   let playlistIndex = 0;
   let playlistPopupOpen = false;
   let manualPlaylistOverride = false;
+  let hasPassedIntroTrack = false;
+  let mainFadeTimer = null;
   let musicManuallyPaused = false;
   let pausedByVideo = false;
   let videoResumeTimer = null;
+  let lastMediaPosSyncMs = 0;
 
   function formatAudioTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -575,6 +592,145 @@
     const tr = MAIN_PLAYLIST[playlistIndex] || MAIN_PLAYLIST[0];
     return { title: tr.title, artist: tr.artist };
   }
+
+  function cancelMainFade() {
+    if (mainFadeTimer) {
+      clearInterval(mainFadeTimer);
+      mainFadeTimer = null;
+    }
+  }
+
+  function fadeInMainAudio(el, durationMs = 560) {
+    cancelMainFade();
+    if (!el) return;
+    if (document.hidden || durationMs <= 0) {
+      try { el.volume = 1; } catch (_) {}
+      return;
+    }
+    try { el.volume = 0.14; } catch (_) { return; }
+    const startMs = performance.now();
+    mainFadeTimer = setInterval(() => {
+      if (document.hidden || el.paused) {
+        cancelMainFade();
+        try { el.volume = 1; } catch (_) {}
+        return;
+      }
+      const ratio = clamp01((performance.now() - startMs) / durationMs);
+      try { el.volume = Math.min(1, 0.14 + 0.86 * ratio); } catch (_) {}
+      if (ratio >= 1) {
+        cancelMainFade();
+        try { el.volume = 1; } catch (_) {}
+      }
+    }, 35);
+  }
+
+  function resolveAssetUrl(relPath) {
+    try {
+      return new URL(relPath, window.location.href).href;
+    } catch (_) {
+      return relPath;
+    }
+  }
+
+  function syncMainMediaPosition(force = false) {
+    if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+    const now = performance.now();
+    if (!force && now - lastMediaPosSyncMs < 900) return;
+    const active = getActiveAudio();
+    if (!active || !Number.isFinite(active.duration) || active.duration <= 0) return;
+    lastMediaPosSyncMs = now;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: active.duration,
+        playbackRate: active.playbackRate || 1,
+        position: Math.max(0, Math.min(active.duration, active.currentTime || 0))
+      });
+    } catch (_) {}
+  }
+
+  function syncMainMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    const active = getActiveAudio();
+    const info = getChapterDisplayInfo();
+    const isDedicatedScene = currentTrackKey !== 'default';
+    try {
+      if (typeof window.MediaMetadata === 'function') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: info.title,
+          artist: info.artist,
+          album: 'OurRecap 2025',
+          artwork: [
+            { src: resolveAssetUrl('assets/bg-hero.jpg'), sizes: '512x512', type: 'image/jpeg' }
+          ]
+        });
+      }
+      navigator.mediaSession.playbackState = active && !active.paused ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('previoustrack', isDedicatedScene ? null : () => {
+        if (currentTrackKey === 'default') playPrevPlaylistTrack();
+      });
+      navigator.mediaSession.setActionHandler('nexttrack', isDedicatedScene ? null : () => {
+        if (currentTrackKey === 'default') playNextPlaylistTrack(false);
+      });
+    } catch (_) {}
+    syncMainMediaPosition(true);
+  }
+
+  function initMainMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    const setHandler = (action, fn) => {
+      try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
+    };
+    setHandler('play', () => {
+      if (!experienceStarted) return;
+      pauseAllVideos();
+      musicManuallyPaused = false;
+      pausedByVideo = false;
+      const active = getActiveAudio();
+      stopAllOtherTracks(currentTrackKey);
+      active.muted = false;
+      active.play().then(() => updateMusicUI(false)).catch(() => {});
+    });
+    setHandler('pause', () => {
+      musicManuallyPaused = true;
+      pausedByVideo = false;
+      cancelMainFade();
+      Object.values(audioPool).forEach((ch) => { if (!ch.paused) ch.pause(); });
+      updateMusicUI(true);
+    });
+    setHandler('stop', () => {
+      musicManuallyPaused = true;
+      pausedByVideo = false;
+      cancelMainFade();
+      Object.values(audioPool).forEach((ch) => { if (!ch.paused) ch.pause(); });
+      updateMusicUI(true);
+    });
+    setHandler('seekto', (details) => {
+      const active = getActiveAudio();
+      if (!active || !details || !Number.isFinite(details.seekTime)) return;
+      if (Number.isFinite(active.duration) && active.duration > 0) {
+        active.currentTime = Math.max(0, Math.min(active.duration, details.seekTime));
+        updatePlaylistProgress();
+        syncMainMediaPosition(true);
+      }
+    });
+    setHandler('seekbackward', (details) => {
+      const active = getActiveAudio();
+      if (!active) return;
+      const offset = (details && details.seekOffset) || 10;
+      active.currentTime = Math.max(0, (active.currentTime || 0) - offset);
+      updatePlaylistProgress();
+      syncMainMediaPosition(true);
+    });
+    setHandler('seekforward', (details) => {
+      const active = getActiveAudio();
+      if (!active || !Number.isFinite(active.duration)) return;
+      const offset = (details && details.seekOffset) || 10;
+      active.currentTime = Math.min(active.duration, (active.currentTime || 0) + offset);
+      updatePlaylistProgress();
+      syncMainMediaPosition(true);
+    });
+  }
+  initMainMediaSession();
 
   function renderPlaylistUI() {
     if (!mpTrackList) return;
@@ -645,12 +801,13 @@
     }
   }
 
-  function playPlaylistTrack(index, fromUserClick = false) {
+  function playPlaylistTrack(index, fromUserClick = false, opts = {}) {
     if (!MAIN_PLAYLIST.length) return;
     const nextIdx = ((index % MAIN_PLAYLIST.length) + MAIN_PLAYLIST.length) % MAIN_PLAYLIST.length;
     const tr = MAIN_PLAYLIST[nextIdx];
     const srcChanged = playlistIndex !== nextIdx || !audioPool.default.getAttribute('src')?.includes(tr.src);
     playlistIndex = nextIdx;
+    if (nextIdx >= 1) hasPassedIntroTrack = true;
     currentTrackKey = 'default';
     if (fromUserClick) {
       manualPlaylistOverride = true;
@@ -658,6 +815,7 @@
       pausedByVideo = false;
       pauseAllVideos();
     }
+    cancelMainFade();
     stopAllOtherTracks('default');
     if (srcChanged) {
       audioPool.default.src = tr.src;
@@ -666,17 +824,26 @@
       audioPool.default.currentTime = 0;
     }
     audioPool.default.muted = false;
+    try { audioPool.default.volume = (opts.smoothFade && !document.hidden) ? 0.14 : 1; } catch (_) {}
     if (experienceStarted && !musicManuallyPaused && !isAnyVideoPlaying()) {
       audioPool.default.play().then(() => {
+        if (opts.smoothFade && !document.hidden) {
+          fadeInMainAudio(audioPool.default, 560);
+        } else {
+          try { audioPool.default.volume = 1; } catch (_) {}
+        }
         updateMusicUI(false);
       }).catch(() => {
+        try { audioPool.default.volume = 1; } catch (_) {}
         updateMusicUI(true);
       });
     } else {
+      try { audioPool.default.volume = 1; } catch (_) {}
       updateMusicUI(audioPool.default.paused);
     }
     renderPlaylistUI();
     updatePlaylistProgress();
+    syncMainMediaSession();
   }
 
   function playNextPlaylistTrack(autoAdvance = false) {
@@ -690,6 +857,7 @@
     if (currentTrackKey === 'default' && audioPool.default.currentTime > 3) {
       audioPool.default.currentTime = 0;
       updatePlaylistProgress();
+      syncMainMediaPosition(true);
       return;
     }
     playPlaylistTrack(playlistIndex - 1, true);
@@ -701,16 +869,26 @@
 
   Object.values(audioPool).forEach((ch) => {
     ch.addEventListener('timeupdate', () => {
-      if (playlistPopupOpen && ch === getActiveAudio()) updatePlaylistProgress();
+      if (ch !== getActiveAudio()) return;
+      if (playlistPopupOpen) updatePlaylistProgress();
+      syncMainMediaPosition(false);
     });
     ch.addEventListener('loadedmetadata', () => {
-      if (playlistPopupOpen && ch === getActiveAudio()) updatePlaylistProgress();
+      if (ch !== getActiveAudio()) return;
+      if (playlistPopupOpen) updatePlaylistProgress();
+      syncMainMediaPosition(true);
     });
     ch.addEventListener('play', () => {
-      if (ch === getActiveAudio()) renderPlaylistUI();
+      if (ch === getActiveAudio()) {
+        renderPlaylistUI();
+        syncMainMediaSession();
+      }
     });
     ch.addEventListener('pause', () => {
-      if (ch === getActiveAudio()) renderPlaylistUI();
+      if (ch === getActiveAudio()) {
+        renderPlaylistUI();
+        syncMainMediaSession();
+      }
     });
   });
 
@@ -756,6 +934,7 @@
 
     const mainTrack = audioPool.default;
     mainTrack.muted = false;
+    try { mainTrack.volume = 1; } catch (_) {}
     mainTrack.play().then(() => {
       musicManuallyPaused = false;
       updateMusicUI(false);
@@ -776,25 +955,34 @@
     }, 1140);
   });
 
-  // Pause audio/video when switching apps or locking screen on Android, then resume smoothly
-  let wasPlayingBeforeHide = false;
+  // Biarkan musik latar tetap berputar di latar belakang (gaya Spotify) saat berpindah aplikasi / mengunci layar.
+  // Hanya jeda video latar depan dan suspend efek suara kertas (WebAudio SFX).
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (isVideoFullscreenActive()) return;
-      const active = getActiveAudio();
-      wasPlayingBeforeHide = experienceStarted && !active.paused;
-      Object.values(audioPool).forEach((ch) => { if (!ch.paused) ch.pause(); });
+      if (mainFadeTimer) {
+        cancelMainFade();
+        try { getActiveAudio().volume = 1; } catch (_) {}
+      }
       pauseAllVideos();
       if (sfxCtx && sfxCtx.state === 'running') sfxCtx.suspend().catch(() => {});
     } else {
       if (sfxCtx && sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
-      if (wasPlayingBeforeHide && !musicManuallyPaused && !isAnyVideoPlaying() && experienceStarted) {
+      if (pausedByVideo && !isAnyVideoPlaying() && !musicManuallyPaused && experienceStarted) {
         const active = getActiveAudio();
         stopAllOtherTracks(currentTrackKey);
         active.muted = false;
-        active.play().then(() => updateMusicUI(false)).catch(() => {});
+        active.play().then(() => {
+          pausedByVideo = false;
+          updateMusicUI(false);
+        }).catch(() => {});
+      } else if (experienceStarted) {
+        const active = getActiveAudio();
+        if (active) {
+          updateMusicUI(active.paused);
+          updatePlaylistProgress();
+        }
       }
-      wasPlayingBeforeHide = false;
     }
   });
 
@@ -803,6 +991,7 @@
     musicLabel.textContent = isPaused ? 'Paused' : 'Playing';
     musicBtn.dataset.trackIdx = currentTrackKey === 'default' ? String(playlistIndex) : currentTrackKey;
     renderPlaylistUI();
+    syncMainMediaSession();
   }
 
   function toggleActiveMusic() {
@@ -813,10 +1002,12 @@
       pausedByVideo = false;
       stopAllOtherTracks(currentTrackKey);
       active.muted = false;
+      try { active.volume = 1; } catch (_) {}
       active.play().then(() => updateMusicUI(false)).catch(() => {});
     } else {
       musicManuallyPaused = true;
       pausedByVideo = false;
+      cancelMainFade();
       Object.values(audioPool).forEach((ch) => { if (!ch.paused) ch.pause(); });
       updateMusicUI(true);
     }
@@ -841,6 +1032,7 @@
       const ratio = clamp01((e.clientX - rect.left) / rect.width);
       active.currentTime = ratio * active.duration;
       updatePlaylistProgress();
+      syncMainMediaPosition(true);
     });
   }
   document.addEventListener('click', (e) => {
@@ -851,22 +1043,33 @@
     }
   });
 
-  function switchMusicTrack(trackKey) {
+  function switchMusicTrack(trackKey, sceneId = '') {
     if (!experienceStarted || !trackKey || !audioPool[trackKey]) return;
     // Saat berpindah bab, izinkan musik khusus bab aktif lagi jika sebelumnya user override
     if (trackKey !== 'default' && manualPlaylistOverride) {
       manualPlaylistOverride = false;
     }
+    if (trackKey === 'default') {
+      const minIdx = sceneId && MAIN_SCENE_MIN_TRACK[sceneId] !== undefined ? MAIN_SCENE_MIN_TRACK[sceneId] : null;
+      if (minIdx !== null && !manualPlaylistOverride && !hasPassedIntroTrack && playlistIndex < minIdx) {
+        hasPassedIntroTrack = true;
+        playPlaylistTrack(minIdx, false, { smoothFade: true });
+        return;
+      }
+    }
     if (trackKey === currentTrackKey) return;
     currentTrackKey = trackKey;
+    cancelMainFade();
     stopAllOtherTracks(trackKey);
 
     const nextAudio = audioPool[trackKey];
     if (!musicManuallyPaused && !isAnyVideoPlaying()) {
       nextAudio.muted = false;
+      try { nextAudio.volume = 1; } catch (_) {}
       nextAudio.play().then(() => updateMusicUI(false)).catch(() => {});
     } else {
       renderPlaylistUI();
+      syncMainMediaSession();
     }
   }
 
@@ -1089,10 +1292,11 @@
         wrap.classList.remove('is-playing');
         clearTimeout(videoResumeTimer);
         videoResumeTimer = setTimeout(() => {
-          if (!isAnyVideoPlaying() && pausedByVideo && !musicManuallyPaused && experienceStarted) {
+          if (!document.hidden && !isAnyVideoPlaying() && pausedByVideo && !musicManuallyPaused && experienceStarted) {
             const active = getActiveAudio();
             stopAllOtherTracks(currentTrackKey);
             active.muted = false;
+            try { active.volume = 1; } catch (_) {}
             active.play().then(() => {
               pausedByVideo = false;
               updateMusicUI(false);
@@ -2388,7 +2592,7 @@
     if (activeScene && activeScene.id !== lastActiveSceneId) {
       const hadPrev = lastActiveSceneId !== '';
       lastActiveSceneId = activeScene.id;
-      switchMusicTrack(activeScene.dataset.music || 'default');
+      switchMusicTrack(activeScene.dataset.music || 'default', activeScene.id);
       if (experienceStarted) updateBrowserThemeColor(activeScene);
       if (hadPrev && activeScene.classList.contains('memory-scene')) {
         playPaperTurnSfx(0.055);

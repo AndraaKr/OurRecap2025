@@ -19,6 +19,7 @@
 
   const EXTRA_SLIDE_LABELS = {
     'book-cover': '📖 Sampul Buku Rahasia',
+    'book-ch-0': '📖 Buku · Prolog',
     'book-ch-1': '📖 Buku · Bab I',
     'book-ch-2': '📖 Buku · Bab II',
     'book-ch-3': '📖 Buku · Bab III',
@@ -641,7 +642,7 @@
         const secretBadges = [
           sec.letterFlipped ? '<span class="badge badge-secret">💌 Balik Surat</span>' : '',
           sec.bookOpened || sec.bookPageOpened
-            ? `<span class="badge badge-secret">📖 Buku${bookChCount ? ` · ${bookChCount}/7 bab` : ''}</span>`
+            ? `<span class="badge badge-secret">📖 Buku${bookChCount ? ` · ${bookChCount}/8` : ''}</span>`
             : '',
           sec.bookFinished ? '<span class="badge badge-book-done">✨ Selesai Buku</span>' : '',
         ].join('');
@@ -878,7 +879,8 @@
             const cls = doc.getElementById('closing-view') || doc.getElementById('view-closing');
             if (cls && cls.classList.contains('hidden')) win.showClosing();
           } else if (bk.startsWith('ch') && typeof win.openChapter === 'function') {
-            const chIdx = Math.max(0, Math.min(6, (parseInt(bk.slice(2), 10) || 1) - 1));
+            const parsedCh = parseInt(bk.slice(2), 10);
+            const chIdx = Number.isFinite(parsedCh) ? Math.max(0, Math.min(7, parsedCh)) : 1;
             if (ifr.dataset.bookCh !== String(chIdx)) {
               ifr.dataset.bookCh = String(chIdx);
               win.openChapter(chIdx);

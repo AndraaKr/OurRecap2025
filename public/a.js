@@ -189,7 +189,7 @@
 
     var activeSec = isBookPage ? 'book-cover' : 'scene-cover';
     var currentBookView = 'cover';
-    var currentBookCh = 0;
+    var currentBookCh = -1;
     var dwellAnchor = d.visibilityState === 'visible' ? startedPerf : 0;
     var stopAnchor = null;
 
@@ -291,15 +291,15 @@
     function getActiveSceneInfo() {
       if (isBookPage) {
         var sec =
-          currentBookView === 'reader' && currentBookCh > 0
+          currentBookView === 'reader' && currentBookCh >= 0
             ? 'book-ch-' + currentBookCh
             : currentBookView === 'closing'
               ? 'book-closing'
               : 'book-cover';
         return {
           scenes: [],
-          total: 9,
-          idx: currentBookView === 'closing' ? 8 : currentBookView === 'reader' ? currentBookCh : 0,
+          total: 10,
+          idx: currentBookView === 'closing' ? 9 : currentBookView === 'reader' ? currentBookCh + 1 : 0,
           el: d.body,
           secId: sec,
           filmIdx: -1,
@@ -414,7 +414,7 @@
           bk = 'closing';
           currentBookView = 'closing';
         } else if (readerEl && !readerEl.classList.contains('hidden')) {
-          bk = 'ch' + (currentBookCh || 1);
+          bk = 'ch' + (currentBookCh >= 0 ? currentBookCh : 0);
           currentBookView = 'reader';
         } else if (coverEl && !coverEl.classList.contains('hidden')) {
           bk = 'cover';
@@ -893,7 +893,7 @@
       w.addEventListener('book_opened', function () {
         try {
           currentBookView = 'cover';
-          currentBookCh = 0;
+          currentBookCh = -1;
           activeSec = 'book-cover';
           sendImmediateCustomEvent(
             { event: 'book_opened', section: 'book-cover', t: Date.now() - startedEpoch },
@@ -904,7 +904,8 @@
 
       w.addEventListener('book_chapter_viewed', function (e) {
         try {
-          var ch = (e && e.detail && Number(e.detail.chapter)) || 1;
+          var rawCh = e && e.detail && e.detail.chapter !== undefined ? Number(e.detail.chapter) : 0;
+          var ch = Number.isFinite(rawCh) ? rawCh : 0;
           var nowP = performance.now();
           commitDwellSlice(nowP);
           finalizeStop(nowP);
