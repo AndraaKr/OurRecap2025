@@ -59,6 +59,77 @@
         button, a { touch-action: manipulation; }
         body.page-enter { opacity: 0; }
         body.page-ready { opacity: 1; transition: opacity 0.65s ease, background-color 0.5s ease, color 0.5s ease; }
+
+        /* Tekstur kertas kapas halus & pencahayaan lembut seperti buku cetak */
+        .paper-canvas {
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(140, 90, 79, 0.065), transparent 62%),
+                radial-gradient(ellipse at 85% 95%, rgba(140, 90, 79, 0.045), transparent 55%);
+        }
+        .dark .paper-canvas {
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(196, 154, 142, 0.075), transparent 60%),
+                radial-gradient(ellipse at 85% 95%, rgba(196, 154, 142, 0.04), transparent 55%);
+        }
+        .paper-grain::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.032;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+        }
+        .dark .paper-grain::before { opacity: 0.045; }
+
+        /* Siluet sampul buku cetak dengan lipatan punggung buku di sisi kiri */
+        .book-cover-card {
+            position: relative;
+            background: linear-gradient(160deg, #FDFBF7 0%, #F7F1E7 55%, #F2E9DC 100%);
+            box-shadow:
+                0 26px 65px -24px rgba(35, 32, 30, 0.22),
+                0 4px 18px -6px rgba(35, 32, 30, 0.08),
+                inset 14px 0 22px -16px rgba(35, 32, 30, 0.16),
+                inset 1px 0 0 rgba(255, 255, 255, 0.7);
+        }
+        .dark .book-cover-card {
+            background: linear-gradient(160deg, #1B1A1E 0%, #161519 55%, #121215 100%);
+            box-shadow:
+                0 30px 75px -20px rgba(0, 0, 0, 0.72),
+                0 6px 20px -6px rgba(0, 0, 0, 0.45),
+                inset 14px 0 24px -16px rgba(0, 0, 0, 0.75),
+                inset 1px 0 0 rgba(255, 255, 255, 0.05);
+        }
+        .book-spine-crease {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 16px;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(140, 90, 79, 0.18) 12%, rgba(140, 90, 79, 0.18) 88%, transparent);
+            pointer-events: none;
+        }
+        .dark .book-spine-crease {
+            background: linear-gradient(to bottom, transparent, rgba(196, 154, 142, 0.14) 12%, rgba(196, 154, 142, 0.14) 88%, transparent);
+        }
+
+        /* Kartu halaman baca lembut di layar lebar */
+        .reader-sheet {
+            background: transparent;
+        }
+        @media (min-width: 640px) {
+            .reader-sheet {
+                background: rgba(255, 253, 249, 0.62);
+                border: 1px solid rgba(229, 221, 210, 0.75);
+                box-shadow: 0 20px 50px -34px rgba(35, 32, 30, 0.14);
+            }
+            .dark .reader-sheet {
+                background: rgba(24, 24, 28, 0.52);
+                border: 1px solid rgba(40, 39, 43, 0.85);
+                box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.55);
+            }
+        }
+
         .book-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
         .book-eq i { display: block; width: 2px; height: 100%; background: currentColor; border-radius: 2px; animation: bookEq 0.8s ease-in-out infinite alternate; }
         .book-eq i:nth-child(2) { animation-delay: 0.2s; height: 60%; }
@@ -71,7 +142,7 @@
         #photo-modal-img.is-dragging { cursor: grabbing; transition: none; }
     </style>
 </head>
-<body class="page-enter bg-paper-bg text-paper-text dark:bg-night-bg dark:text-night-text font-serif antialiased selection:bg-paper-accent/20 dark:selection:bg-night-accent/25 min-h-screen flex flex-col">
+<body class="page-enter paper-canvas paper-grain bg-paper-bg text-paper-text dark:bg-night-bg dark:text-night-text font-serif antialiased selection:bg-paper-accent/20 dark:selection:bg-night-accent/25 min-h-screen flex flex-col">
 
     <!-- Reading Progress Bar Ultra-Tipis (2px) di Paling Atas Layar -->
     <div id="progress-container" class="fixed top-0 left-0 right-0 h-[2px] z-50 bg-transparent pointer-events-none opacity-0 transition-opacity duration-500">
@@ -81,7 +152,7 @@
     <!-- ===================================================================== -->
     <!-- 1. HALAMAN SAMPUL PEMBUKA (COVER VIEW)                                -->
     <!-- ===================================================================== -->
-    <section id="cover-view" class="min-h-screen flex flex-col justify-between px-6 sm:px-10 py-8 sm:py-10 transition-opacity duration-700 opacity-100">
+    <section id="cover-view" class="relative z-10 min-h-screen flex flex-col justify-between px-4 sm:px-8 py-6 sm:py-9 transition-opacity duration-700 opacity-100">
         <!-- Baris Atas Sampul: Kembali ke Rekap & Toggle Tema -->
         <header class="w-full max-w-[660px] mx-auto flex items-center justify-between gap-2">
             <a href="index.html#from-book" class="inline-flex items-center gap-1.5 py-2 pr-2 font-sans text-[11px] tracking-[0.16em] uppercase text-paper-muted/80 dark:text-night-muted/80 hover:text-paper-accent dark:hover:text-night-accent transition-colors">
@@ -94,38 +165,75 @@
             </button>
         </header>
 
-        <!-- Konten Utama Sampul -->
-        <main class="w-full max-w-[580px] mx-auto my-auto py-12 sm:py-20 text-center">
-            <p class="font-sans text-[11px] sm:text-xs tracking-[0.24em] uppercase text-paper-accent dark:text-night-accent mb-4">
-                Arsip Tersembunyi &bull; 2025&ndash;2026
-            </p>
-            <p class="font-sans text-[11px] sm:text-xs tracking-[0.24em] uppercase text-paper-muted/80 dark:text-night-muted/80 mb-6">
-                Untuk Anggi
-            </p>
+        <!-- Konten Utama Sampul (Bingkai Buku Cetak) -->
+        <main class="w-full max-w-[465px] mx-auto my-auto py-8 sm:py-10">
+            <div class="book-cover-card overflow-hidden rounded-r-[22px] rounded-l-[8px] border border-paper-border/90 dark:border-night-border/90 p-3 sm:p-4">
+                <!-- Lipatan Punggung Buku -->
+                <div class="book-spine-crease" aria-hidden="true"></div>
 
-            <h1 class="font-display text-4xl sm:text-6xl font-normal tracking-tight leading-[1.15] text-paper-text dark:text-night-text mb-6">
-                Satu Nama di Halaman Terakhir
-            </h1>
+                <!-- Ornamen Ranting Tinta Halus (Sudut Kanan Atas & Kiri Bawah) -->
+                <svg class="pointer-events-none select-none absolute -top-2 -right-2 w-40 h-40 text-paper-accent/[0.11] dark:text-night-accent/[0.12]" viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" aria-hidden="true">
+                    <path d="M175 10 C140 35, 118 65, 92 115" />
+                    <path d="M142 36 C125 32, 112 36, 98 46" />
+                    <path d="M126 58 C134 72, 134 86, 128 102" />
+                    <path d="M112 80 C95 76, 82 82, 70 94" />
+                    <path d="M155 24 C159 38, 157 50, 148 64" />
+                    <circle cx="96" cy="46" r="2.2" fill="currentColor" opacity="0.55" />
+                    <circle cx="69" cy="95" r="2" fill="currentColor" opacity="0.5" />
+                    <circle cx="128" cy="103" r="1.8" fill="currentColor" opacity="0.45" />
+                </svg>
+                <svg class="pointer-events-none select-none absolute -bottom-3 -left-1 w-36 h-36 text-paper-accent/[0.09] dark:text-night-accent/[0.10] rotate-180" viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" aria-hidden="true">
+                    <path d="M175 10 C140 35, 118 65, 92 115" />
+                    <path d="M142 36 C125 32, 112 36, 98 46" />
+                    <path d="M126 58 C134 72, 134 86, 128 102" />
+                    <circle cx="96" cy="46" r="2" fill="currentColor" opacity="0.5" />
+                </svg>
 
-            <p class="font-serif text-base sm:text-lg leading-relaxed text-paper-muted dark:text-night-muted max-w-md mx-auto mb-10">
-                Catatan yang Tidak Pernah Sempat Terucap dari Masa Kecil hingga Dewasa
-            </p>
+                <!-- Bingkai Garis Editorial Bagian Dalam -->
+                <div class="relative rounded-r-[16px] rounded-l-[5px] border border-paper-accent/20 dark:border-night-accent/20 px-6 sm:px-9 py-10 sm:py-12 text-center">
+                    <p class="font-sans text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-paper-accent dark:text-night-accent mb-3">
+                        Arsip Tersembunyi &bull; 2025&ndash;2026
+                    </p>
 
-            <!-- Garis Pemisah Editorial -->
-            <div class="w-14 h-[1px] bg-paper-accent/50 dark:bg-night-accent/50 mx-auto mb-10"></div>
+                    <p class="font-handwriting text-2xl sm:text-[26px] text-paper-muted/90 dark:text-night-muted/90 mb-7">
+                        untuk Anggi
+                    </p>
 
-            <!-- Epigraf / Kutipan Pembuka -->
-            <blockquote class="max-w-md mx-auto mb-12 px-4">
-                <p class="font-serif italic text-sm sm:text-[15.5px] leading-[1.85] text-paper-muted dark:text-night-muted">
-                    &ldquo;Kamu cinta pertamaku. Mungkin itu sebabnya aku tidak pernah benar-benar tahu cara berhenti dengan rapi&mdash;karena sebelum kamu, aku memang belum pernah belajar.&rdquo;
-                </p>
-            </blockquote>
+                    <h1 class="font-display text-[36px] sm:text-[46px] font-normal tracking-tight leading-[1.12] text-paper-text dark:text-night-text mb-5">
+                        Satu Nama
+                        <span class="block italic text-paper-accent dark:text-night-accent mt-1">di Halaman Terakhir</span>
+                    </h1>
 
-            <!-- Tombol Mulai Membaca -->
-            <button type="button" onclick="openChapter(0)" class="group inline-flex items-center gap-3 px-8 py-3.5 rounded-full font-sans text-xs sm:text-sm tracking-[0.12em] uppercase border border-paper-accent/70 dark:border-night-accent/70 bg-paper-surface/50 dark:bg-night-surface/60 text-paper-text dark:text-night-text hover:bg-paper-accent hover:text-paper-bg dark:hover:bg-night-accent dark:hover:text-night-bg transition-all duration-300">
-                <span>Buka Halaman Pertama</span>
-                <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
-            </button>
+                    <p class="font-serif text-[14.5px] sm:text-[15.5px] leading-[1.75] text-paper-muted dark:text-night-muted max-w-[310px] mx-auto mb-8">
+                        Catatan yang Tidak Pernah Sempat Terucap dari Masa Kecil hingga Dewasa
+                    </p>
+
+                    <!-- Pemisah Ornamen Tipis -->
+                    <div class="flex items-center justify-center gap-3 mb-8 text-paper-accent/55 dark:text-night-accent/55" aria-hidden="true">
+                        <span class="w-10 h-[1px] bg-current"></span>
+                        <span class="text-[10px]">&#10022;</span>
+                        <span class="w-10 h-[1px] bg-current"></span>
+                    </div>
+
+                    <!-- Kutipan Pembuka Sampul -->
+                    <blockquote class="max-w-[340px] mx-auto mb-9 px-1">
+                        <p class="font-serif italic text-[13.5px] sm:text-[14.5px] leading-[1.85] text-paper-muted dark:text-night-muted">
+                            &ldquo;Kamu cinta pertamaku. Mungkin itu sebabnya aku tidak pernah benar-benar tahu cara berhenti dengan rapi&mdash;karena sebelum kamu, aku memang belum pernah belajar.&rdquo;
+                        </p>
+                    </blockquote>
+
+                    <!-- Tombol Mulai Membaca -->
+                    <button type="button" onclick="openChapter(0)" class="group inline-flex items-center gap-3 px-7 sm:px-8 py-3.5 rounded-full font-sans text-xs tracking-[0.14em] uppercase border border-paper-accent/75 dark:border-night-accent/75 bg-paper-accent text-paper-bg dark:bg-night-accent dark:text-night-bg hover:opacity-90 shadow-sm transition-all duration-300">
+                        <span>Buka Halaman Pertama</span>
+                        <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+                    </button>
+
+                    <!-- Info Edisi Buku -->
+                    <p class="mt-7 font-sans text-[10px] tracking-[0.2em] uppercase text-paper-muted/65 dark:text-night-muted/65">
+                        Prolog &amp; 7 Bab &bull; 12 Arsip Foto
+                    </p>
+                </div>
+            </div>
         </main>
 
         <!-- Catatan Kaki Sampul -->
@@ -139,7 +247,7 @@
     <!-- ===================================================================== -->
     <!-- 2. TAMPILAN BACA (READER VIEW)                                        -->
     <!-- ===================================================================== -->
-    <section id="reader-view" class="hidden flex-col min-h-screen transition-opacity duration-700 opacity-0">
+    <section id="reader-view" class="relative z-10 hidden flex-col min-h-screen transition-opacity duration-700 opacity-0">
         <!-- Sticky Header Minimalis -->
         <header class="sticky top-0 z-30 bg-paper-bg/92 dark:bg-night-bg/92 backdrop-blur-md border-b border-paper-border/75 dark:border-night-border/75 transition-colors duration-500">
             <div class="w-full max-w-[700px] mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
@@ -172,55 +280,66 @@
         </header>
 
         <!-- Area Konten Narasi Bab -->
-        <main class="flex-1 w-full max-w-[650px] mx-auto px-6 sm:px-8 pt-12 sm:pt-20 pb-20 sm:pb-28">
-            <article id="chapter-article" class="transition-opacity duration-500 opacity-100">
-                <!-- Header Bab -->
-                <div class="mb-12 sm:mb-14">
-                    <p id="chapter-number" class="font-sans text-xs tracking-[0.24em] uppercase text-paper-accent dark:text-night-accent mb-3.5">
-                        Prolog
-                    </p>
-                    <h2 id="chapter-title" class="font-display text-3xl sm:text-[42px] font-normal leading-[1.2] text-paper-text dark:text-night-text mb-6"></h2>
-                    <div class="w-12 h-[1px] bg-paper-accent/50 dark:bg-night-accent/50"></div>
+        <main class="flex-1 w-full max-w-[680px] mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-20 sm:pb-24">
+            <div class="reader-sheet sm:rounded-2xl sm:px-12 sm:py-14">
+                <article id="chapter-article" class="transition-opacity duration-500 opacity-100">
+                    <!-- Header Bab -->
+                    <div class="mb-11 sm:mb-12">
+                        <p id="chapter-number" class="font-sans text-[11px] tracking-[0.24em] uppercase text-paper-accent dark:text-night-accent mb-3">
+                            Prolog
+                        </p>
+                        <h2 id="chapter-title" class="font-display text-3xl sm:text-[40px] font-normal leading-[1.2] text-paper-text dark:text-night-text mb-6"></h2>
+                        <div class="flex items-center gap-3 text-paper-accent/55 dark:text-night-accent/55" aria-hidden="true">
+                            <span class="w-12 h-[1px] bg-current"></span>
+                            <span class="text-[9px]">&#10022;</span>
+                        </div>
+                    </div>
+
+                    <!-- Isi Paragraf Narasi -->
+                    <div id="chapter-body" class="space-y-6 sm:space-y-7 text-[16.5px] sm:text-[17.5px] leading-[1.95] text-paper-text/90 dark:text-night-text/90"></div>
+
+                    <!-- Bingkai Foto Kenangan Editorial (Bab I, Bab III, dan Bab V) -->
+                    <div id="chapter-gallery" class="hidden mt-14 pt-10 border-t border-paper-border/70 dark:border-night-border/70">
+                        <p class="font-sans text-[11px] tracking-[0.22em] uppercase text-paper-muted dark:text-night-muted mb-6">
+                            Arsip Bingkai Kenangan
+                        </p>
+                        <div id="chapter-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+                    </div>
+
+                    <!-- Tanda Tangan Tulisan Tangan Khusus Bab VII -->
+                    <div id="chapter-signature" class="hidden mt-16 pt-10 border-t border-paper-border/70 dark:border-night-border/70 text-right">
+                        <p class="font-handwriting text-2xl sm:text-3xl text-paper-accent dark:text-night-accent">
+                            &mdash; Dari seseorang yang pernah mencintaimu sejak kecil
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Kaki Halaman Ala Buku Cetak -->
+                <div class="mt-16 pt-6 border-t border-paper-border/70 dark:border-night-border/70 flex items-center justify-between text-[11px] font-serif italic text-paper-muted/75 dark:text-night-muted/75">
+                    <span id="chapter-running-footer">Prolog &nbsp;|&nbsp; Satu Nama di Halaman Terakhir</span>
+                    <span class="font-sans not-italic text-[10px] tracking-[0.18em] uppercase text-paper-accent/70 dark:text-night-accent/70" id="chapter-running-progress">0 / 7</span>
                 </div>
 
-                <!-- Isi Paragraf Narasi -->
-                <div id="chapter-body" class="space-y-6 sm:space-y-7 text-[16.5px] sm:text-[17.5px] leading-[1.95] text-paper-text/90 dark:text-night-text/90"></div>
+                <!-- Navigasi Footer Antar Bab -->
+                <nav aria-label="Navigasi Bab" class="mt-6 flex items-center justify-between gap-4">
+                    <button id="btn-prev" type="button" onclick="prevChapter()" class="inline-flex items-center gap-2 py-3 px-4 -ml-4 rounded-xl font-sans text-xs sm:text-sm tracking-wide text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
+                        <span aria-hidden="true">&larr;</span>
+                        <span id="btn-prev-label">Sampul</span>
+                    </button>
 
-                <!-- Bingkai Foto Kenangan Editorial (Bab I, Bab III, dan Bab V) -->
-                <div id="chapter-gallery" class="hidden mt-14 pt-10 border-t border-paper-border/70 dark:border-night-border/70">
-                    <p class="font-sans text-[11px] tracking-[0.22em] uppercase text-paper-muted dark:text-night-muted mb-6">
-                        Arsip Bingkai Kenangan
-                    </p>
-                    <div id="chapter-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
-                </div>
-
-                <!-- Tanda Tangan Tulisan Tangan Khusus Bab VII -->
-                <div id="chapter-signature" class="hidden mt-16 pt-10 border-t border-paper-border/70 dark:border-night-border/70 text-right">
-                    <p class="font-handwriting text-2xl sm:text-3xl text-paper-accent dark:text-night-accent">
-                        &mdash; Dari seseorang yang pernah mencintaimu sejak kecil
-                    </p>
-                </div>
-            </article>
-
-            <!-- Navigasi Footer Antar Bab -->
-            <nav aria-label="Navigasi Bab" class="mt-20 pt-8 border-t border-paper-border dark:border-night-border flex items-center justify-between gap-4">
-                <button id="btn-prev" type="button" onclick="prevChapter()" class="inline-flex items-center gap-2 py-3 px-4 -ml-4 rounded-xl font-sans text-xs sm:text-sm tracking-wide text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
-                    <span aria-hidden="true">&larr;</span>
-                    <span id="btn-prev-label">Sampul</span>
-                </button>
-
-                <button id="btn-next" type="button" onclick="nextChapter()" class="group inline-flex items-center gap-2.5 py-3 px-6 rounded-full font-sans text-xs sm:text-sm tracking-wide border border-paper-accent/70 dark:border-night-accent/70 bg-paper-surface/50 dark:bg-night-surface/60 text-paper-text dark:text-night-text hover:bg-paper-accent hover:text-paper-bg dark:hover:bg-night-accent dark:hover:text-night-bg transition-all duration-300">
-                    <span id="btn-next-label">Mulai Bab I</span>
-                    <span id="btn-next-arrow" class="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true">&rarr;</span>
-                </button>
-            </nav>
+                    <button id="btn-next" type="button" onclick="nextChapter()" class="group inline-flex items-center gap-2.5 py-3 px-6 rounded-full font-sans text-xs sm:text-sm tracking-wide border border-paper-accent/70 dark:border-night-accent/70 bg-paper-surface/50 dark:bg-night-surface/60 text-paper-text dark:text-night-text hover:bg-paper-accent hover:text-paper-bg dark:hover:bg-night-accent dark:hover:text-night-bg transition-all duration-300">
+                        <span id="btn-next-label">Mulai Bab I</span>
+                        <span id="btn-next-arrow" class="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true">&rarr;</span>
+                    </button>
+                </nav>
+            </div>
         </main>
     </section>
 
     <!-- ===================================================================== -->
     <!-- 3. HALAMAN PENUTUP ("TUTUP BUKU & IKHLASKAN" / CLOSING VIEW)          -->
     <!-- ===================================================================== -->
-    <section id="closing-view" class="hidden min-h-screen flex-col justify-between px-6 sm:px-10 py-10 transition-opacity duration-700 opacity-0">
+    <section id="closing-view" class="relative z-10 hidden min-h-screen flex-col justify-between px-4 sm:px-8 py-6 sm:py-9 transition-opacity duration-700 opacity-0">
         <div class="w-full max-w-[660px] mx-auto flex items-center justify-between">
             <span class="font-sans text-[11px] tracking-[0.2em] uppercase text-paper-muted/75 dark:text-night-muted/75">
                 Halaman Terakhir
@@ -231,34 +350,50 @@
             </button>
         </div>
 
-        <main class="w-full max-w-[540px] mx-auto my-auto py-14 text-center">
-            <p class="font-sans text-[11px] tracking-[0.24em] uppercase text-paper-accent dark:text-night-accent mb-8">
-                Buku Telah Ditutup
-            </p>
+        <main class="w-full max-w-[500px] mx-auto my-auto py-8 sm:py-10">
+            <div class="book-cover-card overflow-hidden rounded-r-[22px] rounded-l-[8px] border border-paper-border/90 dark:border-night-border/90 p-3 sm:p-4">
+                <div class="book-spine-crease" aria-hidden="true"></div>
+                <svg class="pointer-events-none select-none absolute -top-2 -right-2 w-36 h-36 text-paper-accent/[0.10] dark:text-night-accent/[0.11]" viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" aria-hidden="true">
+                    <path d="M175 10 C140 35, 118 65, 92 115" />
+                    <path d="M142 36 C125 32, 112 36, 98 46" />
+                    <path d="M126 58 C134 72, 134 86, 128 102" />
+                    <circle cx="96" cy="46" r="2" fill="currentColor" opacity="0.5" />
+                </svg>
 
-            <div class="w-12 h-[1px] bg-paper-accent/50 dark:bg-night-accent/50 mx-auto mb-10"></div>
+                <div class="relative rounded-r-[16px] rounded-l-[5px] border border-paper-accent/20 dark:border-night-accent/20 px-6 sm:px-9 py-10 sm:py-12 text-center">
+                    <p class="font-sans text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-paper-accent dark:text-night-accent mb-7">
+                        Buku Telah Ditutup
+                    </p>
 
-            <blockquote class="font-display italic text-2xl sm:text-[32px] leading-[1.48] text-paper-text dark:text-night-text mb-8">
-                &ldquo;Namamu tidak hilang. Ia hanya pindah ke tempat yang paling tenang&mdash;di dalam doa-doa baik yang tetap tinggal di belakang.&rdquo;
-            </blockquote>
+                    <div class="flex items-center justify-center gap-3 mb-8 text-paper-accent/55 dark:text-night-accent/55" aria-hidden="true">
+                        <span class="w-10 h-[1px] bg-current"></span>
+                        <span class="text-[10px]">&#10022;</span>
+                        <span class="w-10 h-[1px] bg-current"></span>
+                    </div>
 
-            <p class="font-serif text-sm sm:text-base leading-relaxed text-paper-muted dark:text-night-muted max-w-md mx-auto mb-10">
-                Terima kasih sudah pernah menjadi bagian paling berkesan dari masa kecil hingga perjalanan dewasaku, Nggi. Sampai di sini saja ceritanya. Semoga kamu selalu baik-baik saja.
-            </p>
+                    <blockquote class="font-display italic text-2xl sm:text-[29px] leading-[1.48] text-paper-text dark:text-night-text mb-7">
+                        &ldquo;Namamu tidak hilang. Ia hanya pindah ke tempat yang paling tenang&mdash;di dalam doa-doa baik yang tetap tinggal di belakang.&rdquo;
+                    </blockquote>
 
-            <p class="font-handwriting text-2xl sm:text-3xl text-paper-accent dark:text-night-accent mb-12">
-                &mdash; Dari seseorang yang pernah mencintaimu sejak kecil
-            </p>
+                    <p class="font-serif text-sm sm:text-[15.5px] leading-[1.85] text-paper-muted dark:text-night-muted max-w-md mx-auto mb-9">
+                        Terima kasih sudah pernah menjadi bagian paling berkesan dari masa kecil hingga perjalanan dewasaku, Nggi. Sampai di sini saja ceritanya. Semoga kamu selalu baik-baik saja.
+                    </p>
 
-            <div class="w-12 h-[1px] bg-paper-accent/50 dark:bg-night-accent/50 mx-auto mb-12"></div>
+                    <p class="font-handwriting text-2xl sm:text-3xl text-paper-accent dark:text-night-accent mb-9">
+                        &mdash; Dari seseorang yang pernah mencintaimu sejak kecil
+                    </p>
 
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-                <a href="index.html#from-book" class="w-full sm:w-auto px-7 py-3 rounded-full font-sans text-xs tracking-[0.14em] uppercase border border-paper-accent/70 dark:border-night-accent/70 bg-paper-surface/60 dark:bg-night-surface/60 text-paper-text dark:text-night-text hover:bg-paper-accent hover:text-paper-bg dark:hover:bg-night-accent dark:hover:text-night-bg transition-all duration-300">
-                    &larr; Kembali ke Rekap 2025
-                </a>
-                <button type="button" onclick="openChapter(0)" class="w-full sm:w-auto px-6 py-3 rounded-full font-sans text-xs tracking-[0.14em] uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
-                    Baca Ulang dari Awal
-                </button>
+                    <div class="w-12 h-[1px] bg-paper-accent/40 dark:bg-night-accent/40 mx-auto mb-9"></div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <a href="index.html#from-book" class="w-full sm:w-auto px-6 py-3 rounded-full font-sans text-xs tracking-[0.14em] uppercase border border-paper-accent/75 dark:border-night-accent/75 bg-paper-accent text-paper-bg dark:bg-night-accent dark:text-night-bg hover:opacity-90 transition-all duration-300">
+                            &larr; Kembali ke Rekap 2025
+                        </a>
+                        <button type="button" onclick="openChapter(0)" class="w-full sm:w-auto px-5 py-3 rounded-full font-sans text-xs tracking-[0.14em] uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
+                            Baca Ulang dari Awal
+                        </button>
+                    </div>
+                </div>
             </div>
         </main>
 
@@ -441,25 +576,23 @@
                 title: "Tiba-Tiba Kita Sedekat Ini",
                 minTrackIdx: 4,
                 paragraphs: [
-                    "Baru bertahun-tahun kemudian, saat sudah beranjak dewasa, aku ikut karang taruna—kartar—di lingkungan rumah, lalu setahun setelahnya kamu menyusul ikut juga. Di sanalah kita mulai berkomunikasi lagi. Memang tidak dekat, dan kita praktis cuma ketemu setahun sekali tiap ada event lomba Agustusan—tempat kamu kadang sesekali spill sedikit tentang pacarmu sementara aku mendengarkan layaknya teman satu RT biasa.",
-                    "Lalu tahun 2025 datang membawa kejutan yang sama sekali tidak masuk rencanaku. Usiaku dua puluh tiga, kamu dua puluh. Pintu lama di antara kita tiba-tiba terbuka cuma gara-gara komentarmu di status hasil game WhatsApp-ku. Dari bahas game, tiba-tiba kita jadi chatting-an setiap hari. Tiba-tiba kamu cerita panjang soal banyak hal. Tiba-tiba kita teleponan berjam-jam sampai lewat tengah malam. Tiba-tiba video call. Tiba-tiba kita terjebak di era muncak Roblox bareng—dari masih pakai avatar bacon, berhasil summit Gunung Sunda, Gunung Jawa yang serem, Gunung Talamau, Gunung Masurai sampai sempat gendong-gendongan, sampai berkali-kali jatuh dan ngulang di tangga keramat Gunung Everest sambil ketawa-ketawa sendiri.",
-                    "Tiba-tiba kita main biliar berdua, di mana kamu ketawa lepas lalu nyeletuk, “Kok bisa sih kita sekarang jadi sedekat ini? Haha... CLBK kah kita ini?” Tiba-tiba aku menjemputmu di kos Surabaya, tiba-tiba kamu merangkulku di atas motor, dan tiba-tiba aku merasa ada yang kosong kalau sehari saja tidak bertukar kabar denganmu.",
+                    "Baru bertahun-tahun kemudian, saat sudah beranjak dewasa, aku ikut karang taruna—kartar—di lingkungan rumah, lalu setahun setelahnya kamu menyusul ikut juga. Di sanalah kita mulai berkomunikasi lagi. Memang tidak dekat, dan kita praktis cuma ketemu setahun sekali tiap ada event lomba Agustusan—tempat kamu kadang sesekali bercerita sedikit tentang hari-harimu sementara aku mendengarkan layaknya teman satu RT biasa.",
+                    "Lalu tahun 2025 datang membawa kejutan yang sama sekali tidak masuk rencanaku. Usiaku dua puluh tiga, kamu dua puluh. Pintu lama di antara kita tiba-tiba terbuka cuma gara-gara komentarmu di status hasil game WhatsApp-ku. Dari bahas game, tiba-tiba kita jadi chatting-an setiap hari. Tiba-tiba kita teleponan berjam-jam sampai lewat tengah malam, video call, main biliar berdua sambil ketawa-ketawa (“Kok bisa sih kita sekarang jadi sedekat ini? Haha... CLBK kah kita ini?”), sampai ikut terseret serunya era muncak Roblox, nongkrong di Ejji Coffee Corner menemanimu mengulas editan tugas akhir, dan hebohnya Karnaval Siwalanpanji bareng teman-teman lingkungan.",
+                    "Tiba-tiba aku menjemputmu di kos Surabaya, tiba-tiba kamu merangkulku di atas motor, dan tiba-tiba aku merasa ada yang kosong kalau sehari saja tidak bertukar kabar denganmu.",
                     "---",
                     "Malam pertama kita keliling Surabaya melihat city light tidak akan pernah hilang dari kepalaku. Di atas motor sambil mendengarkan musik, kamu menyandarkan dagumu di pundakku lalu bertanya apakah kamu cinta pertamaku. Untuk pertama kalinya setelah sekian tahun, aku tidak kabur dan tidak bercanda:",
                     ">> Iya. Kayaknya jalan-jalan ini bakal aku kenang terus, karena ini jalan-jalan pertamaku sama cinta pertamaku.",
                     "Malam itu aku pulang dengan rasa syukur yang susah dijelaskan—sampai terbawa ke dalam doa setiap selesai salat.",
-                    "Tapi kembali dekat denganmu juga sempat bikin aku kaget sendiri. Kamu sudah tumbuh jauh lebih berani dan bebas daripada bayangan masa kecil yang dulu kusimpan—sampai pertengahan April kamu sempat tiga hari berturut-turut mengajakku coba masuk ke Shelter Surabaya. Jujur, aku bingung setengah mati waktu itu. Di satu sisi, dunia malam bertentangan dengan prinsip yang kupegang; di sisi lain, aku takut banget penolakanku bakal bikin kamu kecewa atau menganggapku terlalu kaku. Akhirnya aku menolak sehalus yang kubisa sambil diam-diam mulai merasa minder sendiri.",
-                    "Tapi pikiran-pikiran cemas itu langsung luluh sehari kemudian cuma gara-gara satu pesanmu di layar chat:",
+                    "Tapi kembali dekat denganmu juga sempat bikin aku diam-diam minder sendiri. Kamu tumbuh jadi sosok yang jauh lebih berani, penuh energi, dan punya dunia yang luas—sementara aku masih cowok rumahan yang cenderung kaku dan sering takut salah langkah. Apalagi waktu pernah dengar obrolan bareng Krisna tentang seseorang yang dianggap terlalu baik sampai terasa berlebihan, aku langsung mundur setengah langkah di dalam kepala, berusaha menahan diri supaya ketulusanku tidak pernah bikin kamu merasa sesak.",
+                    "Untungnya, semua pikiran cemas itu sering langsung luluh cuma gara-gara satu pesan hangatmu di layar chat:",
                     ">> Engga sayang, aku kosongin jadwalku buat kamu.",
                     "Tidak lama setelahnya, tanggal 17 April, rencana biliar kita berubah jadi main PS di Astro Signature. Aku masih ingat momen kecil waktu keluar dari kamar mandi di sana, kamu tiba-tiba menanyakan peribahasa “air panas lama-lama jadi dingin”—seolah kamu sendiri sedang menebak apakah rasaku bisa bertahan atau cuma hangat di awal saja. Malamnya kita jalan kaki menyusuri Jalan Tunjungan yang ramai. Di antara langkah orang-orang, tanganmu lebih dulu meraih dan menggenggam tanganku. Aku cuma berjalan pelan di sebelahmu, masih belum benar-benar percaya semuanya nyata.",
-                    "Memang tidak selalu mulus. Di akhir April sampai Mei, aku juga mulai belajar menghadapi suasana hatimu yang kadang berubah secepat cuaca—dari panggilan “sayang” bisa mendadak jadi “mas” dengan balasan singkat bertitik, lalu tiba-tiba cair lagi sambil kamu bilang marahmu “pasti palsu kok, aman aja.” Aku juga masih ingat celetukanmu waktu kumpul bareng Krisna tentang seseorang yang diputusin karena “terlalu baik, jatuhnya kayak terlalu obses.” Kamu bicara biasa saja, tapi di dalam kepala kalimat itu langsung bikin aku mundur setengah langkah—menahan diri supaya ketulusanku tidak pernah terasa bikin kamu sesak.",
                     "---",
                     "Kalau aku boleh menyimpan satu fase dari 2025 tanpa mengubah satu hari pun, mungkin bulan Juni ada di urutan paling atas.",
-                    "Waktu itu aku sibuk-sibuknya mengurus berkas sidang skripsi sampai rencana ketemuan kita sempat batal. Kamu ngambek dan memanggilku “pembohong”, lalu menyindir soal kata pengantar skripsiku. Malam itu aku cuma memesankan kopi Fore lewat ojol buat meredakan ngambekmu, lalu memotretkan draf lembar persembahan skripsiku yang sengaja tidak kutulis namanya: “Teruntuk seseorang yang belum bisa penulis tulis dengan jelas namanya di sini, namun telah Allah tulis dengan sempurna dalam catatan takdir-Nya...” Melihat reaksimu yang salah tingkah berkepanjangan malam itu, semua lelahku langsung hilang begitu saja.",
+                    "Waktu itu aku sibuk-sibuknya mengurus berkas sidang skripsi sampai rencana ketemuan kita sempat batal. Malam itu aku memesan kopi Fore lewat ojol untukmu, lalu memotretkan draf lembar persembahan skripsiku yang sengaja tidak kutulis namanya: “Teruntuk seseorang yang belum bisa penulis tulis dengan jelas namanya di sini, namun telah Allah tulis dengan sempurna dalam catatan takdir-Nya...” Melihat reaksimu yang salah tingkah berkepanjangan malam itu, semua lelahku langsung hilang begitu saja.",
                     "Di waktu yang berdekatan, kita juga sempat bertukar cerita tentang mimpi yang sampai hari ini masih sering membuatku terdiam. Aku mimpi kamu memanggilku “Mas And” berulang-ulang, lalu di tempat yang asing bersama Adit, aku mencari jejakmu yang berwujud seekor kucing lincah. Di akhir mimpi itu, aku meletakkan hadiah perpisahan lalu berjalan mundur menuju stasiun sambil melambaikan tangan, berharap sekali saja kamu menoleh—tapi sampai langkahku hilang, kamu tidak menoleh sama sekali. Lalu kamu bercerita dua mimpimu tentangku: aku yang menangis diam-diam di taman, dan aku di masa depan yang sukses lalu melupakanmu. Setelah selesai bercerita, keluar pertanyaanmu yang menggantung lama sekali di kepalaku:",
                     ">> Kenapa ya kamu di mimpiku selalu tentang sedih, tapi mimpimu selalu bahagia tentang aku?",
-                    "Aku juga tidak akan lupa sore yang kacau saat kamu bangun kesiangan, jatuh bareng motor di depan kos, asam lambungmu kumat, sampai kita terlambat empat puluh menit masuk studio nonton film horor. Sehabis itu kita geser duduk di K3 Mart Tunjungan. Melihatmu masih lelah menahan sakit perut, aku iseng beli satu set brick kecil untuk kita rakit bareng. Detik itu juga kamu terdiam kaget, menutup wajahmu ke meja, dan suaramu yang tadinya kesal langsung berubah lembut sekali. Sepulang hujan malam itu di atas motor sambil berbagi TWS, pelukanmu terasa lebih erat dari biasanya. Waktu aku bilang cuma ingin mengumpulkan kenangan bersamamu, kamu nyeletuk bercanda, “Kenapa kenangan... kayak pertemuan terakhir aja?” Kamu tidak tahu kalau di balik kaca helm malam itu, mataku sudah panas menahan air mata.",
-                    "Masih banyak potongan kecil lain yang rasanya sayang kalau tidak kusebut di sini—nongkrong di Ejji Coffee Corner sambil menemanimu mengulas editan tugas akhir sampai kamu sempat nangis lega waktu editannya selesai, mengumpulkan stok foto dan TikTok banyak sekali di sana, sampai hebohnya persiapan Karnaval Siwalanpanji bareng teman-teman lingkungan dari latihan, nonton bazar, sampai maskotnya tumbang.",
+                    "Aku juga tidak akan lupa sore yang kacau saat kamu bangun kesiangan, jatuh bareng motor di depan kos, asam lambungmu kumat, sampai kita terlambat empat puluh menit masuk studio nonton film horor. Sehabis itu kita geser duduk di K3 Mart Tunjungan. Melihatmu masih lelah menahan sakit perut, aku iseng beli satu set brick kecil untuk kita rakit bareng. Detik itu juga kamu terdiam kaget, menutup wajahmu ke meja, dan suaramu yang tadinya lelah langsung berubah lembut sekali. Sepulang hujan malam itu di atas motor sambil berbagi TWS, pelukanmu terasa lebih erat dari biasanya. Waktu aku bilang cuma ingin mengumpulkan kenangan bersamamu, kamu nyeletuk bercanda, “Kenapa kenangan... kayak pertemuan terakhir aja?” Kamu tidak tahu kalau di balik kaca helm malam itu, mataku sudah panas menahan air mata.",
                     "---",
                     "Memasuki awal Juli 2025, kamu memberi kabar akan berhenti ngekos di Surabaya. Entah kenapa kabar itu langsung bikin dadaku sepi. Dini hari tanggal 3 Juli, aku mengirim pesan singkat: “Req terakhir keliling Surabaya berdua,” yang langsung kamu balas emosional: “JANCOK 💔” — lalu mengiyakan. Sayangnya rencana itu justru batal dari sisiku sendiri karena tabunganku menipis habis buat biaya cetak skripsi, dan aku memilih jujur daripada memaksakan berangkat tanpa bisa membuatmu nyaman di jalan.",
                     "Lalu di hari sidangku, kamu datang membawa hadiah dari OhSome!—matcha, cokelat Dubai, sepucuk surat panjang, dan satu set bunga brick dengan pesan khasmu: “Ini bunga abadi, kamu rakit sendiri, sudah besar kok.” Hadiah itu sengaja tidak langsung kubuka sendirian di rumah. Aku baru merakitnya kelopak demi kelopak beberapa hari kemudian waktu kita duduk bareng di meja Nugaspace—niatnya nugas, tapi ujung-ujungnya tetap main Roblox bareng sambil ketawa-ketawa. Dari meja Nugaspace itulah aku diam-diam menyimpan satu janji: nanti waktu giliranmu sempro atau lulus, gantian aku yang memberimu bunga abadi itu.",
@@ -540,7 +673,7 @@
                     "Rencananya kita mau mampir Fudgybro dulu, tapi kamu menolak karena takut kemalaman, jadi kita langsung geser ke Tunjungan untuk fotobooth bareng. Di luar dugaan, gerimis berubah jadi hujan deras tepat setelah lembar foto kita selesai tercetak. Karena kamu lapar di tengah dinginnya udara, kita nekat menyeberang jalan hujan-hujanan demi makan Mie Jol, lalu berbagi satu payung ojek berjalan berdampingan menuju parkiran setelah kamu menegurku waktu aku sempat menolaknya: “Kenapa ditolak, hujan gini lho.”",
                     "Di parkiran yang basah oleh tempias hujan, aku sengaja memperlambat gerakanku—memasangkan helm ke kepalamu, mengancingkan talinya pelan-pelan, lalu merapikan kancing jas hujanmu satu per satu. Ada sepersekian detik yang sunyi sekali tepat di hadapanku, saat gerak tubuhmu seolah hampir memelukku sebelum kita pulang. Sepanjang perjalanan pulang menembus hujan deras, sesekali kugenggam tanganmu yang basah dan dingin—menyimpan setiap detiknya sebagai salam perpisahan paling sunyi.",
                     "---",
-                    "Beberapa hari setelahnya, aku mengirimkan voice note memintamu jujur saja kalau memang sudah dekat dengan seseorang agar aku tahu kapan harus mundur. Malam 11 Januari, jawaban jujurmu akhirnya datang lewat pesan panjang: kamu bilang kita memang tidak bisa terus seperti ini, mengaku malu menyembunyikan kedekatanmu dengan Mas K, sadar bahwa rundown hari itu diam-diam kuniati sebagai pertemuan terakhir, dan berterima kasih atas semua pengalaman bersama sosok yang lebih dewasa.",
+                    "Beberapa hari setelahnya, aku mengirimkan voice note memintamu jujur saja kalau memang sudah ada seseorang yang mulai dekat denganmu agar aku tahu kapan harus mundur. Malam 11 Januari, jawaban jujurmu akhirnya datang lewat pesan panjang yang tenang dan terbuka: kamu bilang kita memang tidak bisa terus berada di ruang yang sama, jujur soal kedekatanmu dengan Mas K, sadar bahwa rundown hari itu diam-diam kuniati sebagai pertemuan terakhir, dan berterima kasih atas semua pengalaman bersama sosok yang lebih dewasa.",
                     "Aku tidak langsung membalas malam itu karena keesokan harinya harus pulang-pergi ke Bojonegoro mengurus urusan keluarga. Sepulang dari sana, badan remuk dan kepala pusing nyaris muntah, tepat pukul 03.17 dini hari tanggal 13 Januari aku akhirnya membalas satu per satu dengan kepala tenang—ikhlas mundur agar tidak mengganggu langkahmu, mendoakan kuliah dan wisudamu, serta kembali menyebut janji bunga abadi. Dua hari kemudian, pagi 15 Januari, setelah meminta beberapa foto dan video kenangan terakhir kita agar tidak hilang, semuanya ditutup dengan damai. Sejak hari itu kita sepakat berhenti jadi teman dekat yang tiap hari berkabar dan kembali membatasi diri seperti dulu—cuma tetangga. “Momen yang bakal tak kenang terus sih ini.”"
                 ],
                 verse: [
@@ -609,11 +742,11 @@
                 minTrackIdx: 7,
                 paragraphs: [
                     "Orang sering mengira kalau perpisahan sudah ditutup baik-baik, semuanya bakal langsung selesai. Ternyata proses pulih tidak pernah berjalan selurus itu.",
-                    "Setelah satu setengah bulan menjalani hari-hari yang mulai tenang, datang tanggal 19 Maret 2026—ulang tahunmu yang ke-21. Seharian aku ragu apakah masih pantas menyapamu, sampai aku sengaja menahan hampir dua puluh empat jam penuh sebelum mengirim ucapan singkat. Aku sama sekali tidak menyangka balasanmu datang sehangat itu: “Mas... akhirnya kamu chat aku lagi...” lalu “Maaf... terlalu senang.” Kamu mengaku sering teringat aku tapi takut memulai percakapan duluan.",
-                    "Keesokan harinya, 20 sampai 21 Maret, bertepatan dengan Idul Fitri, kita bertemu langsung saat silaturahmi keliling lingkungan rumah. Aku menahan diri sekuat tenaga supaya bersikap biasa-biasa saja di depan semua orang. Kita sempat saling bertukar THR dan Dana Kaget, lalu kamu menulis satu kalimat yang sempat bikin dadaku kembali goyah: “Very grateful to know you in this life...” tidak lama sebelum kamu me-repost lagu “Promise” dari Laufey. Sempat butuh beberapa bulan lagi buatku benar-benar belajar berdiri tegak setelah itu.",
+                    "Setelah satu setengah bulan menjalani hari-hari yang mulai tenang, datang tanggal 19 Maret 2026—ulang tahunmu yang ke-21. Seperti yang sempat kujujurkan kepadamu waktu itu, seharian aku sempat ragu apakah masih pantas menyapamu, sampai baru berani mengirim ucapan singkat menjelang harimu hampir berakhir. Aku sama sekali tidak menyangka balasanmu datang sehangat itu: “Mas... akhirnya kamu chat aku lagi...” lalu “Maaf... terlalu senang.” Kamu mengaku sering teringat aku tapi takut memulai percakapan duluan.",
+                    "Keesokan harinya, 20 sampai 21 Maret, bertepatan dengan Idul Fitri, kita bertemu langsung saat silaturahmi keliling lingkungan rumah. Aku menahan diri sekuat tenaga supaya bersikap biasa-biasa saja di depan semua orang. Kita sempat saling bertukar THR dan Dana Kaget, lalu kamu menulis satu kalimat hangat yang sempat bikin dadaku kembali goyah: “Very grateful to know you in this life...” Sempat butuh beberapa bulan lagi buatku benar-benar belajar berdiri tegak setelah itu.",
                     "---",
                     "Pelan-pelan, memasuki penghujung 2026, hidupku akhirnya mulai menemukan ritmenya yang baru. Aku diterima bekerja sebagai digital marketing di sebuah perusahaan panel surya—pekerjaan yang bikin hariku jauh lebih penuh dan segar, sampai kadang aku harus naik ke atas genteng untuk dokumentasi pemasangan kabel dan panel surya.",
-                    "Lalu tanggal 8 November 2026—ulang tahunku yang ke-24—datang dan berlalu dalam keheningan yang utuh, tanpa ucapan dan tanpa kado yang dulu sempat kamu janjikan. Jujur, rasa kecewa tipis sempat singgah satu-dua malam. Tapi pelan-pelan aku justru mengerti: diamnya kamu hari itu bukan karena kamu lupa, melainkan cara paling dewasa untuk menjaga batas dan ketenangan hidup yang sedang kamu jalani sekarang.",
+                    "Lalu tanggal 8 November 2026—ulang tahunku yang ke-24—datang dan berlalu dalam keheningan yang utuh. Ucapan maupun janji kado kecil yang dulu pernah lewat di obrolan kita memang sudah bukan hal yang perlu ditunggu lagi. Jujur, rasa sepi tipis sempat singgah satu-dua malam, tapi pelan-pelan aku justru mengerti: diamnya kamu hari itu bukan karena kamu lupa, melainkan cara paling dewasa untuk menjaga batas dan ketenangan hidup yang sedang kamu jalani sekarang.",
                     "---",
                     "Kupikir semuanya sudah benar-benar ditutup di November itu. Ternyata masih ada satu pertemuan penutup yang sama sekali tidak masuk rencanaku: malam 13 Desember 2026, di acara resepsi pernikahan anak Pak Sugeng di sebuah gedung dekat Tunjungan Plaza, Surabaya. Papa kita berdua bersahabat akrab dengan tuan rumah, dan kebetulan ayah mempelai pria dulunya mantan bosku.",
                     "Entah kenapa sepanjang perjalanan aku sudah punya firasat kamu bakal datang—mungkin kamu yang menyetirkan Papa dan Mamamu. Dan benar saja. Begitu melihatmu dari kejauhan, sifat lamaku langsung keluar lagi: aku kabur. Setiap kali pandangan kita hampir bertemu, aku berpaling dan pindah tempat. Iya, sampai umur dua puluh empat pun aku memang masih pengecut soal perasaan. Aku mengungsi ke meja keluarga tempat Papaku duduk—ternyata Papamu justru duduk di meja yang sama. Begitu Mamamu bertanya, “Anggik di mana?”, aku cuma bisa pura-pura tidak tahu: “Loh, ada Anggik ta, Tante?”, sebelum akhirnya mau tidak mau keluar mencarimu.",
@@ -1313,6 +1446,16 @@
             chapterNumber.textContent = chapter.label;
             chapterTitle.textContent = chapter.title;
 
+            const runningFooter = document.getElementById('chapter-running-footer');
+            const runningProgress = document.getElementById('chapter-running-progress');
+            if (runningFooter) {
+                const pageTag = chapter.chNum === 0 ? 'Prolog' : String(chapter.chNum).padStart(2, '0');
+                runningFooter.textContent = `${pageTag}  |  Satu Nama di Halaman Terakhir`;
+            }
+            if (runningProgress) {
+                runningProgress.textContent = chapter.chNum === 0 ? 'Prolog' : `${String(chapter.chNum).padStart(2, '0')} / 07`;
+            }
+
             chapterBody.innerHTML = '';
             let dropCapUsed = false;
             chapter.paragraphs.forEach((rawText) => {
@@ -1320,14 +1463,14 @@
                 if (text === '---') {
                     const sep = document.createElement('div');
                     sep.setAttribute('aria-hidden', 'true');
-                    sep.className = 'py-3 flex items-center justify-center gap-3 text-paper-accent/55 dark:text-night-accent/55 text-xs select-none';
-                    sep.innerHTML = '<span>&bull;</span><span>&bull;</span><span>&bull;</span>';
+                    sep.className = 'py-4 flex items-center justify-center gap-3 text-paper-accent/55 dark:text-night-accent/55 text-[10px] select-none';
+                    sep.innerHTML = '<span class="w-6 h-[1px] bg-current opacity-40"></span><span>&#10022;</span><span class="w-6 h-[1px] bg-current opacity-40"></span>';
                     chapterBody.appendChild(sep);
                     return;
                 }
                 if (text.startsWith('>> ')) {
                     const bq = document.createElement('blockquote');
-                    bq.className = 'my-8 pl-5 sm:pl-6 py-1 border-l-2 border-paper-accent dark:border-night-accent font-display italic font-medium text-xl sm:text-[23px] leading-relaxed text-paper-text dark:text-night-text';
+                    bq.className = 'my-8 px-5 sm:px-6 py-4 rounded-r-xl border-l-2 border-paper-accent dark:border-night-accent bg-paper-surface/65 dark:bg-night-surface/75 font-display italic font-medium text-xl sm:text-[22px] leading-relaxed text-paper-text dark:text-night-text';
                     bq.textContent = `“${text.slice(3).trim()}”`;
                     chapterBody.appendChild(bq);
                     return;
@@ -1343,7 +1486,7 @@
 
             if (chapter.verse && chapter.verse.length > 0) {
                 const verseBox = document.createElement('div');
-                verseBox.className = 'my-10 pl-5 sm:pl-6 border-l border-paper-accent/45 dark:border-night-accent/45 font-serif italic text-[15.5px] sm:text-[16.5px] leading-[1.9] text-paper-muted dark:text-night-muted space-y-0.5';
+                verseBox.className = 'my-12 py-6 px-4 text-center border-y border-paper-border/75 dark:border-night-border/75 font-serif italic text-[15.5px] sm:text-[16.5px] leading-[2] text-paper-muted dark:text-night-muted space-y-0.5';
                 chapter.verse.forEach((line) => {
                     const lineEl = document.createElement('p');
                     lineEl.textContent = line;
