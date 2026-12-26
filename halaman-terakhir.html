@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#FAF7F2" id="book-theme-color">
-    <title>Satu Nama di Halaman Terakhir</title>
+    <meta name="theme-color" content="#F8F4EC" id="book-theme-color">
+    <title>Sebelum Benar-Benar Asing</title>
 
-    <!-- Google Fonts: Playfair Display & Lora (Narasi Sastra), Plus Jakarta Sans (UI), Caveat (Tanda Tangan) -->
+    <!-- Google Fonts: Playfair Display & Lora (Narasi Buku), Plus Jakarta Sans (UI), Caveat (Tulisan Tangan) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Konfigurasi Palet Editorial Sastra & Tipografi -->
+    <!-- Konfigurasi Palet Buku Cetak & Tipografi -->
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -29,22 +29,22 @@
                     },
                     colors: {
                         paper: {
-                            bg: '#FAF7F2',
-                            surface: '#F2EDE4',
-                            card: '#FFFFFF',
-                            text: '#23201E',
-                            muted: '#6B625B',
+                            bg: '#F8F4EC',
+                            surface: '#EFE9DE',
+                            card: '#FCF9F3',
+                            text: '#231F1D',
+                            muted: '#6B6159',
                             accent: '#8C5A4F',
-                            border: '#E5DDD2',
+                            border: '#E3DACE',
                         },
                         night: {
-                            bg: '#121214',
-                            surface: '#1A1A1E',
-                            card: '#18181B',
-                            text: '#E4E0DA',
-                            muted: '#968F88',
-                            accent: '#C49A8E',
-                            border: '#28272B',
+                            bg: '#111113',
+                            surface: '#19191D',
+                            card: '#17171A',
+                            text: '#E6E1D9',
+                            muted: '#968F87',
+                            accent: '#C69C8E',
+                            border: '#27262B',
                         }
                     }
                 }
@@ -60,16 +60,16 @@
         body.page-enter { opacity: 0; }
         body.page-ready { opacity: 1; transition: opacity 0.65s ease, background-color 0.5s ease, color 0.5s ease; }
 
-        /* Tekstur kertas kapas halus & pencahayaan lembut seperti buku cetak */
+        /* Tekstur kertas buku hangat & pencahayaan lembut */
         .paper-canvas {
             background-image:
-                radial-gradient(ellipse at 50% 0%, rgba(140, 90, 79, 0.065), transparent 62%),
-                radial-gradient(ellipse at 85% 95%, rgba(140, 90, 79, 0.045), transparent 55%);
+                radial-gradient(ellipse at 50% 0%, rgba(140, 90, 79, 0.055), transparent 60%),
+                radial-gradient(ellipse at 85% 95%, rgba(140, 90, 79, 0.04), transparent 55%);
         }
         .dark .paper-canvas {
             background-image:
-                radial-gradient(ellipse at 50% 0%, rgba(196, 154, 142, 0.075), transparent 60%),
-                radial-gradient(ellipse at 85% 95%, rgba(196, 154, 142, 0.04), transparent 55%);
+                radial-gradient(ellipse at 50% 0%, rgba(198, 156, 142, 0.07), transparent 58%),
+                radial-gradient(ellipse at 85% 95%, rgba(198, 156, 142, 0.035), transparent 55%);
         }
         .paper-grain::before {
             content: "";
@@ -77,56 +77,65 @@
             inset: 0;
             pointer-events: none;
             z-index: 1;
-            opacity: 0.032;
+            opacity: 0.036;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
         }
-        .dark .paper-grain::before { opacity: 0.045; }
+        .dark .paper-grain::before { opacity: 0.048; }
 
-        /* Siluet sampul buku cetak dengan lipatan punggung buku di sisi kiri */
+        /* Bentuk buku fisik dengan punggung buku di kiri & tumpukan halaman tipis di kanan */
         .book-cover-card {
             position: relative;
-            background: linear-gradient(160deg, #FDFBF7 0%, #F7F1E7 55%, #F2E9DC 100%);
+            background: linear-gradient(155deg, #FBF8F1 0%, #F4ECE0 58%, #EFE4D4 100%);
             box-shadow:
-                0 26px 65px -24px rgba(35, 32, 30, 0.22),
-                0 4px 18px -6px rgba(35, 32, 30, 0.08),
-                inset 14px 0 22px -16px rgba(35, 32, 30, 0.16),
-                inset 1px 0 0 rgba(255, 255, 255, 0.7);
+                3px 0 0 #EAE1D2,
+                4px 0 0 rgba(125, 108, 90, 0.2),
+                7px 0 0 #E3D8C6,
+                8px 0 0 rgba(125, 108, 90, 0.14),
+                0 28px 65px -24px rgba(35, 28, 22, 0.26),
+                0 6px 20px -8px rgba(35, 28, 22, 0.1),
+                inset 18px 0 24px -18px rgba(35, 28, 22, 0.2),
+                inset 1px 0 0 rgba(255, 255, 255, 0.72);
         }
         .dark .book-cover-card {
-            background: linear-gradient(160deg, #1B1A1E 0%, #161519 55%, #121215 100%);
+            background: linear-gradient(155deg, #1C1B1F 0%, #161519 58%, #121215 100%);
             box-shadow:
-                0 30px 75px -20px rgba(0, 0, 0, 0.72),
-                0 6px 20px -6px rgba(0, 0, 0, 0.45),
-                inset 14px 0 24px -16px rgba(0, 0, 0, 0.75),
+                3px 0 0 #201F24,
+                4px 0 0 rgba(255, 255, 255, 0.06),
+                7px 0 0 #1B1A1F,
+                8px 0 0 rgba(255, 255, 255, 0.04),
+                0 32px 75px -20px rgba(0, 0, 0, 0.78),
+                0 8px 22px -6px rgba(0, 0, 0, 0.5),
+                inset 18px 0 26px -18px rgba(0, 0, 0, 0.8),
                 inset 1px 0 0 rgba(255, 255, 255, 0.05);
         }
         .book-spine-crease {
             position: absolute;
             top: 0;
             bottom: 0;
-            left: 16px;
-            width: 1px;
-            background: linear-gradient(to bottom, transparent, rgba(140, 90, 79, 0.18) 12%, rgba(140, 90, 79, 0.18) 88%, transparent);
+            left: 18px;
+            width: 2px;
+            background: linear-gradient(to right, rgba(35, 28, 22, 0.12) 0%, rgba(255, 255, 255, 0.42) 100%);
             pointer-events: none;
+            z-index: 2;
         }
         .dark .book-spine-crease {
-            background: linear-gradient(to bottom, transparent, rgba(196, 154, 142, 0.14) 12%, rgba(196, 154, 142, 0.14) 88%, transparent);
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(255, 255, 255, 0.06) 100%);
         }
 
-        /* Kartu halaman baca lembut di layar lebar */
+        /* Lembar halaman baca lembut di layar lebar */
         .reader-sheet {
             background: transparent;
         }
         @media (min-width: 640px) {
             .reader-sheet {
-                background: rgba(255, 253, 249, 0.62);
-                border: 1px solid rgba(229, 221, 210, 0.75);
-                box-shadow: 0 20px 50px -34px rgba(35, 32, 30, 0.14);
+                background: rgba(252, 249, 243, 0.72);
+                border: 1px solid rgba(227, 218, 206, 0.85);
+                box-shadow: 0 20px 52px -34px rgba(35, 28, 22, 0.15);
             }
             .dark .reader-sheet {
-                background: rgba(24, 24, 28, 0.52);
-                border: 1px solid rgba(40, 39, 43, 0.85);
-                box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.55);
+                background: rgba(23, 23, 26, 0.6);
+                border: 1px solid rgba(39, 38, 43, 0.9);
+                box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.58);
             }
         }
 
@@ -152,94 +161,82 @@
     <!-- ===================================================================== -->
     <!-- 1. HALAMAN SAMPUL PEMBUKA (COVER VIEW)                                -->
     <!-- ===================================================================== -->
-    <section id="cover-view" class="relative z-10 min-h-screen flex flex-col justify-between px-4 sm:px-8 py-6 sm:py-9 transition-opacity duration-700 opacity-100">
+    <section id="cover-view" class="relative z-10 min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-6 sm:pt-9 pb-20 sm:pb-9 transition-opacity duration-700 opacity-100">
         <!-- Baris Atas Sampul: Kembali ke Rekap & Toggle Tema -->
         <header class="w-full max-w-[660px] mx-auto flex items-center justify-between gap-2">
-            <a href="index.html#from-book" class="inline-flex items-center gap-1.5 py-2 pr-2 font-sans text-[11px] tracking-[0.16em] uppercase text-paper-muted/80 dark:text-night-muted/80 hover:text-paper-accent dark:hover:text-night-accent transition-colors">
+            <a href="index.html#from-book" class="inline-flex items-center gap-1.5 py-2 pr-2 font-sans text-[11px] tracking-[0.14em] uppercase text-paper-muted/85 dark:text-night-muted/85 hover:text-paper-accent dark:hover:text-night-accent transition-colors">
                 <span aria-hidden="true">&larr;</span>
                 <span>Rekap 2025</span>
             </a>
-            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-sans text-xs tracking-wider uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text border border-paper-border/80 dark:border-night-border/80 hover:border-paper-accent dark:hover:border-night-accent transition-all duration-300">
+            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-sans text-xs tracking-wider uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text border border-paper-border/90 dark:border-night-border/90 hover:border-paper-accent dark:hover:border-night-accent transition-all duration-300">
                 <span class="theme-icon text-[13px]" aria-hidden="true">&#9790;</span>
                 <span class="theme-label">Mode Malam</span>
             </button>
         </header>
 
-        <!-- Konten Utama Sampul (Bingkai Buku Cetak) -->
-        <main class="w-full max-w-[465px] mx-auto my-auto py-8 sm:py-10">
-            <div class="book-cover-card overflow-hidden rounded-r-[22px] rounded-l-[8px] border border-paper-border/90 dark:border-night-border/90 p-3 sm:p-4">
+        <!-- Konten Utama Sampul (Gaya Buku Cetak Minimalis + Sapuan Tinta) -->
+        <main class="w-full max-w-[446px] mx-auto my-auto py-7 sm:py-9 px-1">
+            <div class="book-cover-card overflow-hidden rounded-r-[20px] rounded-l-[6px] border border-paper-border/90 dark:border-night-border/90">
                 <!-- Lipatan Punggung Buku -->
                 <div class="book-spine-crease" aria-hidden="true"></div>
 
-                <!-- Ornamen Ranting Tinta Halus (Sudut Kanan Atas & Kiri Bawah) -->
-                <svg class="pointer-events-none select-none absolute -top-2 -right-2 w-40 h-40 text-paper-accent/[0.11] dark:text-night-accent/[0.12]" viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" aria-hidden="true">
-                    <path d="M175 10 C140 35, 118 65, 92 115" />
-                    <path d="M142 36 C125 32, 112 36, 98 46" />
-                    <path d="M126 58 C134 72, 134 86, 128 102" />
-                    <path d="M112 80 C95 76, 82 82, 70 94" />
-                    <path d="M155 24 C159 38, 157 50, 148 64" />
-                    <circle cx="96" cy="46" r="2.2" fill="currentColor" opacity="0.55" />
-                    <circle cx="69" cy="95" r="2" fill="currentColor" opacity="0.5" />
-                    <circle cx="128" cy="103" r="1.8" fill="currentColor" opacity="0.45" />
-                </svg>
-                <svg class="pointer-events-none select-none absolute -bottom-3 -left-1 w-36 h-36 text-paper-accent/[0.09] dark:text-night-accent/[0.10] rotate-180" viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" aria-hidden="true">
-                    <path d="M175 10 C140 35, 118 65, 92 115" />
-                    <path d="M142 36 C125 32, 112 36, 98 46" />
-                    <path d="M126 58 C134 72, 134 86, 128 102" />
-                    <circle cx="96" cy="46" r="2" fill="currentColor" opacity="0.5" />
+                <!-- Sapuan Tinta Organik di Tepi Kanan Atas & Sketsa Origami Tulip -->
+                <svg class="pointer-events-none select-none absolute top-0 right-0 w-56 sm:w-64 h-auto text-paper-text dark:text-night-accent" viewBox="0 0 280 250" fill="none" aria-hidden="true">
+                    <path d="M280 0 L280 186 C252 168, 232 174, 214 152 C194 128, 200 100, 174 84 C150 68, 130 74, 110 48 C94 26, 98 10, 84 0 Z" fill="currentColor" class="opacity-[0.055] dark:opacity-[0.075]" />
+                    <path d="M280 0 L280 132 C258 118, 240 124, 224 104 C210 86, 212 64, 190 50 C170 37, 154 36, 140 16 C133 7, 131 3, 128 0 Z" fill="currentColor" class="opacity-[0.05] dark:opacity-[0.06]" />
+                    <circle cx="146" cy="96" r="2.2" fill="currentColor" class="opacity-[0.12]" />
+                    <circle cx="192" cy="144" r="1.8" fill="currentColor" class="opacity-[0.1]" />
+                    <g stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="text-paper-accent dark:text-night-accent opacity-[0.36]" transform="translate(196, 36) rotate(10)">
+                        <path d="M24 38 L10 14 L20 22 L24 8 L28 22 L38 14 Z" />
+                        <path d="M24 38 L20 22 M24 38 L28 22" />
+                        <path d="M24 38 L24 68" />
+                        <path d="M24 60 L12 48 L15 62 Z" />
+                        <path d="M24 56 L36 46 L33 59 Z" />
+                    </g>
                 </svg>
 
-                <!-- Bingkai Garis Editorial Bagian Dalam -->
-                <div class="relative rounded-r-[16px] rounded-l-[5px] border border-paper-accent/20 dark:border-night-accent/20 px-6 sm:px-9 py-10 sm:py-12 text-center">
-                    <p class="font-sans text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-paper-accent dark:text-night-accent mb-3">
-                        Arsip Tersembunyi &bull; 2025&ndash;2026
-                    </p>
+                <!-- Sapuan Tinta Lembut di Sudut Bawah Kiri -->
+                <svg class="pointer-events-none select-none absolute bottom-0 left-4 w-36 h-auto text-paper-accent dark:text-night-accent opacity-[0.06] dark:opacity-[0.07]" viewBox="0 0 180 120" fill="none" aria-hidden="true">
+                    <path d="M0 120 L0 46 C22 52, 34 40, 52 58 C68 74, 86 68, 106 88 C122 104, 136 108, 156 120 Z" fill="currentColor" />
+                </svg>
 
-                    <p class="font-handwriting text-2xl sm:text-[26px] text-paper-muted/90 dark:text-night-muted/90 mb-7">
-                        untuk Anggi
-                    </p>
+                <!-- Area Teks Sampul (Lega, Bersih, Tanpa Subjudul Kaku) -->
+                <div class="relative z-10 pl-10 pr-7 sm:pl-14 sm:pr-11 pt-12 pb-10 sm:pt-14 sm:pb-11 text-left flex flex-col justify-between min-h-[420px] sm:min-h-[455px]">
+                    <div>
+                        <p class="font-handwriting text-[26px] sm:text-[29px] leading-none text-paper-accent dark:text-night-accent mb-7">
+                            untuk Anggi,
+                        </p>
 
-                    <h1 class="font-display text-[36px] sm:text-[46px] font-normal tracking-tight leading-[1.12] text-paper-text dark:text-night-text mb-5">
-                        Satu Nama
-                        <span class="block italic text-paper-accent dark:text-night-accent mt-1">di Halaman Terakhir</span>
-                    </h1>
+                        <h1 class="font-display text-[38px] sm:text-[46px] font-normal tracking-tight leading-[1.12] text-paper-text dark:text-night-text mb-6">
+                            Sebelum
+                            <span class="block italic text-paper-accent dark:text-night-accent mt-1">Benar-Benar Asing</span>
+                        </h1>
 
-                    <p class="font-serif text-[14.5px] sm:text-[15.5px] leading-[1.75] text-paper-muted dark:text-night-muted max-w-[310px] mx-auto mb-8">
-                        Catatan yang Tidak Pernah Sempat Terucap dari Masa Kecil hingga Dewasa
-                    </p>
+                        <div class="w-10 h-[1.5px] bg-paper-accent/45 dark:bg-night-accent/45 mb-6" aria-hidden="true"></div>
 
-                    <!-- Pemisah Ornamen Tipis -->
-                    <div class="flex items-center justify-center gap-3 mb-8 text-paper-accent/55 dark:text-night-accent/55" aria-hidden="true">
-                        <span class="w-10 h-[1px] bg-current"></span>
-                        <span class="text-[10px]">&#10022;</span>
-                        <span class="w-10 h-[1px] bg-current"></span>
+                        <p class="font-serif text-[14.5px] sm:text-[15.5px] leading-[1.82] text-paper-muted dark:text-night-muted max-w-[295px]">
+                            Dari semua hal yang dulu cuma berani kusimpan sendiri.
+                        </p>
                     </div>
 
-                    <!-- Kutipan Pembuka Sampul -->
-                    <blockquote class="max-w-[340px] mx-auto mb-9 px-1">
-                        <p class="font-serif italic text-[13.5px] sm:text-[14.5px] leading-[1.85] text-paper-muted dark:text-night-muted">
-                            &ldquo;Kamu cinta pertamaku. Mungkin itu sebabnya aku tidak pernah benar-benar tahu cara berhenti dengan rapi&mdash;karena sebelum kamu, aku memang belum pernah belajar.&rdquo;
-                        </p>
-                    </blockquote>
+                    <div class="pt-12 flex items-center justify-between gap-4">
+                        <button type="button" onclick="openChapter(0)" class="group inline-flex items-center gap-3 px-7 py-3.5 rounded-full font-sans text-xs font-medium tracking-[0.12em] uppercase whitespace-nowrap border border-paper-text dark:border-night-accent bg-paper-text text-paper-bg dark:bg-night-accent dark:text-night-bg hover:bg-paper-accent hover:border-paper-accent dark:hover:opacity-90 shadow-sm transition-all duration-300">
+                            <span>Mulai Baca</span>
+                            <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+                        </button>
 
-                    <!-- Tombol Mulai Membaca -->
-                    <button type="button" onclick="openChapter(0)" class="group inline-flex items-center gap-3 px-7 sm:px-8 py-3.5 rounded-full font-sans text-xs tracking-[0.14em] uppercase border border-paper-accent/75 dark:border-night-accent/75 bg-paper-accent text-paper-bg dark:bg-night-accent dark:text-night-bg hover:opacity-90 shadow-sm transition-all duration-300">
-                        <span>Buka Halaman Pertama</span>
-                        <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
-                    </button>
-
-                    <!-- Info Edisi Buku -->
-                    <p class="mt-7 font-sans text-[10px] tracking-[0.2em] uppercase text-paper-muted/65 dark:text-night-muted/65">
-                        Prolog &amp; 7 Bab &bull; 12 Arsip Foto
-                    </p>
+                        <span class="font-handwriting text-[23px] sm:text-[25px] text-paper-muted/85 dark:text-night-muted/85 select-none whitespace-nowrap">
+                            &mdash; Andra
+                        </span>
+                    </div>
                 </div>
             </div>
         </main>
 
-        <!-- Catatan Kaki Sampul -->
-        <footer class="w-full max-w-[660px] mx-auto text-center pb-2">
-            <p class="font-sans text-xs text-paper-muted/75 dark:text-night-muted/75 tracking-wide">
-                Bacalah pelan-pelan. Tidak ada jawaban yang ditunggu di ujung halaman ini.
+        <!-- Catatan Kaki Sampul (Sederhana & Tidak Kaku) -->
+        <footer class="w-full max-w-[660px] mx-auto text-center">
+            <p class="font-sans text-xs text-paper-muted/70 dark:text-night-muted/70">
+                Bisa dibaca sambil nyalakan lagunya pelan-pelan.
             </p>
         </footer>
     </section>
@@ -280,44 +277,41 @@
         </header>
 
         <!-- Area Konten Narasi Bab -->
-        <main class="flex-1 w-full max-w-[680px] mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-20 sm:pb-24">
+        <main class="flex-1 w-full max-w-[680px] mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-24 sm:pb-28">
             <div class="reader-sheet sm:rounded-2xl sm:px-12 sm:py-14">
                 <article id="chapter-article" class="transition-opacity duration-500 opacity-100">
                     <!-- Header Bab -->
-                    <div class="mb-11 sm:mb-12">
-                        <p id="chapter-number" class="font-sans text-[11px] tracking-[0.24em] uppercase text-paper-accent dark:text-night-accent mb-3">
+                    <div class="mb-10 sm:mb-12">
+                        <p id="chapter-number" class="font-sans text-[11px] tracking-[0.22em] uppercase text-paper-accent dark:text-night-accent mb-3">
                             Prolog
                         </p>
                         <h2 id="chapter-title" class="font-display text-3xl sm:text-[40px] font-normal leading-[1.2] text-paper-text dark:text-night-text mb-6"></h2>
-                        <div class="flex items-center gap-3 text-paper-accent/55 dark:text-night-accent/55" aria-hidden="true">
-                            <span class="w-12 h-[1px] bg-current"></span>
-                            <span class="text-[9px]">&#10022;</span>
-                        </div>
+                        <div class="w-10 h-[1.5px] bg-paper-accent/45 dark:bg-night-accent/45" aria-hidden="true"></div>
                     </div>
 
                     <!-- Isi Paragraf Narasi -->
                     <div id="chapter-body" class="space-y-6 sm:space-y-7 text-[16.5px] sm:text-[17.5px] leading-[1.95] text-paper-text/90 dark:text-night-text/90"></div>
 
-                    <!-- Bingkai Foto Kenangan Editorial (Bab I, Bab III, dan Bab V) -->
-                    <div id="chapter-gallery" class="hidden mt-14 pt-10 border-t border-paper-border/70 dark:border-night-border/70">
-                        <p class="font-sans text-[11px] tracking-[0.22em] uppercase text-paper-muted dark:text-night-muted mb-6">
-                            Arsip Bingkai Kenangan
+                    <!-- Foto Kenangan (Bab I, Bab III, dan Bab V) -->
+                    <div id="chapter-gallery" class="hidden mt-14 pt-10 border-t border-paper-border/75 dark:border-night-border/75">
+                        <p class="font-sans text-[11px] tracking-[0.18em] uppercase text-paper-muted dark:text-night-muted mb-6">
+                            Foto Kenangan
                         </p>
                         <div id="chapter-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
                     </div>
 
                     <!-- Tanda Tangan Tulisan Tangan Khusus Bab VII -->
-                    <div id="chapter-signature" class="hidden mt-16 pt-10 border-t border-paper-border/70 dark:border-night-border/70 text-right">
-                        <p class="font-handwriting text-2xl sm:text-3xl text-paper-accent dark:text-night-accent">
-                            &mdash; Dari seseorang yang pernah mencintaimu sejak kecil
+                    <div id="chapter-signature" class="hidden mt-16 pt-8 border-t border-paper-border/70 dark:border-night-border/70 text-right">
+                        <p class="font-handwriting text-[28px] sm:text-[32px] text-paper-accent dark:text-night-accent">
+                            &mdash; Andra
                         </p>
                     </div>
                 </article>
 
                 <!-- Kaki Halaman Ala Buku Cetak -->
-                <div class="mt-16 pt-6 border-t border-paper-border/70 dark:border-night-border/70 flex items-center justify-between text-[11px] font-serif italic text-paper-muted/75 dark:text-night-muted/75">
-                    <span id="chapter-running-footer">Prolog &nbsp;|&nbsp; Satu Nama di Halaman Terakhir</span>
-                    <span class="font-sans not-italic text-[10px] tracking-[0.18em] uppercase text-paper-accent/70 dark:text-night-accent/70" id="chapter-running-progress">0 / 7</span>
+                <div class="mt-16 pt-6 border-t border-paper-border/70 dark:border-night-border/70 flex items-center justify-between text-xs text-paper-muted/75 dark:text-night-muted/75">
+                    <span id="chapter-running-footer" class="font-serif italic text-[11.5px]">Prolog &nbsp;|&nbsp; Sebelum Benar-Benar Asing</span>
+                    <span class="font-sans text-[10px] tracking-[0.16em] uppercase text-paper-accent/70 dark:text-night-accent/70" id="chapter-running-progress">Prolog</span>
                 </div>
 
                 <!-- Navigasi Footer Antar Bab -->
@@ -337,69 +331,63 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 3. HALAMAN PENUTUP ("TUTUP BUKU & IKHLASKAN" / CLOSING VIEW)          -->
+    <!-- 3. HALAMAN PENUTUP (CLOSING VIEW)                                     -->
     <!-- ===================================================================== -->
-    <section id="closing-view" class="relative z-10 hidden min-h-screen flex-col justify-between px-4 sm:px-8 py-6 sm:py-9 transition-opacity duration-700 opacity-0">
+    <section id="closing-view" class="relative z-10 hidden min-h-screen flex-col justify-between px-4 sm:px-8 pt-6 sm:pt-8 pb-20 sm:pb-8 transition-opacity duration-700 opacity-0">
         <div class="w-full max-w-[660px] mx-auto flex items-center justify-between">
-            <span class="font-sans text-[11px] tracking-[0.2em] uppercase text-paper-muted/75 dark:text-night-muted/75">
+            <span class="font-sans text-[11px] tracking-[0.16em] uppercase text-paper-muted/75 dark:text-night-muted/75">
                 Halaman Terakhir
             </span>
-            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-sans text-xs tracking-wider uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text border border-paper-border/80 dark:border-night-border/80 transition-colors">
+            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-sans text-xs tracking-wider uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text border border-paper-border/90 dark:border-night-border/90 transition-colors">
                 <span class="theme-icon text-[13px]" aria-hidden="true">&#9790;</span>
                 <span class="theme-label">Mode Malam</span>
             </button>
         </div>
 
-        <main class="w-full max-w-[500px] mx-auto my-auto py-8 sm:py-10">
-            <div class="book-cover-card overflow-hidden rounded-r-[22px] rounded-l-[8px] border border-paper-border/90 dark:border-night-border/90 p-3 sm:p-4">
+        <main class="w-full max-w-[508px] mx-auto my-auto py-6 sm:py-8 px-1">
+            <div class="book-cover-card overflow-hidden rounded-r-[20px] rounded-l-[6px] border border-paper-border/90 dark:border-night-border/90">
                 <div class="book-spine-crease" aria-hidden="true"></div>
-                <svg class="pointer-events-none select-none absolute -top-2 -right-2 w-36 h-36 text-paper-accent/[0.10] dark:text-night-accent/[0.11]" viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" aria-hidden="true">
-                    <path d="M175 10 C140 35, 118 65, 92 115" />
-                    <path d="M142 36 C125 32, 112 36, 98 46" />
-                    <path d="M126 58 C134 72, 134 86, 128 102" />
-                    <circle cx="96" cy="46" r="2" fill="currentColor" opacity="0.5" />
+
+                <!-- Sapuan Tinta Halus di Tepi Bawah Kanan (Menutup Komposisi Sampul) -->
+                <svg class="pointer-events-none select-none absolute bottom-0 right-0 w-52 h-auto text-paper-text dark:text-night-accent" viewBox="0 0 240 190" fill="none" aria-hidden="true">
+                    <path d="M240 190 L240 42 C214 58, 198 54, 182 76 C164 100, 168 122, 142 138 C118 152, 98 148, 76 172 C68 181, 64 186, 60 190 Z" fill="currentColor" class="opacity-[0.05] dark:opacity-[0.07]" />
+                    <path d="M240 190 L240 94 C218 106, 202 104, 188 122 C176 138, 174 156, 152 168 C134 178, 122 182, 110 190 Z" fill="currentColor" class="opacity-[0.045] dark:opacity-[0.055]" />
                 </svg>
 
-                <div class="relative rounded-r-[16px] rounded-l-[5px] border border-paper-accent/20 dark:border-night-accent/20 px-6 sm:px-9 py-10 sm:py-12 text-center">
-                    <p class="font-sans text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-paper-accent dark:text-night-accent mb-7">
-                        Buku Telah Ditutup
+                <div class="relative z-10 pl-10 pr-7 sm:pl-14 sm:pr-11 py-10 sm:py-11 text-left">
+                    <p class="font-handwriting text-[25px] sm:text-[28px] leading-none text-paper-accent dark:text-night-accent mb-4">
+                        Sudah sampai akhir, Nggi.
                     </p>
 
-                    <div class="flex items-center justify-center gap-3 mb-8 text-paper-accent/55 dark:text-night-accent/55" aria-hidden="true">
-                        <span class="w-10 h-[1px] bg-current"></span>
-                        <span class="text-[10px]">&#10022;</span>
-                        <span class="w-10 h-[1px] bg-current"></span>
-                    </div>
+                    <h2 class="font-display italic text-[25px] sm:text-[31px] font-normal leading-[1.32] text-paper-text dark:text-night-text mb-5">
+                        Makasih ya sudah mau baca sampai sini.
+                    </h2>
 
-                    <blockquote class="font-display italic text-2xl sm:text-[29px] leading-[1.48] text-paper-text dark:text-night-text mb-7">
-                        &ldquo;Namamu tidak hilang. Ia hanya pindah ke tempat yang paling tenang&mdash;di dalam doa-doa baik yang tetap tinggal di belakang.&rdquo;
-                    </blockquote>
+                    <div class="w-10 h-[1.5px] bg-paper-accent/45 dark:bg-night-accent/45 mb-5" aria-hidden="true"></div>
 
-                    <p class="font-serif text-sm sm:text-[15.5px] leading-[1.85] text-paper-muted dark:text-night-muted max-w-md mx-auto mb-9">
-                        Terima kasih sudah pernah menjadi bagian paling berkesan dari masa kecil hingga perjalanan dewasaku, Nggi. Sampai di sini saja ceritanya. Semoga kamu selalu baik-baik saja.
+                    <p class="font-serif text-[14.5px] sm:text-[15.5px] leading-[1.85] text-paper-muted dark:text-night-muted mb-6">
+                        Kalau suatu hari kita ketemu lagi di jalan atau lewat depan rumah, santai saja ya&mdash;tidak perlu canggung. Semoga semua rencanamu ke depan dimudahkan terus.
                     </p>
 
-                    <p class="font-handwriting text-2xl sm:text-3xl text-paper-accent dark:text-night-accent mb-9">
-                        &mdash; Dari seseorang yang pernah mencintaimu sejak kecil
+                    <p class="font-handwriting text-[26px] sm:text-[29px] text-paper-accent dark:text-night-accent mb-8">
+                        &mdash; Andra
                     </p>
 
-                    <div class="w-12 h-[1px] bg-paper-accent/40 dark:bg-night-accent/40 mx-auto mb-9"></div>
-
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                        <a href="index.html#from-book" class="w-full sm:w-auto px-6 py-3 rounded-full font-sans text-xs tracking-[0.14em] uppercase border border-paper-accent/75 dark:border-night-accent/75 bg-paper-accent text-paper-bg dark:bg-night-accent dark:text-night-bg hover:opacity-90 transition-all duration-300">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+                        <a href="index.html#from-book" class="inline-flex items-center justify-center whitespace-nowrap px-5 py-3 rounded-full font-sans text-xs font-medium tracking-[0.09em] uppercase border border-paper-text dark:border-night-accent bg-paper-text text-paper-bg dark:bg-night-accent dark:text-night-bg hover:bg-paper-accent hover:border-paper-accent dark:hover:opacity-90 transition-all duration-300">
                             &larr; Kembali ke Rekap 2025
                         </a>
-                        <button type="button" onclick="openChapter(0)" class="w-full sm:w-auto px-5 py-3 rounded-full font-sans text-xs tracking-[0.14em] uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
-                            Baca Ulang dari Awal
+                        <button type="button" onclick="openChapter(0)" class="inline-flex items-center justify-center whitespace-nowrap px-4 py-3 rounded-full font-sans text-xs tracking-[0.09em] uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
+                            Baca dari Awal
                         </button>
                     </div>
                 </div>
             </div>
         </main>
 
-        <footer class="w-full max-w-[660px] mx-auto text-center pb-2">
-            <p class="font-sans text-[11px] tracking-[0.2em] uppercase text-paper-muted/60 dark:text-night-muted/60">
-                Selesai &bull; Dengan Dada yang Lapang
+        <footer class="w-full max-w-[660px] mx-auto text-center">
+            <p class="font-serif italic text-xs text-paper-muted/65 dark:text-night-muted/65">
+                Sebelum Benar-Benar Asing
             </p>
         </footer>
     </section>
@@ -413,8 +401,8 @@
         <div class="relative z-10 w-full max-w-lg max-h-[88vh] overflow-y-auto bg-paper-bg dark:bg-night-surface border border-paper-border dark:border-night-border rounded-2xl p-6 sm:p-8 shadow-2xl transition-all">
             <div class="flex items-center justify-between pb-5 mb-5 border-b border-paper-border dark:border-night-border">
                 <div>
-                    <p class="font-sans text-[10px] tracking-[0.22em] uppercase text-paper-accent dark:text-night-accent mb-1">
-                        Satu Nama di Halaman Terakhir
+                    <p class="font-sans text-[10px] tracking-[0.2em] uppercase text-paper-accent dark:text-night-accent mb-1">
+                        Sebelum Benar-Benar Asing
                     </p>
                     <h3 id="toc-heading" class="font-display text-2xl font-normal text-paper-text dark:text-night-text">
                         Daftar Isi
@@ -523,21 +511,21 @@
                 photos: [
                     {
                         src: "assets/buku/buku-kecil-lomba.jpg",
-                        code: "ARSIP I • AGUSTUS",
+                        code: "01 · Lomba 17-an",
                         year: "Masa Kecil",
                         fit: "object-cover object-center",
                         caption: "Ramainya lomba tujuh belasan di jalan pertigaan perumahan—tempat pertama kali mataku cuma berhenti di kamu."
                     },
                     {
                         src: "assets/buku/buku-kecil-mahkota.jpg",
-                        code: "ARSIP II • MAHKOTA BUNGA",
+                        code: "02 · Mahkota Bunga",
                         year: "Masa Kecil",
                         fit: "object-cover object-top",
                         caption: "Fotomu waktu kecil mengenakan mahkota bunga hasil jepretan Mama, masih kusimpan sampai hari ini."
                     },
                     {
                         src: "assets/buku/buku-kecil-malam.jpg",
-                        code: "ARSIP III • ACARA WARGA",
+                        code: "03 · Acara Warga",
                         year: "Masa Kecil",
                         spanFull: true,
                         fit: "object-cover object-center",
@@ -602,7 +590,7 @@
                 photos: [
                     {
                         src: "assets/buku/buku-2025-ml.jpg",
-                        code: "ARSIP IV • MOBILE LEGENDS",
+                        code: "04 · Awal Chat",
                         year: "2025",
                         spanFull: true,
                         fit: "object-cover object-center",
@@ -610,7 +598,7 @@
                     },
                     {
                         src: "assets/buku/buku-2025-call.jpg",
-                        code: "ARSIP V • 02.13 WIB",
+                        code: "05 · 02.13 WIB",
                         year: "2025",
                         aspect: "aspect-[3/4]",
                         fit: "object-contain bg-[#111b21]",
@@ -618,7 +606,7 @@
                     },
                     {
                         src: "assets/buku/buku-2025-hangout.jpg",
-                        code: "ARSIP VI • HANGOUT 2025",
+                        code: "06 · Sore Itu",
                         year: "2025",
                         aspect: "aspect-[3/4]",
                         fit: "object-cover object-center",
@@ -685,7 +673,7 @@
                 photos: [
                     {
                         src: "assets/buku/buku-jan-taco.jpg",
-                        code: "ARSIP VII • CIPUTRA WORLD",
+                        code: "07 · Ciputra World",
                         year: "8 Januari 2026",
                         aspect: "aspect-[3/4]",
                         fit: "object-cover object-center",
@@ -693,7 +681,7 @@
                     },
                     {
                         src: "assets/buku/buku-jan-kanvas.jpg",
-                        code: "ARSIP VIII • DUA KANVAS",
+                        code: "08 · Dua Kanvas",
                         year: "8 Januari 2026",
                         aspect: "aspect-[3/4]",
                         fit: "object-cover object-center",
@@ -701,7 +689,7 @@
                     },
                     {
                         src: "assets/buku/buku-jan-lukis.jpg",
-                        code: "ARSIP IX • MELUKIS BERSAMA",
+                        code: "09 · Melukis Bareng",
                         year: "8 Januari 2026",
                         aspect: "aspect-[3/4]",
                         fit: "object-cover object-top",
@@ -709,7 +697,7 @@
                     },
                     {
                         src: "assets/buku/buku-jan-selfie1.jpg",
-                        code: "ARSIP X • SELA KUAS & TAWA",
+                        code: "10 · Sela Melukis",
                         year: "8 Januari 2026",
                         aspect: "aspect-[4/3]",
                         fit: "object-cover object-top",
@@ -717,7 +705,7 @@
                     },
                     {
                         src: "assets/buku/buku-jan-selfie2.jpg",
-                        code: "ARSIP XI • TANPA CANGGUNG",
+                        code: "11 · Sela Melukis",
                         year: "8 Januari 2026",
                         aspect: "aspect-[4/3]",
                         fit: "object-cover object-top",
@@ -725,7 +713,7 @@
                     },
                     {
                         src: "assets/buku/buku-jan-photobooth.jpg",
-                        code: "ARSIP XII • TUNJUNGAN",
+                        code: "12 · Tunjungan",
                         year: "8 Januari 2026",
                         aspect: "aspect-[3/4]",
                         fit: "object-cover object-center",
@@ -954,7 +942,7 @@
                     navigator.mediaSession.metadata = new MediaMetadata({
                         title: tr.title,
                         artist: tr.artist,
-                        album: 'Satu Nama di Halaman Terakhir',
+                        album: 'Sebelum Benar-Benar Asing',
                         artwork: [
                             { src: resolveBookAssetUrl('assets/buku/buku-kecil-lomba.jpg'), sizes: '512x512', type: 'image/jpeg' }
                         ]
@@ -1293,7 +1281,7 @@
         function updateThemeUI() {
             const isDark = document.documentElement.classList.contains('dark');
             if (themeColorMeta) {
-                themeColorMeta.setAttribute('content', isDark ? '#121214' : '#FAF7F2');
+                themeColorMeta.setAttribute('content', isDark ? '#111113' : '#F8F4EC');
             }
             document.querySelectorAll('.theme-label').forEach(el => {
                 el.textContent = isDark ? 'Mode Kertas' : 'Mode Malam';
@@ -1410,9 +1398,9 @@
             const figcaption = document.createElement('figcaption');
             figcaption.className = 'mt-3.5 px-1';
             figcaption.innerHTML = `
-                <div class="flex items-center justify-between font-sans text-[10px] tracking-[0.18em] uppercase text-paper-accent dark:text-night-accent mb-1">
+                <div class="flex items-center justify-between gap-2 font-sans text-[11px] font-medium tracking-[0.04em] text-paper-accent dark:text-night-accent mb-1">
                     <span>${photo.code}</span>
-                    <span>${photo.year}</span>
+                    <span class="font-normal text-paper-muted/80 dark:text-night-muted/80">${photo.year}</span>
                 </div>
                 <p class="font-serif italic text-xs sm:text-[13px] leading-relaxed text-paper-muted dark:text-night-muted">
                     ${photo.caption}
@@ -1433,7 +1421,7 @@
             }
             btnPrevLabel.textContent = currentChapterIndex === 1 ? 'Prolog' : 'Bab Sebelumnya';
             if (currentChapterIndex === CHAPTERS.length - 1) {
-                btnNextLabel.textContent = 'Tutup Buku & Ikhlaskan';
+                btnNextLabel.textContent = 'Tutup Buku';
                 btnNextArrow.classList.add('hidden');
             } else {
                 btnNextLabel.textContent = 'Bab Selanjutnya';
@@ -1450,7 +1438,7 @@
             const runningProgress = document.getElementById('chapter-running-progress');
             if (runningFooter) {
                 const pageTag = chapter.chNum === 0 ? 'Prolog' : String(chapter.chNum).padStart(2, '0');
-                runningFooter.textContent = `${pageTag}  |  Satu Nama di Halaman Terakhir`;
+                runningFooter.textContent = `${pageTag}  |  Sebelum Benar-Benar Asing`;
             }
             if (runningProgress) {
                 runningProgress.textContent = chapter.chNum === 0 ? 'Prolog' : `${String(chapter.chNum).padStart(2, '0')} / 07`;
@@ -1463,8 +1451,8 @@
                 if (text === '---') {
                     const sep = document.createElement('div');
                     sep.setAttribute('aria-hidden', 'true');
-                    sep.className = 'py-4 flex items-center justify-center gap-3 text-paper-accent/55 dark:text-night-accent/55 text-[10px] select-none';
-                    sep.innerHTML = '<span class="w-6 h-[1px] bg-current opacity-40"></span><span>&#10022;</span><span class="w-6 h-[1px] bg-current opacity-40"></span>';
+                    sep.className = 'py-4 flex items-center justify-center gap-2 text-paper-accent/55 dark:text-night-accent/55 select-none';
+                    sep.innerHTML = '<span class="w-1 h-1 rounded-full bg-current opacity-60"></span><span class="w-1 h-1 rounded-full bg-current opacity-35"></span><span class="w-1 h-1 rounded-full bg-current opacity-60"></span>';
                     chapterBody.appendChild(sep);
                     return;
                 }

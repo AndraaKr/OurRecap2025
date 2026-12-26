@@ -767,8 +767,23 @@
                   </div>
                 </div>
 
-                <!-- SISI BELAKANG: PINTU BUKU "SATU NAMA DI HALAMAN TERAKHIR" -->
+                <!-- SISI BELAKANG: CATATAN PRIBADI DI BALIK KERTAS SURAT -->
                 <div class="letter-side-back" id="letter-side-back" aria-hidden="true">
+                  <!-- Aksen sapuan tinta lembut & sketsa origami tulip di sudut kanan bawah (aman dari tombol tutup) -->
+                  <svg class="letter-back-wash" viewBox="0 0 260 210" fill="none" aria-hidden="true">
+                    <path d="M260 210 L260 54 C232 68, 214 64, 198 86 C180 110, 186 134, 162 150 C140 164, 122 162, 102 184 C92 195, 88 203, 82 210 Z" fill="rgba(140, 90, 79, 0.068)"/>
+                    <path d="M260 210 L260 104 C238 114, 222 112, 208 130 C196 146, 196 164, 174 176 C158 186, 146 192, 134 210 Z" fill="rgba(43, 35, 29, 0.045)"/>
+                    <g stroke="rgba(140, 90, 79, 0.28)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(182, 114) rotate(-8)">
+                      <!-- Kelopak origami tulip 3 lipatan -->
+                      <path d="M24 38 L10 14 L20 22 L24 8 L28 22 L38 14 Z"/>
+                      <path d="M24 38 L20 22 M24 38 L28 22"/>
+                      <!-- Tangkai & daun origami -->
+                      <path d="M24 38 L24 68"/>
+                      <path d="M24 60 L12 48 L15 62 Z"/>
+                      <path d="M24 56 L36 46 L33 59 Z"/>
+                    </g>
+                  </svg>
+
                   <button type="button" class="close-letter-x is-visible" id="close-letter-back-btn" aria-label="Tutup surat">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -776,20 +791,22 @@
                   </button>
 
                   <div class="letter-back-inner">
-                    <p class="secret-kicker">ARSIP TERSEMBUNYI · 2025–2026</p>
+                    <p class="secret-kicker">P.S. — buat kamu, Nggi,</p>
+                    <h3 class="secret-title">Kalau suatu hari kamu buka web ini lagi...</h3>
                     <div class="secret-hairline" aria-hidden="true"></div>
-                    <h3 class="secret-title">Satu Nama di<br/>Halaman Terakhir</h3>
-                    <p class="secret-subtitle">Catatan yang tak pernah sempat terucap dari masa kecil hingga dewasa.</p>
-                    <p class="secret-note">“Bacalah pelan-pelan. Tidak ada jawaban yang ditunggu di ujung halaman ini.”</p>
+                    <p class="secret-subtitle">Ada beberapa halaman yang sengaja kutulis dan kusimpan di balik surat ini—tentang semua hal yang dulu tidak pernah sempat kubilang langsung ke kamu.</p>
+                    <p class="secret-note">Baca pelan-pelan saja kalau lagi senggang. Tenang, tidak perlu dibalas apa-apa kok.</p>
 
-                    <button type="button" class="secret-open-book-btn" id="open-secret-book-btn">
-                      <span>Buka Buku</span>
-                      <span class="secret-btn-arrow" aria-hidden="true">→</span>
-                    </button>
+                    <div class="secret-actions">
+                      <button type="button" class="secret-open-book-btn" id="open-secret-book-btn">
+                        <span>Baca Catatannya</span>
+                        <span class="secret-btn-arrow" aria-hidden="true">→</span>
+                      </button>
 
-                    <button type="button" class="secret-flip-front-btn" id="flip-letter-front-btn">
-                      ↺ Balik ke depan
-                    </button>
+                      <button type="button" class="secret-flip-front-btn" id="flip-letter-front-btn">
+                        ↺ Balik ke depan
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
