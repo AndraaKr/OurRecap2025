@@ -109,6 +109,490 @@
         #photo-modal-img { transform-origin: center center; transition: transform 0.16s ease-out; cursor: zoom-in; user-select: none; -webkit-user-drag: none; }
         #photo-modal-img.is-zoomed { cursor: grab; }
         #photo-modal-img.is-dragging { cursor: grabbing; transition: none; }
+
+        /* =============================================================== */
+        /* VINTAGE SCRAPBOOK EPHEMERA & BESPOKE BUTTON SYSTEM              */
+        /* (Recreated from Vintage Brass, Ticket, Washi & Stamp References)*/
+        /* =============================================================== */
+        .ephemera-sway {
+            transform-origin: bottom center;
+            animation: ephemeraGentleSway 8.2s ease-in-out infinite;
+        }
+        @keyframes ephemeraGentleSway {
+            0%, 100% { transform: rotate(0deg); }
+            50%      { transform: rotate(2.4deg); }
+        }
+        .ephemera-float {
+            animation: ephemeraGentleFloat 7.4s ease-in-out infinite;
+        }
+        @keyframes ephemeraGentleFloat {
+            0%, 100% { transform: translateY(0px) rotate(-4deg); }
+            50%      { transform: translateY(-4px) rotate(-2deg); }
+        }
+
+        /* 1. Riveted Antique Brass Bookplate Plaque CTA (Cover & Closing) */
+        .fp-brass-plaque {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4.5px;
+            border-radius: 14px;
+            border: 1px solid rgba(116, 82, 36, 0.72);
+            background: linear-gradient(155deg, #e2c990 0%, #b79254 42%, #82612d 76%, #c4a162 100%);
+            color: #2c2019;
+            cursor: pointer;
+            box-shadow:
+                0 12px 24px -8px rgba(46, 30, 14, 0.34),
+                0 2px 5px rgba(46, 30, 14, 0.16),
+                inset 0 1px 1px rgba(255, 249, 228, 0.76);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+        .fp-plaque-plate {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+            min-height: 44px;
+            padding: 11px 22px;
+            border-radius: 9.5px;
+            border: 1px solid rgba(108, 78, 38, 0.42);
+            background: linear-gradient(180deg, #fbf4e8 0%, #eee1c9 100%);
+            box-shadow:
+                inset 0 1.5px 4px rgba(58, 38, 16, 0.2),
+                inset 0 -1px 0 rgba(255, 252, 245, 0.78);
+            transition: background 0.3s ease;
+        }
+        .fp-plaque-plate::before {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border-radius: 6.5px;
+            border: 1px solid rgba(140, 96, 62, 0.25);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .fp-plaque-rivet {
+            position: relative;
+            z-index: 2;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: radial-gradient(circle at 35% 35%, #f3dea9 0%, #a58044 58%, #5b421c 100%);
+            box-shadow: inset 0 0 0 1.8px rgba(46, 30, 14, 0.42), 0 1px 1px rgba(255, 250, 234, 0.7);
+        }
+        .fp-plaque-content {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #2f221b;
+            white-space: nowrap;
+        }
+        .fp-plaque-sheen {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            background: linear-gradient(112deg, transparent 22%, rgba(255, 250, 236, 0.78) 48%, rgba(214, 176, 104, 0.34) 55%, transparent 78%);
+            transform: translateX(-135%);
+            animation: fpPlaqueIdleSheen 6.4s ease-in-out infinite;
+        }
+        @keyframes fpPlaqueIdleSheen {
+            0%, 74%, 100% { transform: translateX(-135%); }
+            90%           { transform: translateX(135%); }
+        }
+        .fp-brass-plaque:hover {
+            transform: translateY(-2.5px) scale(1.015);
+            box-shadow:
+                0 16px 30px -8px rgba(46, 30, 14, 0.42),
+                0 3px 6px rgba(132, 92, 42, 0.22),
+                inset 0 1px 1.5px rgba(255, 251, 234, 0.88);
+        }
+        .fp-brass-plaque:hover .fp-plaque-plate {
+            background: linear-gradient(180deg, #fffbf2 0%, #f4e8d2 100%);
+        }
+        .fp-brass-plaque:hover .fp-plaque-sheen {
+            animation: none;
+            transform: translateX(135%);
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .fp-brass-plaque:active {
+            transform: translateY(1px) scale(0.98);
+            box-shadow: 0 5px 12px -4px rgba(46, 30, 14, 0.32);
+        }
+        .fp-brass-plaque:focus-visible { outline: 2px solid #9d773c; outline-offset: 4px; }
+
+        .dark .fp-brass-plaque {
+            border-color: rgba(214, 174, 152, 0.56);
+            background: linear-gradient(155deg, #d6b29d 0%, #a57a65 44%, #6c4b3d 76%, #bd927c 100%);
+            box-shadow:
+                0 14px 28px -8px rgba(0, 0, 0, 0.72),
+                0 2px 6px rgba(198, 156, 142, 0.14),
+                inset 0 1px 1px rgba(255, 236, 224, 0.52);
+        }
+        .dark .fp-plaque-plate {
+            border-color: rgba(214, 174, 152, 0.34);
+            background: linear-gradient(180deg, #272122 0%, #1b1718 100%);
+            box-shadow:
+                inset 0 1.5px 5px rgba(0, 0, 0, 0.58),
+                inset 0 -1px 0 rgba(214, 174, 152, 0.16);
+        }
+        .dark .fp-plaque-plate::before {
+            border-color: rgba(214, 174, 152, 0.22);
+        }
+        .dark .fp-plaque-rivet {
+            background: radial-gradient(circle at 35% 35%, #f0d4c2 0%, #b58771 58%, #5b3e32 100%);
+            box-shadow: inset 0 0 0 1.8px rgba(16, 12, 12, 0.55), 0 1px 1px rgba(255, 236, 224, 0.25);
+        }
+        .dark .fp-plaque-content { color: #F5ECE2; }
+        .dark .fp-plaque-sheen {
+            background: linear-gradient(112deg, transparent 22%, rgba(255, 238, 224, 0.28) 48%, rgba(214, 174, 152, 0.18) 55%, transparent 78%);
+        }
+        .dark .fp-brass-plaque:hover .fp-plaque-plate {
+            background: linear-gradient(180deg, #31282a 0%, #221c1e 100%);
+        }
+        .dark .fp-brass-plaque:focus-visible { outline-color: #C69C8E; }
+
+        .fp-arrow-r, .fp-arrow-l {
+            display: inline-block;
+            color: #8c3d41;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dark .fp-arrow-r, .dark .fp-arrow-l { color: #D8AD9C; }
+        .fp-brass-plaque:hover .fp-arrow-r,
+        .fp-btn-ghost:hover .fp-arrow-r,
+        .fp-ticket-next:hover .fp-arrow-r { transform: translateX(4.5px); }
+        .fp-brass-plaque:hover .fp-arrow-l,
+        .fp-btn-ghost:hover .fp-arrow-l,
+        .fp-ticket-prev:hover .fp-arrow-l { transform: translateX(-4.5px); }
+
+        /* 2. Refined Archival Dotted-Ink Ghost Link (Rekap 2025, Baca dari Awal) */
+        .fp-btn-ghost {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #5C5047;
+            transition: color 0.25s ease;
+        }
+        .fp-btn-ghost::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 2px;
+            border-bottom: 1px dashed rgba(140, 90, 79, 0.38);
+        }
+        .fp-btn-ghost::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 2px;
+            height: 1.5px;
+            background: #8C3D41;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .fp-btn-ghost:hover { color: #231F1D; }
+        .fp-btn-ghost:hover::after { transform: scaleX(1); }
+        .fp-btn-ghost:focus-visible { outline: 2px solid #8C5A4F; outline-offset: 4px; border-radius: 3px; }
+        .dark .fp-btn-ghost { color: #D4C9BC; }
+        .dark .fp-btn-ghost::before { border-bottom-color: rgba(208, 166, 148, 0.38); }
+        .dark .fp-btn-ghost::after { background: #D8AD9C; }
+        .dark .fp-btn-ghost:hover { color: #FAF4EC; }
+        .dark .fp-btn-ghost:focus-visible { outline-color: #C69C8E; }
+
+        /* 3. Washi-Taped Paper Tag Buttons (Mode Malam, Daftar Isi, Tutup) */
+        .fp-washi-tag {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border-radius: 4px;
+            border: 1px solid rgba(142, 102, 74, 0.32);
+            background: linear-gradient(180deg, #fcf8ef 0%, #f1e6d2 100%);
+            color: #46382f;
+            box-shadow:
+                0 0 0 2px rgba(252, 248, 240, 0.85),
+                0 6px 14px -6px rgba(46, 30, 16, 0.22);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.26s ease;
+        }
+        .fp-washi-tag::before {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            width: 30px;
+            height: 9px;
+            transform: translateX(-50%) rotate(-2.5deg);
+            background: linear-gradient(90deg, rgba(198, 152, 128, 0.45), rgba(220, 184, 146, 0.62), rgba(198, 152, 128, 0.42));
+            border-left: 1px dotted rgba(255, 252, 246, 0.65);
+            border-right: 1px dotted rgba(255, 252, 246, 0.65);
+            border-radius: 1px;
+            pointer-events: none;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .fp-washi-tag:hover {
+            border-color: rgba(140, 61, 65, 0.48);
+            background: linear-gradient(180deg, #fffdf8 0%, #f5ebd7 100%);
+            color: #231a15;
+            transform: translateY(-1.5px) rotate(0.7deg);
+            box-shadow:
+                0 0 0 2px rgba(255, 252, 246, 0.92),
+                0 10px 18px -6px rgba(46, 30, 16, 0.26);
+        }
+        .fp-washi-tag:hover::before { transform: translateX(-50%) rotate(1deg); }
+        .fp-washi-tag:active { transform: translateY(0.5px) scale(0.96); }
+        .fp-washi-tag:focus-visible { outline: 2px solid #8C5A4F; outline-offset: 3px; }
+
+        .dark .fp-washi-tag {
+            border-color: rgba(208, 166, 148, 0.34);
+            background: linear-gradient(180deg, #282427 0%, #1e1b1e 100%);
+            color: #E3D9CD;
+            box-shadow:
+                0 0 0 2px rgba(22, 20, 23, 0.88),
+                0 8px 18px -6px rgba(0, 0, 0, 0.62);
+        }
+        .dark .fp-washi-tag::before {
+            background: linear-gradient(90deg, rgba(198, 156, 142, 0.34), rgba(222, 184, 164, 0.48), rgba(198, 156, 142, 0.32));
+            border-left-color: rgba(255, 240, 230, 0.28);
+            border-right-color: rgba(255, 240, 230, 0.28);
+        }
+        .dark .fp-washi-tag:hover {
+            border-color: rgba(216, 173, 156, 0.66);
+            background: linear-gradient(180deg, #322c30 0%, #262225 100%);
+            color: #FAF4EC;
+        }
+        .dark .fp-washi-tag:focus-visible { outline-color: #C69C8E; }
+
+        /* 4. Perforated Vintage Postage Stamp Theme Toggle Icon (Reader Header) */
+        .fp-stamp-icon {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 3px;
+            border: 2px dotted rgba(132, 92, 64, 0.52);
+            background: #faf3e6;
+            color: #4a362b;
+            box-shadow: 0 0 0 2px #faf3e6, 0 5px 12px -4px rgba(42, 28, 18, 0.24);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+        }
+        .fp-stamp-icon:hover {
+            background: #8c3d41;
+            color: #faf4e8;
+            border-color: rgba(250, 244, 232, 0.72);
+            transform: translateY(-1.5px) rotate(-5deg);
+        }
+        .fp-stamp-icon:active { transform: scale(0.93); }
+        .fp-stamp-icon:focus-visible { outline: 2px solid #8C5A4F; outline-offset: 4px; }
+        .dark .fp-stamp-icon {
+            background: #262225;
+            color: #E8DDD0;
+            border-color: rgba(208, 166, 148, 0.52);
+            box-shadow: 0 0 0 2px #262225, 0 6px 14px -4px rgba(0, 0, 0, 0.64);
+        }
+        .dark .fp-stamp-icon:hover {
+            background: #C69C8E;
+            color: #161314;
+            border-color: rgba(22, 19, 20, 0.45);
+        }
+
+        /* 5. Brass-Rimmed Paper Ruler Font Size Control */
+        .fp-size-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 2.5px;
+            border-radius: 6px;
+            border: 1px solid rgba(154, 114, 72, 0.32);
+            background: linear-gradient(180deg, rgba(250, 244, 232, 0.92), rgba(238, 227, 208, 0.86));
+            box-shadow: inset 0 1px 2px rgba(64, 44, 24, 0.08);
+        }
+        .dark .fp-size-group {
+            border-color: rgba(208, 166, 148, 0.28);
+            background: linear-gradient(180deg, rgba(34, 31, 35, 0.92), rgba(24, 22, 26, 0.92));
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+        .fp-size-group .font-size-btn {
+            border-radius: 4px;
+            min-width: 26px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.16s ease;
+        }
+        .fp-size-group .font-size-btn:active { transform: scale(0.92); }
+
+        /* 6. Concave-Notched Traveler's Notes Page-Turn Cards (Reader Footer) */
+        .fp-ticket-prev,
+        .fp-ticket-next {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            padding: 4.5px;
+            border: 0;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+        }
+        .fp-ticket-prev {
+            background:
+                radial-gradient(circle 6px at 0 0, transparent 5.5px, #f6eedf 6px) top left / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 100% 0, transparent 5.5px, #f6eedf 6px) top right / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 0 100%, transparent 5.5px, #f6eedf 6px) bottom left / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 100% 100%, transparent 5.5px, #f6eedf 6px) bottom right / 51% 51% no-repeat;
+            color: #463a32;
+            text-align: left;
+            filter: drop-shadow(0 6px 12px rgba(42, 28, 18, 0.14)) drop-shadow(0 1px 0 rgba(134, 96, 68, 0.34));
+        }
+        .fp-ticket-next {
+            background:
+                radial-gradient(circle 6px at 0 0, transparent 5.5px, #f2dec9 6px) top left / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 100% 0, transparent 5.5px, #f2dec9 6px) top right / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 0 100%, transparent 5.5px, #f2dec9 6px) bottom left / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 100% 100%, transparent 5.5px, #f2dec9 6px) bottom right / 51% 51% no-repeat;
+            color: #2c1e18;
+            text-align: right;
+            filter: drop-shadow(0 8px 16px rgba(108, 56, 46, 0.22)) drop-shadow(0 1px 0 rgba(140, 61, 65, 0.44));
+        }
+        .fp-card-inner {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            min-height: 54px;
+            padding: 9px 12px;
+            border-radius: 2px;
+            border: 1px solid rgba(140, 96, 68, 0.32);
+            background: linear-gradient(180deg, rgba(255, 252, 245, 0.65) 0%, rgba(232, 217, 192, 0.35) 100%);
+        }
+        .fp-ticket-next .fp-card-inner {
+            justify-content: flex-end;
+            border-color: rgba(140, 61, 65, 0.42);
+            background: linear-gradient(180deg, rgba(255, 249, 242, 0.55) 0%, rgba(214, 170, 144, 0.28) 100%);
+        }
+        .fp-eyelet {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: radial-gradient(circle at 35% 35%, #f2dca8 0%, #a58044 60%, #5c421d 100%);
+            box-shadow: inset 0 0 0 2px rgba(48, 30, 14, 0.42);
+            opacity: 0.82;
+        }
+        .fp-card-sheen {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(112deg, transparent 22%, rgba(255, 252, 242, 0.68) 48%, rgba(222, 184, 126, 0.26) 56%, transparent 78%);
+            transform: translateX(-135%);
+            transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .fp-ticket-prev:hover {
+            transform: translateY(-2px) rotate(-0.6deg);
+            filter: drop-shadow(0 10px 18px rgba(42, 28, 18, 0.2)) drop-shadow(0 1px 0 rgba(140, 61, 65, 0.4));
+            color: #231914;
+        }
+        .fp-ticket-next:hover {
+            transform: translateY(-2.5px) rotate(0.6deg);
+            filter: drop-shadow(0 12px 22px rgba(108, 56, 46, 0.28)) drop-shadow(0 1.5px 0 rgba(140, 61, 65, 0.56));
+        }
+        .fp-ticket-next:hover .fp-card-sheen { transform: translateX(135%); }
+        .fp-ticket-prev:active,
+        .fp-ticket-next:active { transform: translateY(1px) scale(0.97); }
+        .fp-ticket-prev:focus-visible,
+        .fp-ticket-next:focus-visible { outline: 2px solid #8C5A4F; outline-offset: 4px; border-radius: 4px; }
+
+        .dark .fp-ticket-prev {
+            background:
+                radial-gradient(circle 6px at 0 0, transparent 5.5px, #211e21 6px) top left / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 100% 0, transparent 5.5px, #211e21 6px) top right / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 0 100%, transparent 5.5px, #211e21 6px) bottom left / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 100% 100%, transparent 5.5px, #211e21 6px) bottom right / 51% 51% no-repeat;
+            color: #D7CDC2;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.56)) drop-shadow(0 1px 0 rgba(208, 166, 148, 0.28));
+        }
+        .dark .fp-ticket-prev .fp-card-inner {
+            border-color: rgba(208, 166, 148, 0.24);
+            background: linear-gradient(180deg, rgba(255, 245, 238, 0.04) 0%, rgba(0, 0, 0, 0.22) 100%);
+        }
+        .dark .fp-ticket-prev:hover { color: #FAF4EC; }
+
+        .dark .fp-ticket-next {
+            background:
+                radial-gradient(circle 6px at 0 0, transparent 5.5px, #312124 6px) top left / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 100% 0, transparent 5.5px, #312124 6px) top right / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 0 100%, transparent 5.5px, #312124 6px) bottom left / 51% 51% no-repeat,
+                radial-gradient(circle 6px at 100% 100%, transparent 5.5px, #312124 6px) bottom right / 51% 51% no-repeat;
+            color: #F6EDE2;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.65)) drop-shadow(0 1px 0 rgba(214, 174, 152, 0.44));
+        }
+        .dark .fp-ticket-next .fp-card-inner {
+            border-color: rgba(214, 174, 152, 0.42);
+            background: linear-gradient(180deg, rgba(214, 174, 152, 0.12) 0%, rgba(140, 61, 65, 0.16) 100%);
+        }
+        .dark .fp-eyelet {
+            background: radial-gradient(circle at 35% 35%, #f0d4c2 0%, #b58771 60%, #5b3e32 100%);
+        }
+        .dark .fp-card-sheen {
+            background: linear-gradient(112deg, transparent 22%, rgba(255, 238, 224, 0.22) 48%, rgba(214, 174, 152, 0.16) 56%, transparent 78%);
+        }
+
+        /* 7. Floating Pressed-Paper Bookmark Music Bar */
+        .fp-music-bar {
+            border-radius: 10px;
+            border: 1.5px solid rgba(148, 102, 74, 0.34);
+            background: linear-gradient(180deg, rgba(252, 247, 237, 0.96) 0%, rgba(242, 231, 211, 0.95) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow:
+                0 0 0 2.5px rgba(255, 252, 245, 0.88),
+                0 12px 26px -10px rgba(42, 28, 18, 0.3);
+            overflow: hidden;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .fp-music-bar:hover {
+            transform: translateY(-1.5px);
+            border-color: rgba(140, 61, 65, 0.5);
+        }
+        .dark .fp-music-bar {
+            border-color: rgba(208, 166, 148, 0.36);
+            background: linear-gradient(180deg, rgba(36, 31, 34, 0.94) 0%, rgba(24, 21, 24, 0.94) 100%);
+            box-shadow:
+                0 0 0 2.5px rgba(20, 18, 21, 0.88),
+                0 14px 30px -10px rgba(0, 0, 0, 0.72);
+        }
+        #book-music-btn {
+            position: relative;
+        }
+        #book-music-btn::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #9d4548 0%, #6e262b 100%);
+            transition: opacity 0.25s ease;
+        }
+        .dark #book-music-btn::before {
+            background: linear-gradient(180deg, #D8AD9C 0%, #9E6E5E 100%);
+        }
+        #book-music-btn.is-paused::before { opacity: 0.4; }
     </style>
 </head>
 <body class="page-enter paper-canvas paper-grain bg-paper-bg text-paper-text dark:bg-night-bg dark:text-night-text font-serif antialiased selection:bg-paper-accent/20 dark:selection:bg-night-accent/25 min-h-screen flex flex-col">
@@ -122,29 +606,35 @@
     <!-- 1. HALAMAN SAMPUL PEMBUKA (COVER VIEW)                                -->
     <!-- ===================================================================== -->
     <section id="cover-view" class="relative z-10 min-h-screen overflow-hidden flex flex-col justify-between px-6 sm:px-10 pt-7 sm:pt-10 pb-20 sm:pb-10 transition-opacity duration-700 opacity-100">
-        <!-- Sapuan Tinta Organik Halus di Sudut Layar (Suasana Kertas Buku) -->
+        <!-- Sapuan Tinta Organik Halus di Sudut Layar -->
         <svg class="pointer-events-none select-none absolute top-0 right-0 w-64 sm:w-[390px] h-auto text-paper-text dark:text-night-accent" viewBox="0 0 320 280" fill="none" aria-hidden="true">
-            <path d="M320 0 L320 218 C286 196, 260 204, 238 176 C214 146, 222 114, 192 94 C164 76, 140 82, 118 52 C100 28, 104 12, 88 0 Z" fill="currentColor" class="opacity-[0.045] dark:opacity-[0.065]" />
-            <path d="M320 0 L320 150 C294 134, 272 140, 254 118 C236 96, 240 72, 214 56 C192 42, 174 40, 158 18 C150 8, 148 3, 144 0 Z" fill="currentColor" class="opacity-[0.04] dark:opacity-[0.055]" />
-            <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" class="text-paper-accent dark:text-night-accent opacity-[0.28]" transform="translate(226, 46) rotate(10)">
-                <path d="M24 38 L10 14 L20 22 L24 8 L28 22 L38 14 Z" />
-                <path d="M24 38 L20 22 M24 38 L28 22" />
-                <path d="M24 38 L24 68" />
-                <path d="M24 60 L12 48 L15 62 Z" />
-                <path d="M24 56 L36 46 L33 59 Z" />
-            </g>
+            <path d="M320 0 L320 218 C286 196, 260 204, 238 176 C214 146, 222 114, 192 94 C164 76, 140 82, 118 52 C100 28, 104 12, 88 0 Z" fill="currentColor" class="opacity-[0.04] dark:opacity-[0.06]" />
+            <path d="M320 0 L320 150 C294 134, 272 140, 254 118 C236 96, 240 72, 214 56 C192 42, 174 40, 158 18 C150 8, 148 3, 144 0 Z" fill="currentColor" class="opacity-[0.035] dark:opacity-[0.05]" />
         </svg>
-        <svg class="pointer-events-none select-none absolute bottom-0 left-0 w-52 sm:w-80 h-auto text-paper-accent dark:text-night-accent opacity-[0.05] dark:opacity-[0.065]" viewBox="0 0 240 160" fill="none" aria-hidden="true">
+        <svg class="pointer-events-none select-none absolute bottom-0 left-0 w-52 sm:w-80 h-auto text-paper-accent dark:text-night-accent opacity-[0.045] dark:opacity-[0.06]" viewBox="0 0 240 160" fill="none" aria-hidden="true">
             <path d="M0 160 L0 52 C28 60, 46 44, 70 70 C92 94, 118 86, 146 114 C168 136, 186 144, 212 160 Z" fill="currentColor" />
         </svg>
 
+        <!-- Ephemera Sudut Kanan Atas (Foto Asli): Perangko Mawar, Mawar Kering & Washi Tape Script -->
+        <div class="ephemera-sway pointer-events-none select-none absolute top-[72px] right-2.5 sm:top-20 sm:right-10 w-[104px] h-[126px] sm:w-[146px] sm:h-[172px] opacity-[0.9] dark:opacity-[0.68]" aria-hidden="true">
+            <img src="assets/ephemera/stamp-roses.png" alt="" class="absolute top-1 right-0 w-[52px] sm:w-[72px] h-auto rotate-[10deg] drop-shadow-[0_6px_12px_rgba(40,24,14,0.2)]" />
+            <img src="assets/ephemera/rose-dried.png" alt="" class="absolute top-5 left-2 w-[52px] sm:w-[72px] h-auto -rotate-[18deg] drop-shadow-[0_6px_12px_rgba(40,24,14,0.22)]" />
+            <img src="assets/ephemera/washi-script.png" alt="" class="absolute bottom-5 left-3 w-[64px] sm:w-[88px] h-auto -rotate-[16deg] opacity-90 drop-shadow-[0_3px_6px_rgba(40,24,14,0.18)]" />
+        </div>
+
+        <!-- Ephemera Sudut Kiri Bawah (Foto Asli): Hati Kraft Bersegel Lilin & Kunci Kuningan Antik -->
+        <div class="ephemera-float pointer-events-none select-none absolute bottom-[102px] left-3 sm:bottom-10 sm:left-10 w-[104px] h-[78px] sm:w-[152px] sm:h-[112px] opacity-[0.92] dark:opacity-[0.74]" aria-hidden="true">
+            <img src="assets/ephemera/kraft-wax-heart.png" alt="" class="absolute top-0 left-0 w-[62px] sm:w-[90px] h-auto -rotate-[10deg] drop-shadow-[0_6px_14px_rgba(44,28,16,0.22)]" />
+            <img src="assets/ephemera/brass-key.png" alt="" class="absolute -bottom-1 right-1 w-[34px] sm:w-[48px] h-auto rotate-[62deg] drop-shadow-[0_5px_10px_rgba(44,28,16,0.24)]" />
+        </div>
+
         <!-- Baris Atas Sampul: Kembali ke Rekap & Toggle Tema -->
         <header class="relative z-10 w-full max-w-[680px] mx-auto flex items-center justify-between gap-2">
-            <a href="index.html#from-book" class="inline-flex items-center gap-1.5 py-2 pr-2 font-sans text-[11px] tracking-[0.14em] uppercase text-paper-muted/85 dark:text-night-muted/85 hover:text-paper-accent dark:hover:text-night-accent transition-colors">
-                <span aria-hidden="true">&larr;</span>
+            <a href="index.html#from-book" class="fp-btn-ghost py-2 pr-1 font-sans text-[11px] tracking-[0.14em] uppercase">
+                <span class="fp-arrow-l" aria-hidden="true">&larr;</span>
                 <span>Rekap 2025</span>
             </a>
-            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-sans text-xs tracking-wider uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text border border-paper-border/90 dark:border-night-border/90 hover:border-paper-accent dark:hover:border-night-accent transition-all duration-300">
+            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" class="fp-washi-tag px-3.5 py-2 font-sans text-[11px] font-medium tracking-[0.11em] uppercase">
                 <span class="theme-icon text-[13px]" aria-hidden="true">&#9790;</span>
                 <span class="theme-label">Mode Malam</span>
             </button>
@@ -167,9 +657,16 @@
                 Dari semua hal yang dulu cuma berani kusimpan sendiri.
             </p>
 
-            <button type="button" onclick="openChapter(0)" class="group inline-flex items-center gap-3 px-9 py-4 rounded-full font-sans text-xs sm:text-sm font-medium tracking-[0.14em] uppercase whitespace-nowrap border border-paper-text dark:border-night-accent bg-paper-text text-paper-bg dark:bg-night-accent dark:text-night-bg hover:bg-paper-accent hover:border-paper-accent dark:hover:opacity-90 shadow-sm transition-all duration-300">
-                <span>Mulai Baca</span>
-                <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+            <button type="button" onclick="openChapter(0)" class="fp-brass-plaque font-sans text-xs sm:text-[13px] font-bold tracking-[0.15em] uppercase">
+                <span class="fp-plaque-plate">
+                    <span class="fp-plaque-rivet" aria-hidden="true"></span>
+                    <span class="fp-plaque-content">
+                        <span>Mulai Baca</span>
+                        <span class="fp-arrow-r" aria-hidden="true">&rarr;</span>
+                    </span>
+                    <span class="fp-plaque-rivet" aria-hidden="true"></span>
+                    <span class="fp-plaque-sheen" aria-hidden="true"></span>
+                </span>
             </button>
         </main>
 
@@ -186,11 +683,11 @@
     <!-- ===================================================================== -->
     <section id="reader-view" class="relative z-10 hidden flex-col min-h-screen transition-opacity duration-700 opacity-0">
         <!-- Sticky Header Minimalis -->
-        <header class="sticky top-0 z-30 bg-paper-bg/92 dark:bg-night-bg/92 backdrop-blur-md border-b border-paper-border/75 dark:border-night-border/75 transition-colors duration-500">
+        <header class="sticky top-0 z-30 bg-paper-bg/95 dark:bg-night-bg/95 backdrop-blur-md border-b border-paper-border/75 dark:border-night-border/75 transition-colors duration-500">
             <div class="w-full max-w-[720px] mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
-                <!-- Kiri: Tombol Daftar Isi -->
-                <button type="button" onclick="openToc()" class="inline-flex items-center gap-1.5 py-2 px-2.5 -ml-2 rounded-xl font-sans text-[10px] sm:text-xs tracking-wider uppercase whitespace-nowrap text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text hover:bg-paper-surface/70 dark:hover:bg-night-surface/70 transition-colors">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                <!-- Kiri: Tombol Daftar Isi (Washi-Taped Tag) -->
+                <button type="button" onclick="openToc()" class="fp-washi-tag py-1.5 px-3 font-sans text-[10px] sm:text-[11px] font-medium tracking-[0.11em] uppercase whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h12m-12 5.25h16.5" />
                     </svg>
                     <span>Daftar Isi</span>
@@ -201,15 +698,15 @@
                     Prolog
                 </div>
 
-                <!-- Kanan: Kontrol Ukuran Huruf & Toggle Tema -->
-                <div class="flex items-center gap-1 sm:gap-2">
-                    <div class="inline-flex items-center rounded-full border border-paper-border/80 dark:border-night-border/80 p-0.5 bg-paper-surface/50 dark:bg-night-surface/50" role="group" aria-label="Ukuran huruf bacaan">
-                        <button type="button" data-size="small" onclick="setFontSize('small')" title="Huruf Kecil" class="font-size-btn px-2 py-1 rounded-full font-sans text-[11px] transition-colors">K</button>
-                        <button type="button" data-size="medium" onclick="setFontSize('medium')" title="Huruf Sedang" class="font-size-btn px-2 py-1 rounded-full font-sans text-[11px] transition-colors">S</button>
-                        <button type="button" data-size="large" onclick="setFontSize('large')" title="Huruf Besar" class="font-size-btn px-2 py-1 rounded-full font-sans text-[11px] transition-colors">B</button>
+                <!-- Kanan: Kontrol Ukuran Huruf & Perangko Toggle Tema -->
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <div class="fp-size-group" role="group" aria-label="Ukuran huruf bacaan">
+                        <button type="button" data-size="small" onclick="setFontSize('small')" title="Huruf Kecil" class="font-size-btn px-2 py-1 font-sans text-[11px]">K</button>
+                        <button type="button" data-size="medium" onclick="setFontSize('medium')" title="Huruf Sedang" class="font-size-btn px-2 py-1 font-sans text-[11px]">S</button>
+                        <button type="button" data-size="large" onclick="setFontSize('large')" title="Huruf Besar" class="font-size-btn px-2 py-1 font-sans text-[11px]">B</button>
                     </div>
 
-                    <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" title="Ganti mode Kertas / Malam" class="inline-flex items-center justify-center p-2.5 rounded-xl font-sans text-xs text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text hover:bg-paper-surface/70 dark:hover:bg-night-surface/70 transition-colors">
+                    <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" title="Ganti mode Kertas / Malam" class="fp-stamp-icon w-8 h-8 font-sans text-xs">
                         <span class="theme-icon text-sm leading-none" aria-hidden="true">&#9790;</span>
                     </button>
                 </div>
@@ -218,7 +715,10 @@
 
         <!-- Area Konten Narasi Bab -->
         <main class="flex-1 w-full max-w-[720px] mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-24 sm:pb-28">
-            <div class="reader-sheet sm:rounded-2xl sm:px-12 sm:py-14">
+            <div class="reader-sheet relative sm:rounded-2xl sm:px-12 sm:py-14">
+                <!-- Klip Kertas Kuningan Antik Asli di Sudut Lembar Baca (Desktop/Tablet) -->
+                <img src="assets/ephemera/paperclip-brass.png" alt="" aria-hidden="true" class="hidden sm:block pointer-events-none select-none absolute -top-4 right-9 w-9 h-auto rotate-[6deg] opacity-90 dark:opacity-75 drop-shadow-[0_4px_6px_rgba(40,26,14,0.24)]" />
+
                 <article id="chapter-article" class="transition-opacity duration-500 opacity-100">
                     <!-- Header Bab -->
                     <div class="mb-10 sm:mb-12">
@@ -254,16 +754,29 @@
                     <span class="font-sans text-[10px] tracking-[0.16em] uppercase text-paper-accent/70 dark:text-night-accent/70" id="chapter-running-progress">Prolog</span>
                 </div>
 
-                <!-- Navigasi Footer Antar Bab -->
-                <nav aria-label="Navigasi Bab" class="mt-6 flex items-center justify-between gap-4">
-                    <button id="btn-prev" type="button" onclick="prevChapter()" class="inline-flex items-center gap-2 py-3 px-4 -ml-4 rounded-xl font-sans text-xs sm:text-sm tracking-wide text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
-                        <span aria-hidden="true">&larr;</span>
-                        <span id="btn-prev-label">Sampul</span>
+                <!-- Navigasi Footer Antar Bab (Traveler's Notes Concave-Notched Cards) -->
+                <nav aria-label="Navigasi Bab" class="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+                    <button id="btn-prev" type="button" onclick="prevChapter()" class="fp-ticket-prev">
+                        <span class="fp-card-inner">
+                            <span class="fp-eyelet hidden sm:inline-block" aria-hidden="true"></span>
+                            <span class="fp-arrow-l text-sm shrink-0" aria-hidden="true">&larr;</span>
+                            <span class="flex flex-col items-start min-w-0">
+                                <span id="btn-prev-sub" class="font-sans text-[9px] tracking-[0.18em] uppercase opacity-70">Kembali</span>
+                                <span id="btn-prev-label" class="font-serif text-xs sm:text-sm font-medium truncate max-w-full">Sampul</span>
+                            </span>
+                        </span>
                     </button>
 
-                    <button id="btn-next" type="button" onclick="nextChapter()" class="group inline-flex items-center gap-2.5 py-3 px-6 rounded-full font-sans text-xs sm:text-sm tracking-wide border border-paper-accent/70 dark:border-night-accent/70 bg-paper-surface/50 dark:bg-night-surface/60 text-paper-text dark:text-night-text hover:bg-paper-accent hover:text-paper-bg dark:hover:bg-night-accent dark:hover:text-night-bg transition-all duration-300">
-                        <span id="btn-next-label">Mulai Bab I</span>
-                        <span id="btn-next-arrow" class="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true">&rarr;</span>
+                    <button id="btn-next" type="button" onclick="nextChapter()" class="fp-ticket-next">
+                        <span class="fp-card-inner">
+                            <span class="flex flex-col items-end min-w-0">
+                                <span id="btn-next-sub" class="font-sans text-[9px] tracking-[0.18em] uppercase opacity-75">Selanjutnya</span>
+                                <span id="btn-next-label" class="font-serif text-xs sm:text-sm font-semibold truncate max-w-full">Mulai Bab I</span>
+                            </span>
+                            <span id="btn-next-arrow" class="fp-arrow-r text-sm shrink-0" aria-hidden="true">&rarr;</span>
+                            <span class="fp-eyelet hidden sm:inline-block" aria-hidden="true"></span>
+                            <span class="fp-card-sheen" aria-hidden="true"></span>
+                        </span>
                     </button>
                 </nav>
             </div>
@@ -276,15 +789,24 @@
     <section id="closing-view" class="relative z-10 hidden min-h-screen overflow-hidden flex-col justify-between px-6 sm:px-10 pt-7 sm:pt-10 pb-20 sm:pb-10 transition-opacity duration-700 opacity-0">
         <!-- Sapuan Tinta Halus di Sudut Kanan Bawah Layar -->
         <svg class="pointer-events-none select-none absolute bottom-0 right-0 w-60 sm:w-96 h-auto text-paper-text dark:text-night-accent" viewBox="0 0 280 220" fill="none" aria-hidden="true">
-            <path d="M280 220 L280 48 C248 66, 228 62, 210 88 C188 116, 194 142, 164 160 C136 176, 114 172, 88 198 C78 208, 72 215, 68 220 Z" fill="currentColor" class="opacity-[0.045] dark:opacity-[0.065]" />
-            <path d="M280 220 L280 110 C254 124, 234 120, 218 142 C204 160, 202 180, 176 194 C156 206, 142 212, 128 220 Z" fill="currentColor" class="opacity-[0.04] dark:opacity-[0.055]" />
+            <path d="M280 220 L280 48 C248 66, 228 62, 210 88 C188 116, 194 142, 164 160 C136 176, 114 172, 88 198 C78 208, 72 215, 68 220 Z" fill="currentColor" class="opacity-[0.04] dark:opacity-[0.06]" />
+            <path d="M280 220 L280 110 C254 124, 234 120, 218 142 C204 160, 202 180, 176 194 C156 206, 142 212, 128 220 Z" fill="currentColor" class="opacity-[0.035] dark:opacity-[0.05]" />
         </svg>
+
+        <!-- Ephemera Sudut Kanan Atas (Foto Asli): Pita Partitur Musik Mengalun -->
+        <img src="assets/ephemera/music-ribbon.png" alt="" aria-hidden="true" class="pointer-events-none select-none absolute top-[68px] -right-3 sm:top-16 sm:right-8 w-[58px] sm:w-[122px] h-auto rotate-[8deg] opacity-[0.58] dark:opacity-[0.46] drop-shadow-[0_6px_12px_rgba(32,18,12,0.22)]" />
+
+        <!-- Ephemera Sudut Kiri Bawah (Foto Asli): Pita Beludru Burgundy & Daun Emas Kering -->
+        <div class="ephemera-sway pointer-events-none select-none absolute bottom-[64px] left-3 sm:bottom-10 sm:left-10 w-[86px] h-[74px] sm:w-[124px] sm:h-[104px] opacity-[0.94] dark:opacity-[0.88]" aria-hidden="true">
+            <img src="assets/ephemera/gold-leaf.png" alt="" class="absolute -top-3 right-0 w-[34px] sm:w-[48px] h-auto rotate-[36deg] opacity-85 drop-shadow-[0_4px_8px_rgba(32,14,16,0.26)]" />
+            <img src="assets/ephemera/velvet-bow.png" alt="" class="absolute bottom-0 left-0 w-[72px] sm:w-[104px] h-auto -rotate-[8deg] drop-shadow-[0_6px_14px_rgba(20,8,10,0.42)]" />
+        </div>
 
         <div class="relative z-10 w-full max-w-[680px] mx-auto flex items-center justify-between">
             <span class="font-sans text-[11px] tracking-[0.16em] uppercase text-paper-muted/75 dark:text-night-muted/75">
                 Halaman Terakhir
             </span>
-            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-sans text-xs tracking-wider uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text border border-paper-border/90 dark:border-night-border/90 transition-colors">
+            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" class="fp-washi-tag px-3.5 py-2 font-sans text-[11px] font-medium tracking-[0.11em] uppercase">
                 <span class="theme-icon text-[13px]" aria-hidden="true">&#9790;</span>
                 <span class="theme-label">Mode Malam</span>
             </button>
@@ -311,12 +833,20 @@
 
             <div class="w-12 h-[1px] bg-paper-accent/45 dark:bg-night-accent/45 mx-auto mb-8" aria-hidden="true"></div>
 
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-                <a href="index.html#from-book" class="w-full sm:w-auto inline-flex items-center justify-center whitespace-nowrap px-7 py-3.5 rounded-full font-sans text-xs sm:text-sm font-medium tracking-[0.11em] uppercase border border-paper-text dark:border-night-accent bg-paper-text text-paper-bg dark:bg-night-accent dark:text-night-bg hover:bg-paper-accent hover:border-paper-accent dark:hover:opacity-90 transition-all duration-300">
-                    &larr; Kembali ke Rekap 2025
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-6">
+                <a href="index.html#from-book" class="fp-brass-plaque w-full sm:w-auto font-sans text-xs sm:text-[13px] font-bold tracking-[0.13em] uppercase">
+                    <span class="fp-plaque-plate">
+                        <span class="fp-plaque-rivet" aria-hidden="true"></span>
+                        <span class="fp-plaque-content">
+                            <span class="fp-arrow-l" aria-hidden="true">&larr;</span>
+                            <span>Kembali ke Rekap 2025</span>
+                        </span>
+                        <span class="fp-plaque-rivet" aria-hidden="true"></span>
+                        <span class="fp-plaque-sheen" aria-hidden="true"></span>
+                    </span>
                 </a>
-                <button type="button" onclick="openChapter(0)" class="w-full sm:w-auto inline-flex items-center justify-center whitespace-nowrap px-6 py-3.5 rounded-full font-sans text-xs sm:text-sm tracking-[0.11em] uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
-                    Baca dari Awal
+                <button type="button" onclick="openChapter(0)" class="fp-btn-ghost py-2.5 px-2 whitespace-nowrap font-sans text-xs sm:text-[13px] tracking-[0.14em] uppercase">
+                    <span>Baca dari Awal</span>
                 </button>
             </div>
         </main>
@@ -334,7 +864,7 @@
     <div id="toc-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="toc-heading">
         <div onclick="closeToc()" class="fixed inset-0 bg-paper-text/30 dark:bg-black/70 backdrop-blur-sm transition-opacity"></div>
 
-        <div class="relative z-10 w-full max-w-lg max-h-[88vh] overflow-y-auto bg-paper-bg dark:bg-night-surface border border-paper-border dark:border-night-border rounded-2xl p-6 sm:p-8 shadow-2xl transition-all">
+        <div class="relative z-10 w-full max-w-lg max-h-[88vh] overflow-y-auto bg-paper-bg dark:bg-night-surface border border-paper-border dark:border-night-border rounded-xl p-6 sm:p-8 shadow-2xl transition-all">
             <div class="flex items-center justify-between pb-5 mb-5 border-b border-paper-border dark:border-night-border">
                 <div>
                     <p class="font-sans text-[10px] tracking-[0.2em] uppercase text-paper-accent dark:text-night-accent mb-1">
@@ -344,7 +874,7 @@
                         Daftar Isi
                     </h3>
                 </div>
-                <button type="button" onclick="closeToc()" aria-label="Tutup daftar isi" class="p-2.5 -mr-2 rounded-xl font-sans text-xs uppercase tracking-wider text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text hover:bg-paper-surface dark:hover:bg-night-bg transition-colors">
+                <button type="button" onclick="closeToc()" aria-label="Tutup daftar isi" class="fp-washi-tag px-3.5 py-1.5 font-sans text-[11px] font-medium uppercase tracking-[0.12em]">
                     Tutup
                 </button>
             </div>
@@ -352,11 +882,12 @@
             <ul id="toc-list" class="space-y-1.5"></ul>
 
             <div class="mt-6 pt-5 border-t border-paper-border dark:border-night-border flex items-center justify-between gap-2">
-                <button type="button" onclick="closeToc(); showCover();" class="py-2.5 px-3 -ml-3 rounded-xl font-sans text-xs tracking-wider uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
-                    &larr; Halaman Sampul
+                <button type="button" onclick="closeToc(); showCover();" class="fp-btn-ghost py-2 font-sans text-[11px] tracking-[0.14em] uppercase">
+                    <span class="fp-arrow-l" aria-hidden="true">&larr;</span>
+                    <span>Halaman Sampul</span>
                 </button>
-                <a href="index.html#from-book" class="py-2.5 px-3 -mr-3 rounded-xl font-sans text-xs tracking-wider uppercase text-paper-accent dark:text-night-accent hover:underline underline-offset-4">
-                    Rekap 2025
+                <a href="index.html#from-book" class="fp-btn-ghost py-2 font-sans text-[11px] tracking-[0.14em] uppercase !text-paper-accent dark:!text-night-accent">
+                    <span>Rekap 2025</span>
                 </a>
             </div>
         </div>
@@ -367,19 +898,19 @@
     <!-- ===================================================================== -->
     <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true">
         <div onclick="closePhotoModal()" class="fixed inset-0 bg-black/82 backdrop-blur-sm"></div>
-        <div class="relative z-10 max-w-2xl w-full bg-paper-bg dark:bg-night-surface border border-paper-border dark:border-night-border rounded-2xl p-4 sm:p-6 shadow-2xl">
-            <div id="photo-modal-stage" class="relative w-full overflow-hidden rounded-xl bg-paper-surface dark:bg-night-bg flex items-center justify-center">
-                <img id="photo-modal-img" src="" alt="Kenangan" draggable="false" class="w-full max-h-[68vh] object-contain rounded-xl bg-paper-surface dark:bg-night-bg">
+        <div class="relative z-10 max-w-2xl w-full bg-paper-bg dark:bg-night-surface border border-paper-border dark:border-night-border rounded-xl p-4 sm:p-6 shadow-2xl">
+            <div id="photo-modal-stage" class="relative w-full overflow-hidden rounded-lg bg-paper-surface dark:bg-night-bg flex items-center justify-center">
+                <img id="photo-modal-img" src="" alt="Kenangan" draggable="false" class="w-full max-h-[68vh] object-contain rounded-lg bg-paper-surface dark:bg-night-bg">
             </div>
             <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <p id="photo-modal-caption" class="font-serif italic text-sm text-paper-muted dark:text-night-muted flex-1 min-w-[180px]"></p>
                 <div class="flex items-center gap-2 shrink-0">
-                    <div class="inline-flex items-center rounded-full border border-paper-border dark:border-night-border p-0.5 bg-paper-surface/70 dark:bg-night-bg/70 font-sans text-xs">
-                        <button type="button" onclick="adjustBookPhotoZoom(-0.5)" aria-label="Perkecil foto" class="w-7 h-7 rounded-full hover:bg-paper-border/60 dark:hover:bg-night-border transition-colors">&minus;</button>
-                        <button type="button" id="photo-zoom-readout" onclick="resetBookPhotoZoom()" aria-label="Reset zoom foto" class="px-2 h-7 rounded-full font-medium tabular-nums hover:bg-paper-border/60 dark:hover:bg-night-border transition-colors">100%</button>
-                        <button type="button" onclick="adjustBookPhotoZoom(0.5)" aria-label="Perbesar foto" class="w-7 h-7 rounded-full hover:bg-paper-border/60 dark:hover:bg-night-border transition-colors">+</button>
+                    <div class="fp-size-group font-sans text-xs">
+                        <button type="button" onclick="adjustBookPhotoZoom(-0.5)" aria-label="Perkecil foto" class="w-7 h-7 rounded-[3px] hover:bg-paper-border/60 dark:hover:bg-night-border transition-colors">&minus;</button>
+                        <button type="button" id="photo-zoom-readout" onclick="resetBookPhotoZoom()" aria-label="Reset zoom foto" class="px-2 h-7 rounded-[3px] font-medium tabular-nums hover:bg-paper-border/60 dark:hover:bg-night-border transition-colors">100%</button>
+                        <button type="button" onclick="adjustBookPhotoZoom(0.5)" aria-label="Perbesar foto" class="w-7 h-7 rounded-[3px] hover:bg-paper-border/60 dark:hover:bg-night-border transition-colors">+</button>
                     </div>
-                    <button type="button" onclick="closePhotoModal()" class="shrink-0 px-4 py-2 rounded-full font-sans text-xs uppercase tracking-wider border border-paper-border dark:border-night-border text-paper-text dark:text-night-text hover:border-paper-accent dark:hover:border-night-accent">
+                    <button type="button" onclick="closePhotoModal()" class="fp-washi-tag shrink-0 px-4 py-1.5 font-sans text-[11px] font-medium uppercase tracking-[0.12em]">
                         Tutup
                     </button>
                 </div>
@@ -392,12 +923,12 @@
     <!-- ===================================================================== -->
     <audio id="bookMusic" preload="auto"></audio>
     <audio id="bookMusicAlt" preload="auto"></audio>
-    <div class="fixed bottom-5 right-5 z-40 inline-flex items-center rounded-full border border-paper-border dark:border-night-border bg-paper-bg/92 dark:bg-night-surface/92 backdrop-blur-md text-paper-text dark:text-night-text shadow-lg overflow-hidden">
-        <button id="book-music-btn" type="button" onclick="toggleBookMusic()" aria-label="Putar atau jeda musik buku" class="is-paused inline-flex items-center gap-2.5 pl-4 pr-3 py-2.5 font-sans text-[11px] tracking-[0.04em] hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
+    <div class="fp-music-bar fixed bottom-5 right-5 z-40 inline-flex items-center text-paper-text dark:text-night-text">
+        <button id="book-music-btn" type="button" onclick="toggleBookMusic()" aria-label="Putar atau jeda musik buku" class="is-paused inline-flex items-center gap-2.5 pl-4 pr-3.5 py-2.5 font-sans text-[11px] tracking-[0.04em] hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
             <span class="book-eq" aria-hidden="true"><i></i><i></i><i></i></span>
             <span id="book-music-label" class="max-w-[155px] truncate">Putar Musik</span>
         </button>
-        <button id="book-music-next" type="button" onclick="nextBookTrack()" aria-label="Lagu berikutnya" title="Lagu berikutnya" class="px-3 py-2.5 border-l border-paper-border/80 dark:border-night-border/80 font-sans text-xs hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
+        <button id="book-music-next" type="button" onclick="nextBookTrack()" aria-label="Lagu berikutnya" title="Lagu berikutnya" class="px-3 py-2.5 border-l border-dashed border-paper-accent/30 dark:border-night-accent/30 font-sans text-xs hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
             &#9197;
         </button>
     </div>
@@ -1349,18 +1880,28 @@
         }
 
         function updateChapterNavLabels() {
+            const prevSub = document.getElementById('btn-prev-sub');
+            const nextSub = document.getElementById('btn-next-sub');
+            const prevCh = currentChapterIndex > 0 ? CHAPTERS[currentChapterIndex - 1] : null;
+            const nextCh = currentChapterIndex < CHAPTERS.length - 1 ? CHAPTERS[currentChapterIndex + 1] : null;
+
             if (currentChapterIndex === 0) {
+                if (prevSub) prevSub.textContent = 'Kembali';
                 btnPrevLabel.textContent = 'Sampul';
-                btnNextLabel.textContent = 'Mulai Bab I';
+                if (nextSub) nextSub.textContent = 'Selanjutnya';
+                btnNextLabel.textContent = nextCh ? `Mulai ${nextCh.label}` : 'Mulai Bab I';
                 btnNextArrow.classList.remove('hidden');
                 return;
             }
-            btnPrevLabel.textContent = currentChapterIndex === 1 ? 'Prolog' : 'Bab Sebelumnya';
+            if (prevSub) prevSub.textContent = 'Sebelumnya';
+            btnPrevLabel.textContent = prevCh ? prevCh.label : 'Bab Sebelumnya';
             if (currentChapterIndex === CHAPTERS.length - 1) {
+                if (nextSub) nextSub.textContent = 'Selesai';
                 btnNextLabel.textContent = 'Tutup Buku';
                 btnNextArrow.classList.add('hidden');
             } else {
-                btnNextLabel.textContent = 'Bab Selanjutnya';
+                if (nextSub) nextSub.textContent = 'Selanjutnya';
+                btnNextLabel.textContent = nextCh ? nextCh.label : 'Bab Selanjutnya';
                 btnNextArrow.classList.remove('hidden');
             }
         }
@@ -1499,10 +2040,10 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.onclick = () => { closeToc(); openChapter(idx); };
-                btn.className = `w-full text-left px-4 py-3 rounded-xl transition-colors flex items-baseline gap-3.5 ${
+                btn.className = `w-full text-left px-4 py-3 rounded-[4px] border transition-all duration-200 flex items-baseline gap-3.5 ${
                     isActive
-                        ? 'bg-paper-surface dark:bg-night-bg text-paper-text dark:text-night-text border border-paper-border/70 dark:border-night-border/70'
-                        : 'text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text hover:bg-paper-surface/60 dark:hover:bg-night-bg/40'
+                        ? 'bg-paper-surface dark:bg-night-bg text-paper-text dark:text-night-text border-paper-border dark:border-night-border border-l-2 border-l-paper-accent dark:border-l-night-accent'
+                        : 'border-transparent text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text hover:bg-paper-surface/65 dark:hover:bg-night-bg/45 hover:border-paper-border/60 dark:hover:border-night-border/60'
                 }`;
 
                 const tocMarker = chapter.chNum === 0 ? 'PROLOG' : `${chapter.roman}.`;

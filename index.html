@@ -80,7 +80,7 @@
         <text x="81" y="34" text-anchor="middle" font-family="Playfair Display, serif" font-size="14" font-weight="900" fill="#463313">ADMIT TWO</text>
         <text x="81" y="51" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8.5" font-weight="800" letter-spacing="1.6" fill="#6F501D">OUR RECAP 2025</text>
         <text x="24" y="43" text-anchor="middle" font-family="Caveat, cursive" font-size="13" fill="#6F501D" transform="rotate(-90 24 43)">NO.365</text>
-        <text x="137" y="43" text-anchor="middle" font-family="Caveat, cursive" font-size="13" fill="#6F501D" transform="rotate(90 137 43)">★ 2025 ★</text>
+        <text x="137" y="43" text-anchor="middle" font-family="Caveat, cursive" font-size="13" fill="#6F501D" transform="rotate(90 137 43)">✦ 2025 ✦</text>
       </symbol>
 
       <!-- Vintage Metallic Paperclip -->
@@ -148,46 +148,46 @@
   <!-- Global Ambient Paper Grain Overlay -->
   <div class="paper-grain-overlay" aria-hidden="true"></div>
 
-  <!-- Global Floating Peripheral Ephemera Layer -->
+  <!-- Global Floating Peripheral Ephemera Layer (Real Vintage Photo Cutouts) -->
   <div id="ephemera-field" class="ephemera-field" aria-hidden="true">
     <!-- Left Margin Decorations -->
     <div class="ephemera-item eph-left eph-1" data-speed="0.22" data-rot="-12">
-      <svg><use href="#eph-botanical"/></svg>
+      <img src="assets/ephemera/eucalyptus-burgundy.png" alt="" loading="lazy" />
     </div>
     <div class="ephemera-item eph-left eph-2" data-speed="-0.16" data-rot="8">
-      <svg><use href="#eph-stamp-2025"/></svg>
+      <img src="assets/ephemera/stamp-france.png" alt="" loading="lazy" />
     </div>
-    <div class="ephemera-item eph-left eph-3" data-speed="0.28" data-rot="-18" style="color:#E8CE2B;">
-      <svg><use href="#eph-washi"/></svg>
+    <div class="ephemera-item eph-left eph-3" data-speed="0.28" data-rot="-18">
+      <img src="assets/ephemera/washi-gold.png" alt="" loading="lazy" />
     </div>
     <div class="ephemera-item eph-left eph-4" data-speed="-0.2" data-rot="14">
-      <svg><use href="#eph-filmstrip"/></svg>
+      <img src="assets/ephemera/filmstrip-vertical.png" alt="" loading="lazy" />
     </div>
     <div class="ephemera-item eph-left eph-5" data-speed="0.18" data-rot="-8">
-      <svg><use href="#eph-sparkles"/></svg>
+      <img src="assets/ephemera/brass-locket.png" alt="" loading="lazy" />
     </div>
     <div class="ephemera-item eph-left eph-6" data-speed="-0.25" data-rot="16">
-      <svg><use href="#eph-flower"/></svg>
+      <img src="assets/ephemera/babys-breath.png" alt="" loading="lazy" />
     </div>
 
     <!-- Right Margin Decorations -->
     <div class="ephemera-item eph-right eph-7" data-speed="-0.2" data-rot="11">
-      <svg><use href="#eph-ticket"/></svg>
+      <img src="assets/ephemera/camera-leica.png" alt="" loading="lazy" />
     </div>
     <div class="ephemera-item eph-right eph-8" data-speed="0.24" data-rot="-14">
-      <svg><use href="#eph-plane"/></svg>
+      <img src="assets/ephemera/paper-plane-navy.png" alt="" loading="lazy" />
     </div>
     <div class="ephemera-item eph-right eph-9" data-speed="-0.15" data-rot="22">
-      <svg><use href="#eph-paperclip"/></svg>
+      <img src="assets/ephemera/paperclip-brass.png" alt="" loading="lazy" />
     </div>
     <div class="ephemera-item eph-right eph-10" data-speed="0.3" data-rot="-10">
-      <svg><use href="#eph-heart"/></svg>
+      <img src="assets/ephemera/vinyl-heart.png" alt="" loading="lazy" />
     </div>
-    <div class="ephemera-item eph-right eph-11" data-speed="-0.22" data-rot="15" style="color:#B7A7DB;">
-      <svg><use href="#eph-washi"/></svg>
+    <div class="ephemera-item eph-right eph-11" data-speed="-0.22" data-rot="15">
+      <img src="assets/ephemera/washi-script.png" alt="" loading="lazy" />
     </div>
     <div class="ephemera-item eph-right eph-12" data-speed="0.19" data-rot="-16">
-      <svg><use href="#eph-botanical"/></svg>
+      <img src="assets/ephemera/maple-burgundy.png" alt="" loading="lazy" />
     </div>
 
     <!-- Floating Torn Paper Confetti Swatches -->
@@ -215,13 +215,22 @@
           <p class="intro-desc">Bacanya pelan-pelan yaa, scroll perlahan seperti memutar film kenangan biar dapat feel-nya ☺️</p>
           <div class="intro-ornament" aria-hidden="true">✦</div>
           <p class="intro-audio-hint">🎧 Nyalakan volume untuk pengalaman terbaik</p>
-          <button id="start-btn" class="intro-btn" type="button">
-            <span>Buka Buku Kenangan</span>
-            <span class="btn-arrow">→</span>
+          <button id="start-btn" class="intro-btn ticket-btn" type="button">
+            <span class="ticket-inner">
+              <span class="ticket-stub ticket-stub-l" aria-hidden="true">2025</span>
+              <span class="ticket-body">
+                <span class="ticket-stars" aria-hidden="true">✧ ✦ ✧</span>
+                <span class="ticket-label">Buka Buku Kenangan</span>
+              </span>
+              <span class="ticket-stub ticket-stub-r" aria-hidden="true">
+                <span class="btn-arrow">→</span>
+              </span>
+              <span class="ticket-sheen" aria-hidden="true"></span>
+            </span>
           </button>
         </div>
 
-        <!-- Piece 1: Bottom-Right Hand-Torn Antique Book Page + Hand-Tinted Blue Blossoms -->
+        <!-- Piece 1: Bottom-Right Hand-Torn Antique Book Page + Pressed Blue Blossoms Cutout -->
         <div class="collage-piece cp-torn-page-br" aria-hidden="true">
           <div class="torn-page-pulp"></div>
           <div class="torn-page-body">
@@ -239,171 +248,29 @@
               <p>each shared moment</p>
               <p>brings its own joy.</p>
             </div>
-            <!-- Botanical Blue Forget-Me-Not Overlay on Torn Page -->
-            <svg class="torn-page-florals" viewBox="0 0 130 140" fill="none">
-              <path d="M98,134 C94,104 98,74 86,44 M95,108 C78,94 64,86 52,82 M96,86 C108,74 116,64 122,52 M88,120 C70,114 58,118 44,124" stroke="#3c5244" stroke-width="1.8" stroke-linecap="round"/>
-              <path d="M74,98 Q64,88 54,96 Q64,104 74,98 Z" fill="#5e7660" opacity="0.82"/>
-              <path d="M102,98 Q114,90 120,100 Q110,108 102,98 Z" fill="#4f6753" opacity="0.82"/>
-              <path d="M62,118 Q52,112 42,120 Q52,126 62,118 Z" fill="#637b66" opacity="0.78"/>
-              <!-- Blue Blossom 1 -->
-              <g transform="translate(86,44)">
-                <ellipse cx="0" cy="-11" rx="6.5" ry="9" fill="#5989b4" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="10" cy="-3" rx="6.5" ry="9" transform="rotate(72 10 -3)" fill="#6d9cc4" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="6" cy="9" rx="6.5" ry="9" transform="rotate(144 6 9)" fill="#5180aa" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="-6" cy="9" rx="6.5" ry="9" transform="rotate(-144 -6 9)" fill="#6796be" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="-10" cy="-3" rx="6.5" ry="9" transform="rotate(-72 -10 -3)" fill="#75a3ca" stroke="#294058" stroke-width="1"/>
-                <circle cx="0" cy="0" r="4.2" fill="#d4b357" stroke="#624d18" stroke-width="0.9"/>
-              </g>
-              <!-- Blue Blossom 2 -->
-              <g transform="translate(52,82) scale(0.84)">
-                <ellipse cx="0" cy="-10" rx="6" ry="8.5" fill="#6494be" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="9" cy="-3" rx="6" ry="8.5" transform="rotate(72 9 -3)" fill="#77a6cd" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="6" cy="8" rx="6" ry="8.5" transform="rotate(144 6 8)" fill="#5887b0" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="-6" cy="8" rx="6" ry="8.5" transform="rotate(-144 -6 8)" fill="#6e9dc5" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="-9" cy="-3" rx="6" ry="8.5" transform="rotate(-72 -9 -3)" fill="#7aa9cf" stroke="#294058" stroke-width="1"/>
-                <circle cx="0" cy="0" r="3.8" fill="#d8b960" stroke="#624d18" stroke-width="0.9"/>
-              </g>
-              <!-- Blue Blossom 3 -->
-              <g transform="translate(106,112) scale(0.78)">
-                <ellipse cx="0" cy="-10" rx="6" ry="8.5" fill="#5989b4" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="9" cy="-3" rx="6" ry="8.5" transform="rotate(72 9 -3)" fill="#72a1c8" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="6" cy="8" rx="6" ry="8.5" transform="rotate(144 6 8)" fill="#4d7ba4" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="-6" cy="8" rx="6" ry="8.5" transform="rotate(-144 -6 8)" fill="#6898c0" stroke="#294058" stroke-width="1"/>
-                <ellipse cx="-9" cy="-3" rx="6" ry="8.5" transform="rotate(-72 -9 -3)" fill="#7aa9cf" stroke="#294058" stroke-width="1"/>
-                <circle cx="0" cy="0" r="3.6" fill="#d4b357" stroke="#624d18" stroke-width="0.9"/>
-              </g>
-            </svg>
+            <img class="torn-page-florals" src="assets/ephemera/blue-blossoms.png" alt="" />
           </div>
         </div>
 
-        <!-- Piece 2: Top-Left Cut-Out Vintage Botanical Peony Cluster -->
+        <!-- Piece 2: Top-Left Pressed Burgundy Botanical Cutout -->
         <div class="collage-piece cp-peony-tl" aria-hidden="true">
-          <svg viewBox="0 0 185 185" fill="none">
-            <!-- Hand-cut organic paper sticker edge -->
-            <path d="M18,22 C36,8 78,6 112,14 C138,6 164,12 170,28 C162,56 140,74 114,82 C92,98 78,128 66,158 C50,174 28,166 24,142 C10,124 8,90 16,66 C8,46 8,32 18,22 Z" fill="#cfc3ae" stroke="#5a4b38" stroke-width="1.3"/>
-            <!-- Pressed antique olive leaves -->
-            <g fill="#7c6848" stroke="#3f3322" stroke-width="1.1">
-              <path d="M98,42 C118,24 148,18 162,24 C150,42 126,56 100,56 Z"/>
-              <path d="M104,54 C124,48 144,48 154,56 C138,68 118,70 100,64 Z" fill="#6b593d"/>
-              <path d="M74,78 C96,66 118,68 124,78 C108,88 88,92 72,88 Z" fill="#897452"/>
-              <path d="M36,116 C20,104 14,82 22,72 C36,82 46,98 46,114 Z" fill="#715e40"/>
-              <path d="M56,126 C70,136 74,154 62,162 C48,154 42,140 46,126 Z" fill="#635136"/>
-            </g>
-            <!-- Leaf veins -->
-            <path d="M104,48 L154,26 M106,59 L146,56 M78,83 L116,77" stroke="#3c2f1f" stroke-width="0.8" opacity="0.65"/>
-            <!-- Main Vintage Cream Peony -->
-            <g transform="translate(62,52)">
-              <path d="M-30,-4 C-36,-22 -18,-36 0,-30 C16,-38 36,-24 32,-4 C40,12 24,34 6,28 C-8,38 -32,26 -30,8 C-38,2 -36,-2 -30,-4 Z" fill="#e6dcc6" stroke="#5c4d3a" stroke-width="1.2"/>
-              <path d="M-21,-4 C-24,-18 -10,-26 2,-20 C14,-26 26,-14 22,0 C28,12 16,24 2,20 C-10,26 -24,16 -22,4 Z" fill="#efe7d6" stroke="#6c5c46" stroke-width="1"/>
-              <path d="M-12,-2 C-12,-12 0,-16 8,-10 C16,-10 16,4 8,10 C2,16 -12,12 -12,2 Z" fill="#dfd2b8" stroke="#6c5c46" stroke-width="0.9"/>
-              <circle cx="0" cy="0" r="6.5" fill="#bfa676" stroke="#5c4a2e" stroke-width="0.9"/>
-              <circle cx="-2" cy="-2" r="2" fill="#705a36"/>
-              <circle cx="3" cy="1" r="1.8" fill="#705a36"/>
-              <circle cx="0" cy="3" r="1.6" fill="#705a36"/>
-            </g>
-            <!-- Secondary Lower Cream Blossom -->
-            <g transform="translate(46,118) scale(0.76)">
-              <path d="M-28,-4 C-34,-20 -16,-34 0,-28 C16,-36 34,-22 30,-2 C38,14 22,32 4,26 C-10,36 -30,24 -28,6 Z" fill="#e2d7c0" stroke="#5c4d3a" stroke-width="1.3"/>
-              <path d="M-18,-2 C-20,-14 -8,-22 2,-16 C12,-20 22,-10 18,2 C22,12 10,20 0,16 C-10,20 -20,12 -18,2 Z" fill="#eee5d3" stroke="#6c5c46" stroke-width="1"/>
-              <circle cx="0" cy="0" r="6" fill="#bfa676" stroke="#5c4a2e" stroke-width="0.9"/>
-            </g>
-            <!-- Tiny Top-Right Bud -->
-            <g transform="translate(142,26) scale(0.46)">
-              <circle cx="0" cy="0" r="24" fill="#e5dbc5" stroke="#5c4d3a" stroke-width="1.6"/>
-              <circle cx="0" cy="0" r="14" fill="#efe8d9" stroke="#6c5c46" stroke-width="1.2"/>
-              <circle cx="0" cy="0" r="6" fill="#b49a6a"/>
-            </g>
-          </svg>
+          <img src="assets/ephemera/floral-burgundy.png" alt="" />
         </div>
 
-        <!-- Piece 3: Top-Right Vintage Pinned Butterfly -->
+        <!-- Piece 3: Top-Right Vintage Pinned Midnight Butterfly Cutout -->
         <div class="collage-piece cp-butterfly-tr" aria-hidden="true">
-          <svg viewBox="0 0 150 112" fill="none">
-            <!-- Left Wing Pair -->
-            <g class="bf-wing-l">
-              <path d="M72,50 C58,20 28,6 10,12 C2,16 4,40 20,56 C34,68 56,64 72,58 Z" fill="#dfdcd4" stroke="#4d473f" stroke-width="1.2"/>
-              <path d="M72,58 C54,60 28,66 18,80 C12,90 26,102 44,98 C60,94 68,78 72,66 Z" fill="#d5d1c8" stroke="#4d473f" stroke-width="1.2"/>
-              <!-- Wing Veins -->
-              <path d="M70,52 C52,36 30,22 12,16 M70,54 C48,44 26,38 11,36 M69,56 C48,54 30,54 18,54 M70,62 C52,70 34,78 22,86 M70,64 C56,78 46,88 38,96" stroke="#534c44" stroke-width="0.95" opacity="0.72"/>
-              <path d="M10,12 C24,12 42,20 52,32" stroke="#6f685e" stroke-width="3" opacity="0.3" stroke-linecap="round"/>
-            </g>
-            <!-- Right Wing Pair -->
-            <g class="bf-wing-r">
-              <path d="M78,50 C92,20 122,6 140,12 C148,16 146,40 130,56 C116,68 94,64 78,58 Z" fill="#dfdcd4" stroke="#4d473f" stroke-width="1.2"/>
-              <path d="M78,58 C96,60 122,66 132,80 C138,90 124,102 106,98 C90,94 82,78 78,66 Z" fill="#d5d1c8" stroke="#4d473f" stroke-width="1.2"/>
-              <!-- Wing Veins -->
-              <path d="M80,52 C98,36 120,22 138,16 M80,54 C102,44 124,38 139,36 M81,56 C102,54 120,54 132,54 M80,62 C98,70 116,78 128,86 M80,64 C94,78 104,88 112,96" stroke="#534c44" stroke-width="0.95" opacity="0.72"/>
-              <path d="M140,12 C126,12 108,20 98,32" stroke="#6f685e" stroke-width="3" opacity="0.3" stroke-linecap="round"/>
-            </g>
-            <!-- Thorax, Abdomen & Antennae -->
-            <ellipse cx="75" cy="54" rx="4.2" ry="12" fill="#2e2925"/>
-            <ellipse cx="75" cy="72" rx="2.6" ry="11" fill="#3a332d"/>
-            <circle cx="75" cy="41" r="3.4" fill="#24201c"/>
-            <path d="M73,39 C68,26 62,18 55,15 M77,39 C82,26 88,18 95,15" stroke="#2c2622" stroke-width="1.2" stroke-linecap="round"/>
-            <circle cx="55" cy="15" r="1.4" fill="#2c2622"/>
-            <circle cx="95" cy="15" r="1.4" fill="#2c2622"/>
-          </svg>
+          <img src="assets/ephemera/butterfly-midnight.png" alt="" />
         </div>
 
-        <!-- Piece 4: Bottom-Left Antique Ink Botanical Etching Sprig -->
+        <!-- Piece 4: Bottom-Left Pressed Burgundy Eucalyptus Sprig Cutout -->
         <div class="collage-piece cp-sprig-bl" aria-hidden="true">
-          <svg viewBox="0 0 150 150" fill="none">
-            <!-- Delicate curved stem -->
-            <path d="M22,144 C36,116 56,88 86,58 C98,46 112,34 124,22 M54,96 C40,78 36,64 42,50 M68,80 C86,78 102,72 114,62" stroke="#473c30" stroke-width="2" stroke-linecap="round"/>
-            <!-- Etched Vintage Leaves -->
-            <g fill="#7d6e59" stroke="#3c3227" stroke-width="1.1">
-              <path d="M40,86 C20,82 10,66 16,54 C30,58 42,72 44,84 Z"/>
-              <path d="M52,72 C46,52 54,34 66,32 C72,46 66,64 56,74 Z" fill="#8b7b65"/>
-              <path d="M76,78 C94,74 114,80 120,92 C104,98 86,92 74,82 Z"/>
-              <path d="M90,52 C102,38 122,34 132,42 C122,54 106,58 92,56 Z" fill="#6f614d"/>
-              <path d="M28,118 C12,116 4,104 10,94 C22,96 32,106 32,116 Z" fill="#70624f"/>
-            </g>
-            <!-- Etched Rosebud -->
-            <g transform="translate(86,52) rotate(-18)">
-              <path d="M-16,4 C-18,-10 -6,-20 4,-16 C16,-18 22,-4 16,8 C10,16 -12,16 -16,4 Z" fill="#a09079" stroke="#3c3227" stroke-width="1.2"/>
-              <path d="M-8,2 C-8,-6 2,-10 8,-4 C12,2 4,10 -4,8 Z" fill="#84755f" stroke="#3c3227" stroke-width="0.9"/>
-            </g>
-            <!-- Lower Vintage Blossom -->
-            <g transform="translate(46,118) rotate(12)">
-              <path d="M-18,0 C-18,-14 -4,-22 8,-14 C20,-14 24,2 14,12 C6,20 -14,16 -18,0 Z" fill="#9a8b74" stroke="#3c3227" stroke-width="1.2"/>
-              <path d="M-8,0 C-6,-8 4,-10 10,-2 C12,6 2,10 -6,6 Z" fill="#7d6e59" stroke="#3c3227" stroke-width="0.9"/>
-            </g>
-          </svg>
+          <img src="assets/ephemera/eucalyptus-burgundy.png" alt="" />
         </div>
 
-        <!-- Piece 5: Bottom-Center Torn Kraft Scrap + Retro Cassette Tape -->
+        <!-- Piece 5: Bottom-Center Torn Kraft Scrap + Retro Sony Cassette Cutout -->
         <div class="collage-piece cp-cassette-bc" aria-hidden="true">
           <div class="cassette-scrap">
-            <svg viewBox="0 0 132 84" fill="none">
-              <rect x="4" y="4" width="124" height="76" rx="6" fill="#5e5549" stroke="#342e27" stroke-width="2"/>
-              <rect x="11" y="11" width="110" height="44" rx="3" fill="#b7ad9b" stroke="#3f382f" stroke-width="1.3"/>
-              <line x1="15" y1="19" x2="117" y2="19" stroke="#6d6355" stroke-width="1"/>
-              <text x="66" y="17" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="5.5" font-weight="800" letter-spacing="1.4" fill="#3a332b">OUR RECAP · 2025</text>
-              <!-- Tape Window with Spinning Reels -->
-              <rect x="24" y="25" width="84" height="22" rx="11" fill="#39332c" stroke="#26211c" stroke-width="1.2"/>
-              <g class="cassette-reel reel-l">
-                <circle cx="42" cy="36" r="8" fill="#cfc7b8" stroke="#2c2620" stroke-width="1.2"/>
-                <circle cx="42" cy="36" r="3.4" fill="#39332c"/>
-                <path d="M42,29 V32 M42,40 V43 M35,36 H38 M46,36 H49" stroke="#39332c" stroke-width="1.4" stroke-linecap="round"/>
-              </g>
-              <g class="cassette-reel reel-r">
-                <circle cx="90" cy="36" r="8" fill="#cfc7b8" stroke="#2c2620" stroke-width="1.2"/>
-                <circle cx="90" cy="36" r="3.4" fill="#39332c"/>
-                <path d="M90,29 V32 M90,40 V43 M83,36 H86 M94,36 H97" stroke="#39332c" stroke-width="1.4" stroke-linecap="round"/>
-              </g>
-              <rect x="55" y="30" width="22" height="12" rx="1.5" fill="#6b5d4e" opacity="0.72"/>
-              <!-- Bottom Trapezoid Tape Head Housing -->
-              <path d="M26,80 L33,61 H99 L106,80 Z" fill="#4b443b" stroke="#2f2923" stroke-width="1.3"/>
-              <circle cx="46" cy="71" r="2.6" fill="#2a2520"/>
-              <circle cx="86" cy="71" r="2.6" fill="#2a2520"/>
-              <circle cx="60" cy="72" r="1.8" fill="#2a2520"/>
-              <circle cx="72" cy="72" r="1.8" fill="#2a2520"/>
-              <!-- Corner Screws -->
-              <circle cx="10" cy="10" r="1.8" fill="#342e27"/>
-              <circle cx="122" cy="10" r="1.8" fill="#342e27"/>
-              <circle cx="10" cy="74" r="1.8" fill="#342e27"/>
-              <circle cx="122" cy="74" r="1.8" fill="#342e27"/>
-            </svg>
+            <img class="cassette-real-img" src="assets/ephemera/cassette-sony.png" alt="" />
           </div>
         </div>
       </div>
@@ -784,6 +651,10 @@
                     </g>
                   </svg>
 
+                  <!-- Elemen Photo Cutout Asli: Klip Kertas Kuningan Antik & Mawar Kering -->
+                  <img class="letter-back-clip" src="assets/ephemera/paperclip-brass.png" alt="" aria-hidden="true" />
+                  <img class="letter-back-rose" src="assets/ephemera/rose-dried.png" alt="" aria-hidden="true" />
+
                   <button type="button" class="close-letter-x is-visible" id="close-letter-back-btn" aria-label="Tutup surat">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -798,13 +669,21 @@
                     <p class="secret-note">Baca pelan-pelan saja kalau lagi senggang. Tenang, tidak perlu dibalas apa-apa kok.</p>
 
                     <div class="secret-actions">
-                      <button type="button" class="secret-open-book-btn" id="open-secret-book-btn">
-                        <span>Baca Catatannya</span>
-                        <span class="secret-btn-arrow" aria-hidden="true">→</span>
+                      <button type="button" class="secret-open-book-btn brass-plaque-btn" id="open-secret-book-btn">
+                        <span class="plaque-plate">
+                          <span class="plaque-rivet" aria-hidden="true"></span>
+                          <span class="plaque-content">
+                            <span>Baca Catatannya</span>
+                            <span class="secret-btn-arrow" aria-hidden="true">→</span>
+                          </span>
+                          <span class="plaque-rivet" aria-hidden="true"></span>
+                          <span class="plaque-sheen" aria-hidden="true"></span>
+                        </span>
                       </button>
 
                       <button type="button" class="secret-flip-front-btn" id="flip-letter-front-btn">
-                        ↺ Balik ke depan
+                        <span class="flip-back-icon" aria-hidden="true">↺</span>
+                        <span>Balik ke depan</span>
                       </button>
                     </div>
                   </div>
@@ -886,13 +765,40 @@
         </div>
 
         <div class="closing-card" id="closing-card">
-          <div class="closing-washi"></div>
+          <img class="closing-washi-img" src="assets/ephemera/washi-script.png" alt="" aria-hidden="true" />
+          <!-- Elemen Photo Cutout Asli: Pita Beludru Burgundy + Aksen Kilau Emas -->
+          <img class="closing-velvet-bow" src="assets/ephemera/velvet-bow.png" alt="" aria-hidden="true" />
+          <svg class="closing-kilau" viewBox="0 0 84 84" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="kilauGoldGrad" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#fff9df"/>
+                <stop offset="52%" stop-color="#ecd084"/>
+                <stop offset="100%" stop-color="#b58934"/>
+              </radialGradient>
+            </defs>
+            <path class="kilau-main" d="M38 8 Q40 36 68 38 Q40 40 38 68 Q36 40 8 38 Q36 36 38 8 Z" fill="url(#kilauGoldGrad)"/>
+            <path class="kilau-sub-1" d="M64 12 Q65 21 74 22 Q65 23 64 32 Q63 23 54 22 Q63 21 64 12 Z" fill="#f7e3a8"/>
+            <path class="kilau-sub-2" d="M20 56 Q21 63 28 64 Q21 65 20 72 Q19 65 12 64 Q19 63 20 56 Z" fill="#e2be68" opacity="0.9"/>
+          </svg>
+
           <p class="closing-eyebrow">NEW CHAPTER AWAITS</p>
           <h2 class="closing-title">HAPPY NEW YEAR<br/><span>2026 ✨🎆</span></h2>
           <p class="closing-sub">See You in January.</p>
           <div class="closing-divider"></div>
           <p class="closing-sign">Mari ciptakan lebih banyak kenangan indah.</p>
-          <button type="button" class="replay-btn" id="replay-btn">↺ Putar Ulang dari Awal</button>
+          <button type="button" class="replay-btn ticket-btn ticket-btn-gold" id="replay-btn">
+            <span class="ticket-inner">
+              <span class="ticket-stub ticket-stub-l" aria-hidden="true">2026</span>
+              <span class="ticket-body">
+                <span class="ticket-stars" aria-hidden="true">✧ ✦ ✧</span>
+                <span class="ticket-label">Putar Ulang dari Awal</span>
+              </span>
+              <span class="ticket-stub ticket-stub-r" aria-hidden="true">
+                <span class="replay-icon">↺</span>
+              </span>
+              <span class="ticket-sheen" aria-hidden="true"></span>
+            </span>
+          </button>
         </div>
       </div>
     </section>
@@ -912,7 +818,10 @@
         <button type="button" id="zoomResetBtn" class="zoom-btn zoom-readout" aria-label="Reset zoom">100%</button>
         <button type="button" id="zoomInBtn" class="zoom-btn" aria-label="Perbesar">+</button>
       </div>
-      <a id="downloadBtn" href="" download class="download-btn">Download Foto ⬇️</a>
+      <a id="downloadBtn" href="" download class="download-btn">
+        <span>Download Foto</span>
+        <span class="download-icon" aria-hidden="true">↓</span>
+      </a>
     </div>
   </div>
 

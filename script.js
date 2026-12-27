@@ -1913,7 +1913,7 @@
     if (happyGifImg.getAttribute('src') !== targetSrc) {
       happyGifImg.setAttribute('src', targetSrc);
     }
-    if (happyStamp) happyStamp.textContent = isRevealed ? 'FAVORITE ★' : 'PLOT TWIST';
+    if (happyStamp) happyStamp.textContent = isRevealed ? 'FAVORITE ✦' : 'PLOT TWIST';
     if (happyWhisper) {
       happyWhisper.textContent = isRevealed
         ? '“Bercanda lah, bahagianya gak kehitung!”'
