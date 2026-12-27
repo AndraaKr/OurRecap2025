@@ -82,46 +82,6 @@
         }
         .dark .paper-grain::before { opacity: 0.048; }
 
-        /* Bentuk buku fisik dengan punggung buku di kiri & tumpukan halaman tipis di kanan */
-        .book-cover-card {
-            position: relative;
-            background: linear-gradient(155deg, #FBF8F1 0%, #F4ECE0 58%, #EFE4D4 100%);
-            box-shadow:
-                3px 0 0 #EAE1D2,
-                4px 0 0 rgba(125, 108, 90, 0.2),
-                7px 0 0 #E3D8C6,
-                8px 0 0 rgba(125, 108, 90, 0.14),
-                0 28px 65px -24px rgba(35, 28, 22, 0.26),
-                0 6px 20px -8px rgba(35, 28, 22, 0.1),
-                inset 18px 0 24px -18px rgba(35, 28, 22, 0.2),
-                inset 1px 0 0 rgba(255, 255, 255, 0.72);
-        }
-        .dark .book-cover-card {
-            background: linear-gradient(155deg, #1C1B1F 0%, #161519 58%, #121215 100%);
-            box-shadow:
-                3px 0 0 #201F24,
-                4px 0 0 rgba(255, 255, 255, 0.06),
-                7px 0 0 #1B1A1F,
-                8px 0 0 rgba(255, 255, 255, 0.04),
-                0 32px 75px -20px rgba(0, 0, 0, 0.78),
-                0 8px 22px -6px rgba(0, 0, 0, 0.5),
-                inset 18px 0 26px -18px rgba(0, 0, 0, 0.8),
-                inset 1px 0 0 rgba(255, 255, 255, 0.05);
-        }
-        .book-spine-crease {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 18px;
-            width: 2px;
-            background: linear-gradient(to right, rgba(35, 28, 22, 0.12) 0%, rgba(255, 255, 255, 0.42) 100%);
-            pointer-events: none;
-            z-index: 2;
-        }
-        .dark .book-spine-crease {
-            background: linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(255, 255, 255, 0.06) 100%);
-        }
-
         /* Lembar halaman baca lembut di layar lebar */
         .reader-sheet {
             background: transparent;
@@ -161,9 +121,25 @@
     <!-- ===================================================================== -->
     <!-- 1. HALAMAN SAMPUL PEMBUKA (COVER VIEW)                                -->
     <!-- ===================================================================== -->
-    <section id="cover-view" class="relative z-10 min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-6 sm:pt-9 pb-20 sm:pb-9 transition-opacity duration-700 opacity-100">
+    <section id="cover-view" class="relative z-10 min-h-screen overflow-hidden flex flex-col justify-between px-6 sm:px-10 pt-7 sm:pt-10 pb-20 sm:pb-10 transition-opacity duration-700 opacity-100">
+        <!-- Sapuan Tinta Organik Halus di Sudut Layar (Suasana Kertas Buku) -->
+        <svg class="pointer-events-none select-none absolute top-0 right-0 w-64 sm:w-[390px] h-auto text-paper-text dark:text-night-accent" viewBox="0 0 320 280" fill="none" aria-hidden="true">
+            <path d="M320 0 L320 218 C286 196, 260 204, 238 176 C214 146, 222 114, 192 94 C164 76, 140 82, 118 52 C100 28, 104 12, 88 0 Z" fill="currentColor" class="opacity-[0.045] dark:opacity-[0.065]" />
+            <path d="M320 0 L320 150 C294 134, 272 140, 254 118 C236 96, 240 72, 214 56 C192 42, 174 40, 158 18 C150 8, 148 3, 144 0 Z" fill="currentColor" class="opacity-[0.04] dark:opacity-[0.055]" />
+            <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" class="text-paper-accent dark:text-night-accent opacity-[0.28]" transform="translate(226, 46) rotate(10)">
+                <path d="M24 38 L10 14 L20 22 L24 8 L28 22 L38 14 Z" />
+                <path d="M24 38 L20 22 M24 38 L28 22" />
+                <path d="M24 38 L24 68" />
+                <path d="M24 60 L12 48 L15 62 Z" />
+                <path d="M24 56 L36 46 L33 59 Z" />
+            </g>
+        </svg>
+        <svg class="pointer-events-none select-none absolute bottom-0 left-0 w-52 sm:w-80 h-auto text-paper-accent dark:text-night-accent opacity-[0.05] dark:opacity-[0.065]" viewBox="0 0 240 160" fill="none" aria-hidden="true">
+            <path d="M0 160 L0 52 C28 60, 46 44, 70 70 C92 94, 118 86, 146 114 C168 136, 186 144, 212 160 Z" fill="currentColor" />
+        </svg>
+
         <!-- Baris Atas Sampul: Kembali ke Rekap & Toggle Tema -->
-        <header class="w-full max-w-[660px] mx-auto flex items-center justify-between gap-2">
+        <header class="relative z-10 w-full max-w-[680px] mx-auto flex items-center justify-between gap-2">
             <a href="index.html#from-book" class="inline-flex items-center gap-1.5 py-2 pr-2 font-sans text-[11px] tracking-[0.14em] uppercase text-paper-muted/85 dark:text-night-muted/85 hover:text-paper-accent dark:hover:text-night-accent transition-colors">
                 <span aria-hidden="true">&larr;</span>
                 <span>Rekap 2025</span>
@@ -174,67 +150,31 @@
             </button>
         </header>
 
-        <!-- Konten Utama Sampul (Gaya Buku Cetak Minimalis + Sapuan Tinta) -->
-        <main class="w-full max-w-[446px] mx-auto my-auto py-7 sm:py-9 px-1">
-            <div class="book-cover-card overflow-hidden rounded-r-[20px] rounded-l-[6px] border border-paper-border/90 dark:border-night-border/90">
-                <!-- Lipatan Punggung Buku -->
-                <div class="book-spine-crease" aria-hidden="true"></div>
+        <!-- Konten Utama Sampul (Lega, Penuh, Rata Tengah) -->
+        <main class="relative z-10 w-full max-w-[640px] mx-auto my-auto py-12 sm:py-16 text-center">
+            <p class="font-handwriting text-3xl sm:text-[38px] leading-none text-paper-accent dark:text-night-accent mb-6">
+                untuk Anggi
+            </p>
 
-                <!-- Sapuan Tinta Organik di Tepi Kanan Atas & Sketsa Origami Tulip -->
-                <svg class="pointer-events-none select-none absolute top-0 right-0 w-56 sm:w-64 h-auto text-paper-text dark:text-night-accent" viewBox="0 0 280 250" fill="none" aria-hidden="true">
-                    <path d="M280 0 L280 186 C252 168, 232 174, 214 152 C194 128, 200 100, 174 84 C150 68, 130 74, 110 48 C94 26, 98 10, 84 0 Z" fill="currentColor" class="opacity-[0.055] dark:opacity-[0.075]" />
-                    <path d="M280 0 L280 132 C258 118, 240 124, 224 104 C210 86, 212 64, 190 50 C170 37, 154 36, 140 16 C133 7, 131 3, 128 0 Z" fill="currentColor" class="opacity-[0.05] dark:opacity-[0.06]" />
-                    <circle cx="146" cy="96" r="2.2" fill="currentColor" class="opacity-[0.12]" />
-                    <circle cx="192" cy="144" r="1.8" fill="currentColor" class="opacity-[0.1]" />
-                    <g stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="text-paper-accent dark:text-night-accent opacity-[0.36]" transform="translate(196, 36) rotate(10)">
-                        <path d="M24 38 L10 14 L20 22 L24 8 L28 22 L38 14 Z" />
-                        <path d="M24 38 L20 22 M24 38 L28 22" />
-                        <path d="M24 38 L24 68" />
-                        <path d="M24 60 L12 48 L15 62 Z" />
-                        <path d="M24 56 L36 46 L33 59 Z" />
-                    </g>
-                </svg>
+            <h1 class="font-display text-[44px] sm:text-6xl font-normal tracking-tight leading-[1.14] text-paper-text dark:text-night-text mb-7">
+                Sebelum
+                <span class="block italic text-paper-accent dark:text-night-accent mt-1.5">Benar-Benar Asing</span>
+            </h1>
 
-                <!-- Sapuan Tinta Lembut di Sudut Bawah Kiri -->
-                <svg class="pointer-events-none select-none absolute bottom-0 left-4 w-36 h-auto text-paper-accent dark:text-night-accent opacity-[0.06] dark:opacity-[0.07]" viewBox="0 0 180 120" fill="none" aria-hidden="true">
-                    <path d="M0 120 L0 46 C22 52, 34 40, 52 58 C68 74, 86 68, 106 88 C122 104, 136 108, 156 120 Z" fill="currentColor" />
-                </svg>
+            <div class="w-14 h-[1px] bg-paper-accent/50 dark:bg-night-accent/50 mx-auto mb-8" aria-hidden="true"></div>
 
-                <!-- Area Teks Sampul (Lega, Bersih, Tanpa Subjudul Kaku) -->
-                <div class="relative z-10 pl-10 pr-7 sm:pl-14 sm:pr-11 pt-12 pb-10 sm:pt-14 sm:pb-11 text-left flex flex-col justify-between min-h-[420px] sm:min-h-[455px]">
-                    <div>
-                        <p class="font-handwriting text-[26px] sm:text-[29px] leading-none text-paper-accent dark:text-night-accent mb-7">
-                            untuk Anggi,
-                        </p>
+            <p class="font-serif text-base sm:text-[18px] leading-[1.85] text-paper-muted dark:text-night-muted max-w-[440px] mx-auto mb-11">
+                Dari semua hal yang dulu cuma berani kusimpan sendiri.
+            </p>
 
-                        <h1 class="font-display text-[38px] sm:text-[46px] font-normal tracking-tight leading-[1.12] text-paper-text dark:text-night-text mb-6">
-                            Sebelum
-                            <span class="block italic text-paper-accent dark:text-night-accent mt-1">Benar-Benar Asing</span>
-                        </h1>
-
-                        <div class="w-10 h-[1.5px] bg-paper-accent/45 dark:bg-night-accent/45 mb-6" aria-hidden="true"></div>
-
-                        <p class="font-serif text-[14.5px] sm:text-[15.5px] leading-[1.82] text-paper-muted dark:text-night-muted max-w-[295px]">
-                            Dari semua hal yang dulu cuma berani kusimpan sendiri.
-                        </p>
-                    </div>
-
-                    <div class="pt-12 flex items-center justify-between gap-4">
-                        <button type="button" onclick="openChapter(0)" class="group inline-flex items-center gap-3 px-7 py-3.5 rounded-full font-sans text-xs font-medium tracking-[0.12em] uppercase whitespace-nowrap border border-paper-text dark:border-night-accent bg-paper-text text-paper-bg dark:bg-night-accent dark:text-night-bg hover:bg-paper-accent hover:border-paper-accent dark:hover:opacity-90 shadow-sm transition-all duration-300">
-                            <span>Mulai Baca</span>
-                            <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
-                        </button>
-
-                        <span class="font-handwriting text-[23px] sm:text-[25px] text-paper-muted/85 dark:text-night-muted/85 select-none whitespace-nowrap">
-                            &mdash; Andra
-                        </span>
-                    </div>
-                </div>
-            </div>
+            <button type="button" onclick="openChapter(0)" class="group inline-flex items-center gap-3 px-9 py-4 rounded-full font-sans text-xs sm:text-sm font-medium tracking-[0.14em] uppercase whitespace-nowrap border border-paper-text dark:border-night-accent bg-paper-text text-paper-bg dark:bg-night-accent dark:text-night-bg hover:bg-paper-accent hover:border-paper-accent dark:hover:opacity-90 shadow-sm transition-all duration-300">
+                <span>Mulai Baca</span>
+                <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+            </button>
         </main>
 
-        <!-- Catatan Kaki Sampul (Sederhana & Tidak Kaku) -->
-        <footer class="w-full max-w-[660px] mx-auto text-center">
+        <!-- Catatan Kaki Sampul -->
+        <footer class="relative z-10 w-full max-w-[680px] mx-auto text-center">
             <p class="font-sans text-xs text-paper-muted/70 dark:text-night-muted/70">
                 Bisa dibaca sambil nyalakan lagunya pelan-pelan.
             </p>
@@ -247,7 +187,7 @@
     <section id="reader-view" class="relative z-10 hidden flex-col min-h-screen transition-opacity duration-700 opacity-0">
         <!-- Sticky Header Minimalis -->
         <header class="sticky top-0 z-30 bg-paper-bg/92 dark:bg-night-bg/92 backdrop-blur-md border-b border-paper-border/75 dark:border-night-border/75 transition-colors duration-500">
-            <div class="w-full max-w-[700px] mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div class="w-full max-w-[720px] mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
                 <!-- Kiri: Tombol Daftar Isi -->
                 <button type="button" onclick="openToc()" class="inline-flex items-center gap-1.5 py-2 px-2.5 -ml-2 rounded-xl font-sans text-[10px] sm:text-xs tracking-wider uppercase whitespace-nowrap text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text hover:bg-paper-surface/70 dark:hover:bg-night-surface/70 transition-colors">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
@@ -277,7 +217,7 @@
         </header>
 
         <!-- Area Konten Narasi Bab -->
-        <main class="flex-1 w-full max-w-[680px] mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-24 sm:pb-28">
+        <main class="flex-1 w-full max-w-[720px] mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-24 sm:pb-28">
             <div class="reader-sheet sm:rounded-2xl sm:px-12 sm:py-14">
                 <article id="chapter-article" class="transition-opacity duration-500 opacity-100">
                     <!-- Header Bab -->
@@ -301,9 +241,9 @@
                     </div>
 
                     <!-- Tanda Tangan Tulisan Tangan Khusus Bab VII -->
-                    <div id="chapter-signature" class="hidden mt-16 pt-8 border-t border-paper-border/70 dark:border-night-border/70 text-right">
-                        <p class="font-handwriting text-[28px] sm:text-[32px] text-paper-accent dark:text-night-accent">
-                            &mdash; Andra
+                    <div id="chapter-signature" class="hidden mt-16 pt-10 border-t border-paper-border/70 dark:border-night-border/70 text-right">
+                        <p class="font-handwriting text-2xl sm:text-3xl text-paper-accent dark:text-night-accent">
+                            &mdash; Dari seseorang yang pernah mencintaimu sejak kecil
                         </p>
                     </div>
                 </article>
@@ -333,8 +273,14 @@
     <!-- ===================================================================== -->
     <!-- 3. HALAMAN PENUTUP (CLOSING VIEW)                                     -->
     <!-- ===================================================================== -->
-    <section id="closing-view" class="relative z-10 hidden min-h-screen flex-col justify-between px-4 sm:px-8 pt-6 sm:pt-8 pb-20 sm:pb-8 transition-opacity duration-700 opacity-0">
-        <div class="w-full max-w-[660px] mx-auto flex items-center justify-between">
+    <section id="closing-view" class="relative z-10 hidden min-h-screen overflow-hidden flex-col justify-between px-6 sm:px-10 pt-7 sm:pt-10 pb-20 sm:pb-10 transition-opacity duration-700 opacity-0">
+        <!-- Sapuan Tinta Halus di Sudut Kanan Bawah Layar -->
+        <svg class="pointer-events-none select-none absolute bottom-0 right-0 w-60 sm:w-96 h-auto text-paper-text dark:text-night-accent" viewBox="0 0 280 220" fill="none" aria-hidden="true">
+            <path d="M280 220 L280 48 C248 66, 228 62, 210 88 C188 116, 194 142, 164 160 C136 176, 114 172, 88 198 C78 208, 72 215, 68 220 Z" fill="currentColor" class="opacity-[0.045] dark:opacity-[0.065]" />
+            <path d="M280 220 L280 110 C254 124, 234 120, 218 142 C204 160, 202 180, 176 194 C156 206, 142 212, 128 220 Z" fill="currentColor" class="opacity-[0.04] dark:opacity-[0.055]" />
+        </svg>
+
+        <div class="relative z-10 w-full max-w-[680px] mx-auto flex items-center justify-between">
             <span class="font-sans text-[11px] tracking-[0.16em] uppercase text-paper-muted/75 dark:text-night-muted/75">
                 Halaman Terakhir
             </span>
@@ -344,48 +290,38 @@
             </button>
         </div>
 
-        <main class="w-full max-w-[508px] mx-auto my-auto py-6 sm:py-8 px-1">
-            <div class="book-cover-card overflow-hidden rounded-r-[20px] rounded-l-[6px] border border-paper-border/90 dark:border-night-border/90">
-                <div class="book-spine-crease" aria-hidden="true"></div>
+        <main class="relative z-10 w-full max-w-[600px] mx-auto my-auto py-6 sm:py-8 text-center">
+            <p class="font-handwriting text-[28px] sm:text-[34px] leading-none text-paper-accent dark:text-night-accent mb-5">
+                Sudah sampai akhir, Nggi.
+            </p>
 
-                <!-- Sapuan Tinta Halus di Tepi Bawah Kanan (Menutup Komposisi Sampul) -->
-                <svg class="pointer-events-none select-none absolute bottom-0 right-0 w-52 h-auto text-paper-text dark:text-night-accent" viewBox="0 0 240 190" fill="none" aria-hidden="true">
-                    <path d="M240 190 L240 42 C214 58, 198 54, 182 76 C164 100, 168 122, 142 138 C118 152, 98 148, 76 172 C68 181, 64 186, 60 190 Z" fill="currentColor" class="opacity-[0.05] dark:opacity-[0.07]" />
-                    <path d="M240 190 L240 94 C218 106, 202 104, 188 122 C176 138, 174 156, 152 168 C134 178, 122 182, 110 190 Z" fill="currentColor" class="opacity-[0.045] dark:opacity-[0.055]" />
-                </svg>
+            <div class="w-12 h-[1px] bg-paper-accent/50 dark:bg-night-accent/50 mx-auto mb-6" aria-hidden="true"></div>
 
-                <div class="relative z-10 pl-10 pr-7 sm:pl-14 sm:pr-11 py-10 sm:py-11 text-left">
-                    <p class="font-handwriting text-[25px] sm:text-[28px] leading-none text-paper-accent dark:text-night-accent mb-4">
-                        Sudah sampai akhir, Nggi.
-                    </p>
+            <blockquote class="font-display italic text-[28px] sm:text-[38px] font-normal leading-[1.35] text-paper-text dark:text-night-text mb-6">
+                &ldquo;Makasih ya sudah mau baca sampai sini.&rdquo;
+            </blockquote>
 
-                    <h2 class="font-display italic text-[25px] sm:text-[31px] font-normal leading-[1.32] text-paper-text dark:text-night-text mb-5">
-                        Makasih ya sudah mau baca sampai sini.
-                    </h2>
+            <p class="font-serif text-[15.5px] sm:text-[17px] leading-[1.85] text-paper-muted dark:text-night-muted max-w-[490px] mx-auto mb-7">
+                Kalau suatu hari kita ketemu lagi di jalan atau lewat depan rumah, santai saja ya&mdash;tidak perlu canggung. Semoga semua rencanamu ke depan dimudahkan terus.
+            </p>
 
-                    <div class="w-10 h-[1.5px] bg-paper-accent/45 dark:bg-night-accent/45 mb-5" aria-hidden="true"></div>
+            <p class="font-handwriting text-[27px] sm:text-[33px] text-paper-accent dark:text-night-accent mb-8">
+                &mdash; Dari seseorang yang pernah mencintaimu sejak kecil
+            </p>
 
-                    <p class="font-serif text-[14.5px] sm:text-[15.5px] leading-[1.85] text-paper-muted dark:text-night-muted mb-6">
-                        Kalau suatu hari kita ketemu lagi di jalan atau lewat depan rumah, santai saja ya&mdash;tidak perlu canggung. Semoga semua rencanamu ke depan dimudahkan terus.
-                    </p>
+            <div class="w-12 h-[1px] bg-paper-accent/45 dark:bg-night-accent/45 mx-auto mb-8" aria-hidden="true"></div>
 
-                    <p class="font-handwriting text-[26px] sm:text-[29px] text-paper-accent dark:text-night-accent mb-8">
-                        &mdash; Andra
-                    </p>
-
-                    <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
-                        <a href="index.html#from-book" class="inline-flex items-center justify-center whitespace-nowrap px-5 py-3 rounded-full font-sans text-xs font-medium tracking-[0.09em] uppercase border border-paper-text dark:border-night-accent bg-paper-text text-paper-bg dark:bg-night-accent dark:text-night-bg hover:bg-paper-accent hover:border-paper-accent dark:hover:opacity-90 transition-all duration-300">
-                            &larr; Kembali ke Rekap 2025
-                        </a>
-                        <button type="button" onclick="openChapter(0)" class="inline-flex items-center justify-center whitespace-nowrap px-4 py-3 rounded-full font-sans text-xs tracking-[0.09em] uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
-                            Baca dari Awal
-                        </button>
-                    </div>
-                </div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                <a href="index.html#from-book" class="w-full sm:w-auto inline-flex items-center justify-center whitespace-nowrap px-7 py-3.5 rounded-full font-sans text-xs sm:text-sm font-medium tracking-[0.11em] uppercase border border-paper-text dark:border-night-accent bg-paper-text text-paper-bg dark:bg-night-accent dark:text-night-bg hover:bg-paper-accent hover:border-paper-accent dark:hover:opacity-90 transition-all duration-300">
+                    &larr; Kembali ke Rekap 2025
+                </a>
+                <button type="button" onclick="openChapter(0)" class="w-full sm:w-auto inline-flex items-center justify-center whitespace-nowrap px-6 py-3.5 rounded-full font-sans text-xs sm:text-sm tracking-[0.11em] uppercase text-paper-muted dark:text-night-muted hover:text-paper-text dark:hover:text-night-text transition-colors">
+                    Baca dari Awal
+                </button>
             </div>
         </main>
 
-        <footer class="w-full max-w-[660px] mx-auto text-center">
+        <footer class="relative z-10 w-full max-w-[680px] mx-auto text-center">
             <p class="font-serif italic text-xs text-paper-muted/65 dark:text-night-muted/65">
                 Sebelum Benar-Benar Asing
             </p>

@@ -2567,17 +2567,17 @@ body.boil-2 .paper-grain-overlay { background-position: -3px 5px, 9px 21px; }
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 440px;
-  text-align: left;
+  max-width: 470px;
+  text-align: center;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   color: #2b231d;
 }
 
 .secret-kicker {
   font-family: var(--font-hand);
-  font-size: clamp(1.32rem, 3.3vw, 1.56rem);
+  font-size: clamp(1.55rem, 4.2vw, 1.9rem);
   font-weight: 700;
   line-height: 1.1;
   color: #8c5a4f;
@@ -2586,44 +2586,47 @@ body.boil-2 .paper-grain-overlay { background-position: -3px 5px, 9px 21px; }
 
 .secret-title {
   font-family: var(--font-serif);
-  font-size: clamp(1.4rem, 3.8vw, 1.92rem);
+  font-size: clamp(1.72rem, 4.9vw, 2.35rem);
   font-weight: 700;
-  line-height: 1.26;
+  line-height: 1.22;
   letter-spacing: -0.01em;
   color: #231e1b;
-  max-width: 390px;
+  max-width: 440px;
   margin-bottom: 16px;
 }
 
 .secret-hairline {
-  width: 34px;
+  width: 44px;
   height: 1.5px;
   border-radius: 99px;
-  background: rgba(140, 90, 79, 0.45);
+  background: rgba(140, 90, 79, 0.48);
   margin-bottom: 18px;
 }
 
 .secret-subtitle {
   font-family: var(--font-letter);
-  font-size: clamp(0.84rem, 2.05vw, 0.95rem);
-  line-height: 1.72;
-  color: #3f3630;
+  font-size: clamp(0.92rem, 2.5vw, 1.03rem);
+  line-height: 1.7;
+  color: #3a312b;
+  max-width: 430px;
   margin-bottom: 12px;
 }
 
 .secret-note {
   font-family: var(--font-letter);
-  font-size: clamp(0.82rem, 1.95vw, 0.92rem);
-  line-height: 1.68;
-  color: #6f6257;
-  margin-bottom: 24px;
+  font-style: italic;
+  font-size: clamp(0.86rem, 2.3vw, 0.96rem);
+  line-height: 1.65;
+  color: #6b5e53;
+  max-width: 390px;
+  margin-bottom: 26px;
 }
 
 .secret-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: 10px 16px;
+  gap: 12px;
   width: 100%;
 }
 
@@ -2632,27 +2635,27 @@ body.boil-2 .paper-grain-overlay { background-position: -3px 5px, 9px 21px; }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 11px 24px;
+  min-height: 48px;
+  padding: 13px 32px;
   border-radius: 999px;
   border: 1px solid #2b231d;
   background: #2b231d;
   color: #faf7f2;
   font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(35, 24, 16, 0.18);
+  box-shadow: 0 12px 28px rgba(35, 24, 16, 0.22);
   transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .secret-open-book-btn:hover {
   background: #8c5a4f;
   border-color: #8c5a4f;
-  box-shadow: 0 12px 26px rgba(140, 90, 79, 0.28);
-  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(140, 90, 79, 0.3);
+  transform: translateY(-2px);
 }
 
 .secret-open-book-btn .secret-btn-arrow { transition: transform 0.25s ease; }
@@ -2661,9 +2664,9 @@ body.boil-2 .paper-grain-overlay { background-position: -3px 5px, 9px 21px; }
 .secret-flip-front-btn {
   background: none;
   border: none;
-  padding: 8px 6px;
+  padding: 8px 14px;
   font-family: var(--font-note);
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   color: #7d6e5d;
   cursor: pointer;
   transition: color 0.2s ease;
@@ -2896,12 +2899,12 @@ body.boil-2 .paper-grain-overlay { background-position: -3px 5px, 9px 21px; }
   .letter-sign { margin-top: 4px; font-size: 1.44rem; }
   .letter-flip-hint-wrap { margin-top: 4px; padding-right: 16px; }
   .letter-flip-trigger { font-size: 0.78rem; padding: 5px 4px 2px; }
-  .letter-side-back { padding: 30px 22px 24px; }
-  .letter-back-wash { width: 145px; opacity: 0.85; }
+  .letter-side-back { padding: 34px 24px 28px; }
+  .letter-back-wash { width: 150px; opacity: 0.85; }
   .secret-title { margin-bottom: 12px; }
   .secret-hairline { margin-bottom: 14px; }
-  .secret-note { margin-bottom: 18px; }
-  .secret-open-book-btn { min-height: 42px; padding: 10px 20px; font-size: 0.74rem; }
+  .secret-note { margin-bottom: 20px; }
+  .secret-open-book-btn { min-height: 46px; padding: 12px 26px; font-size: 0.8rem; }
   .close-letter-x { top: 10px; right: 10px; width: 36px; height: 36px; }
   .close-letter-x::after { content: ''; position: absolute; inset: -7px; }
 }
