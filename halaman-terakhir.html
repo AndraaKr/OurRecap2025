@@ -552,7 +552,20 @@
             background: linear-gradient(112deg, transparent 22%, rgba(255, 238, 224, 0.22) 48%, rgba(214, 174, 152, 0.16) 56%, transparent 78%);
         }
 
-        /* 7. Floating Pressed-Paper Bookmark Music Bar */
+        /* 7. Floating Pressed-Paper Bookmark Music Bar & Daftar Lagu Popup */
+        .fp-music-hud {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .fp-music-hud > * { pointer-events: auto; }
+
         .fp-music-bar {
             border-radius: 10px;
             border: 1.5px solid rgba(148, 102, 74, 0.34);
@@ -593,6 +606,294 @@
             background: linear-gradient(180deg, #D8AD9C 0%, #9E6E5E 100%);
         }
         #book-music-btn.is-paused::before { opacity: 0.4; }
+        #book-music-list-btn[aria-expanded="true"] {
+            background: linear-gradient(180deg, #98494c 0%, #7a3438 100%);
+            color: #fbf7ef;
+        }
+        .dark #book-music-list-btn[aria-expanded="true"] {
+            background: linear-gradient(180deg, #D8AD9C 0%, #B48472 100%);
+            color: #161314;
+        }
+
+        .fp-music-popup {
+            display: none;
+            width: min(304px, calc(100vw - 32px));
+            max-height: min(62dvh, 430px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(140, 90, 79, 0.35) transparent;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(148, 102, 74, 0.34);
+            background: linear-gradient(180deg, rgba(252, 248, 240, 0.98) 0%, rgba(244, 236, 222, 0.97) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            color: #231F1D;
+            box-shadow:
+                0 0 0 2.5px rgba(255, 252, 246, 0.9),
+                0 18px 42px -12px rgba(36, 24, 16, 0.34);
+            font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        }
+        .fp-music-popup::-webkit-scrollbar { width: 5px; }
+        .fp-music-popup::-webkit-scrollbar-track { background: transparent; }
+        .fp-music-popup::-webkit-scrollbar-thumb {
+            background: rgba(140, 90, 79, 0.32);
+            border-radius: 99px;
+        }
+        .fp-music-popup.open {
+            display: block;
+            animation: bmpSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes bmpSlideUp {
+            from { opacity: 0; transform: translateY(8px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .dark .fp-music-popup {
+            border-color: rgba(208, 166, 148, 0.36);
+            background: linear-gradient(180deg, rgba(33, 28, 31, 0.97) 0%, rgba(22, 19, 22, 0.97) 100%);
+            color: #EFE8DE;
+            scrollbar-color: rgba(208, 166, 148, 0.32) transparent;
+            box-shadow:
+                0 0 0 2px rgba(208, 166, 148, 0.14),
+                0 20px 48px rgba(0, 0, 0, 0.7);
+        }
+        .dark .fp-music-popup::-webkit-scrollbar-thumb {
+            background: rgba(208, 166, 148, 0.32);
+        }
+
+        .bmp-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .bmp-kicker {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            opacity: 0.68;
+        }
+        .bmp-close-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(132, 92, 62, 0.28);
+            background: linear-gradient(180deg, #fffdf9 0%, #ede3d2 100%);
+            color: inherit;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(42, 28, 18, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+        .bmp-close-btn:hover { transform: scale(1.08) rotate(90deg); }
+        .bmp-close-btn:active { transform: scale(0.92); }
+        .dark .bmp-close-btn {
+            background: linear-gradient(180deg, #332c2f 0%, #231e21 100%);
+            border-color: rgba(208, 166, 148, 0.3);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 240, 232, 0.1);
+        }
+
+        .bmp-now {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(140, 90, 79, 0.065);
+            border: 1px dashed rgba(132, 92, 62, 0.28);
+            margin-bottom: 10px;
+        }
+        .dark .bmp-now {
+            background: rgba(255, 248, 242, 0.045);
+            border-color: rgba(208, 166, 148, 0.28);
+        }
+        .bmp-now-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bmp-now-artist {
+            font-size: 11px;
+            opacity: 0.68;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bmp-progress-wrap { margin-top: 9px; }
+        .bmp-progress-bar {
+            position: relative;
+            height: 6px;
+            border-radius: 99px;
+            background: rgba(35, 31, 28, 0.14);
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .dark .bmp-progress-bar { background: rgba(255, 255, 255, 0.16); }
+        .bmp-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #98484b 0%, #c07b55 100%);
+            transition: width 0.12s linear;
+        }
+        .dark .bmp-progress-fill {
+            background: linear-gradient(90deg, #C69C8E 0%, #E7C8B9 100%);
+        }
+        .bmp-time-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10.5px;
+            opacity: 0.65;
+            margin-top: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+        .bmp-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .bmp-ctrl-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(145, 114, 78, 0.36);
+            background: linear-gradient(180deg, #fffdf9 0%, #ebe0cd 100%);
+            color: #2f231c;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(42, 28, 18, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+            transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .bmp-ctrl-btn:hover { transform: translateY(-1px) scale(1.06); }
+        .bmp-ctrl-btn:active { transform: scale(0.94); }
+        .bmp-ctrl-main {
+            width: 42px;
+            height: 42px;
+            font-size: 15px;
+            border-color: rgba(114, 46, 50, 0.55);
+            background: linear-gradient(180deg, #9e4c50 0%, #783135 100%);
+            color: #fdf8ef;
+            box-shadow: 0 6px 14px -4px rgba(114, 46, 50, 0.48), inset 0 1px 0 rgba(255, 224, 218, 0.35);
+        }
+        .dark .bmp-ctrl-btn {
+            border-color: rgba(208, 166, 148, 0.34);
+            background: linear-gradient(180deg, #332c2f 0%, #221d20 100%);
+            color: #F2EAE0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 232, 0.12);
+        }
+        .dark .bmp-ctrl-main {
+            border-color: rgba(226, 188, 170, 0.65);
+            background: linear-gradient(180deg, #D8AD9C 0%, #B48472 100%);
+            color: #161314;
+            box-shadow: 0 6px 16px -4px rgba(198, 156, 142, 0.38), inset 0 1px 0 rgba(255, 248, 242, 0.48);
+        }
+
+        .bmp-scene-note {
+            margin: 0 0 8px;
+            padding: 7px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            line-height: 1.45;
+            background: rgba(140, 90, 79, 0.1);
+            border: 1px dashed rgba(140, 90, 79, 0.34);
+            color: #6b433b;
+        }
+        .dark .bmp-scene-note {
+            background: rgba(198, 156, 142, 0.12);
+            border-color: rgba(198, 156, 142, 0.34);
+            color: #E2C6B8;
+        }
+
+        .bmp-track-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .bmp-track-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7.5px 9px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+        .bmp-track-item:hover {
+            background: rgba(140, 90, 79, 0.08);
+        }
+        .dark .bmp-track-item:hover {
+            background: rgba(255, 248, 242, 0.07);
+        }
+        .bmp-track-item.is-active {
+            background: rgba(140, 61, 65, 0.11);
+            border-color: rgba(140, 61, 65, 0.28);
+        }
+        .dark .bmp-track-item.is-active {
+            background: rgba(198, 156, 142, 0.14);
+            border-color: rgba(198, 156, 142, 0.32);
+        }
+        .bmp-track-num {
+            width: 18px;
+            flex-shrink: 0;
+            font-size: 10.5px;
+            font-weight: 700;
+            opacity: 0.56;
+            font-variant-numeric: tabular-nums;
+        }
+        .bmp-track-item.is-active .bmp-track-num {
+            color: #8c3d41;
+            opacity: 1;
+        }
+        .dark .bmp-track-item.is-active .bmp-track-num {
+            color: #D8AD9C;
+        }
+        .bmp-track-meta {
+            flex: 1;
+            min-width: 0;
+        }
+        .bmp-track-title {
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bmp-track-artist {
+            font-size: 10.5px;
+            opacity: 0.62;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bmp-track-badge {
+            flex-shrink: 0;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #8c3d41;
+        }
+        .dark .bmp-track-badge { color: #D8AD9C; }
     </style>
 </head>
 <body class="page-enter paper-canvas paper-grain bg-paper-bg text-paper-text dark:bg-night-bg dark:text-night-text font-serif antialiased selection:bg-paper-accent/20 dark:selection:bg-night-accent/25 min-h-screen flex flex-col">
@@ -923,14 +1224,45 @@
     <!-- ===================================================================== -->
     <audio id="bookMusic" preload="auto"></audio>
     <audio id="bookMusicAlt" preload="auto"></audio>
-    <div class="fp-music-bar fixed bottom-5 right-5 z-40 inline-flex items-center text-paper-text dark:text-night-text">
-        <button id="book-music-btn" type="button" onclick="toggleBookMusic()" aria-label="Putar atau jeda musik buku" class="is-paused inline-flex items-center gap-2.5 pl-4 pr-3.5 py-2.5 font-sans text-[11px] tracking-[0.04em] hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
-            <span class="book-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span id="book-music-label" class="max-w-[155px] truncate">Putar Musik</span>
-        </button>
-        <button id="book-music-next" type="button" onclick="nextBookTrack()" aria-label="Lagu berikutnya" title="Lagu berikutnya" class="px-3 py-2.5 border-l border-dashed border-paper-accent/30 dark:border-night-accent/30 font-sans text-xs hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
-            &#9197;
-        </button>
+    <div id="book-music-hud" class="fp-music-hud">
+        <div id="book-music-popup" class="fp-music-popup" role="dialog" aria-label="Daftar lagu halaman buku" aria-hidden="true">
+            <div class="bmp-head">
+                <span class="bmp-kicker">Daftar Musik · Buku</span>
+                <button id="bmp-close-btn" type="button" class="bmp-close-btn" onclick="closeBookPlaylistPopup()" aria-label="Tutup daftar lagu">&times;</button>
+            </div>
+            <div class="bmp-now">
+                <div id="bmp-now-title" class="bmp-now-title">Resting in Your Arms</div>
+                <div id="bmp-now-artist" class="bmp-now-artist">joelmusicbox</div>
+                <div class="bmp-progress-wrap">
+                    <div id="bmp-progress-bar" class="bmp-progress-bar" role="slider" aria-label="Posisi lagu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                        <div id="bmp-progress-fill" class="bmp-progress-fill"></div>
+                    </div>
+                    <div class="bmp-time-row">
+                        <span id="bmp-time-cur">0:00</span>
+                        <span id="bmp-time-dur">0:00</span>
+                    </div>
+                </div>
+                <div class="bmp-controls">
+                    <button id="bmp-prev-btn" type="button" class="bmp-ctrl-btn" onclick="prevBookTrack()" aria-label="Lagu sebelumnya" title="Lagu sebelumnya">&#9198;</button>
+                    <button id="bmp-toggle-btn" type="button" class="bmp-ctrl-btn bmp-ctrl-main" onclick="toggleBookMusic()" aria-label="Putar atau jeda musik" title="Putar / Jeda">&#9654;</button>
+                    <button id="bmp-next-btn" type="button" class="bmp-ctrl-btn" onclick="nextBookTrack()" aria-label="Lagu berikutnya" title="Lagu berikutnya">&#9197;</button>
+                </div>
+            </div>
+            <p id="bmp-scene-note" class="bmp-scene-note hidden"></p>
+            <ul id="bmp-track-list" class="bmp-track-list"></ul>
+        </div>
+        <div class="fp-music-bar inline-flex items-center text-paper-text dark:text-night-text">
+            <button id="book-music-btn" type="button" onclick="toggleBookMusic()" aria-label="Putar atau jeda musik buku" class="is-paused inline-flex items-center gap-2.5 pl-4 pr-3.5 py-2.5 font-sans text-[11px] tracking-[0.04em] hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
+                <span class="book-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span id="book-music-label" class="max-w-[140px] truncate">Putar Musik</span>
+            </button>
+            <button id="book-music-list-btn" type="button" onclick="toggleBookPlaylistPopup()" aria-label="Buka daftar lagu buku" aria-expanded="false" aria-controls="book-music-popup" title="Daftar lagu" class="px-3 py-2.5 border-l border-dashed border-paper-accent/30 dark:border-night-accent/30 font-sans text-xs hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
+                &#9835;
+            </button>
+            <button id="book-music-next" type="button" onclick="nextBookTrack()" aria-label="Lagu berikutnya" title="Lagu berikutnya" class="px-3 py-2.5 border-l border-dashed border-paper-accent/30 dark:border-night-accent/30 font-sans text-xs hover:bg-paper-surface/70 dark:hover:bg-night-bg/60 transition-colors">
+                &#9197;
+            </button>
+        </div>
     </div>
 
     <!-- ===================================================================== -->
@@ -964,6 +1296,7 @@
                 label: "Bab I",
                 indicator: "Bab I dari VII",
                 title: "Pertemuan Sederhana di Jalan Pertigaan",
+                specialTrackIdx: 1,
                 minTrackIdx: 1,
                 paragraphs: [
                     "Siapa yang benar-benar bisa melupakan cinta pertamanya? Kalau aku diminta menoleh ke belakang, ceritaku tentangmu tidak pernah dimulai dari hal yang besar. Tidak ada pertemuan yang dramatis. Semuanya berawal begitu saja waktu kita masih anak SD—aku kelas empat atau lima, kamu tiga tahun lebih muda dariku—di tengah ramainya lomba tujuh belasan di perumahan kita.",
@@ -1007,6 +1340,7 @@
                 indicator: "Bab II dari VII",
                 title: "Pohon Pisang di Rumah Pak Tari & Dua Bulan yang Terputus",
                 minTrackIdx: null,
+                fallbackTrackIdx: 2,
                 paragraphs: [
                     "Kedekatan di masjid dan di jalanan perumahan itu lama-lama membuat keberanian anak kecilku terasa penuh. Sampai akhirnya datang satu malam di bulan Ramadan yang tanpa kusadari bakal menggantung terlalu lama di kepalaku.",
                     "Malam itu kita sama-sama pergi salat tarawih. Selepas tarawih selesai, saat imam masih menyampaikan khutbah sebelum lanjut ke salat witir, aku keluar dari masjid ditemani sahabat cowokku. Kami mengajakmu bertemu di sekitar rumah Pak Tari—waktu itu rumahnya belum dibangun seperti sekarang, masih ada bagian gelap dengan pohon pisang berdiri di dekat situ.",
@@ -1029,7 +1363,7 @@
                 label: "Bab III",
                 indicator: "Bab III dari VII",
                 title: "Tiba-Tiba Kita Sedekat Ini",
-                minTrackIdx: 4,
+                minTrackIdx: 5,
                 paragraphs: [
                     "Baru bertahun-tahun kemudian, saat sudah beranjak dewasa, aku ikut karang taruna—kartar—di lingkungan rumah, lalu setahun setelahnya kamu menyusul ikut juga. Di sanalah kita mulai berkomunikasi lagi. Memang tidak dekat, dan kita praktis cuma ketemu setahun sekali tiap ada event lomba Agustusan—tempat kamu kadang sesekali bercerita sedikit tentang hari-harimu sementara aku mendengarkan layaknya teman satu RT biasa.",
                     "Lalu tahun 2025 datang membawa kejutan yang sama sekali tidak masuk rencanaku. Usiaku dua puluh tiga, kamu dua puluh. Pintu lama di antara kita tiba-tiba terbuka cuma gara-gara komentarmu di status hasil game WhatsApp-ku. Dari bahas game, tiba-tiba kita jadi chatting-an setiap hari. Tiba-tiba kita teleponan berjam-jam sampai lewat tengah malam, video call, main biliar berdua sambil ketawa-ketawa (“Kok bisa sih kita sekarang jadi sedekat ini? Haha... CLBK kah kita ini?”), sampai ikut terseret serunya era muncak Roblox, nongkrong di Ejji Coffee Corner menemanimu mengulas editan tugas akhir, dan hebohnya Karnaval Siwalanpanji bareng teman-teman lingkungan.",
@@ -1087,7 +1421,8 @@
                 label: "Bab IV",
                 indicator: "Bab IV dari VII",
                 title: "Jembatan Joyoboyo, Kos Ipeng, & Jarak yang Pelan-Pelan Datang",
-                minTrackIdx: 5,
+                specialTrackIdx: 6,
+                minTrackIdx: 7,
                 paragraphs: [
                     "Dari sekian banyak malam di tahun 2025, ada satu malam yang paling sering kuputar ulang di kepalaku: 29 Juli 2025.",
                     "Malam itu kamu mengajakku ke FamilyMart—pengalaman pertamaku masuk FamilyMart yang diam-diam kututupi dengan pura-pura pernah mampir ke cabang Rungkut. Di perjalanan pulang di atas motor, tiba-tiba kamu bertanya: “Mas, kalau aku deket sama Krisna sekarang, kamu cemburu nggak?” Aku langsung gagap sebelum pasang tameng datar bahwa aku tidak punya hak untuk cemburu.",
@@ -1118,7 +1453,7 @@
                 label: "Bab V",
                 indicator: "Bab V dari VII",
                 title: "OurRecap2025 & Hujan 8 Januari di Tunjungan",
-                minTrackIdx: 6,
+                minTrackIdx: 8,
                 paragraphs: [
                     "Tahun 2026 justru dibuka oleh salah satu momen paling hangat di antara kita. Dini hari tanggal 1 Januari 2026 pukul 00.26, aku mengirimkan proyek rahasia yang sudah kurakit berminggu-minggu: OurRecap2025—website tempat halaman ini sekarang tersimpan. Begitu membukanya dan membaca surat akhir tahun dariku, rasa kantukmu langsung hilang. Kamu menangis haru di seberang sana, bilang selama ini selalu kamu yang bikin ucapan panjang untuk orang lain, dan baru malam itu kamu merasa dirayakan seutuhnya. Melihat tangismu yang sejujur itu, semua waktu yang kuhabiskan menyusunnya terasa terbayar lunas.",
                     "Tapi kehangatan malam tahun baru ternyata tidak bisa menahan kenyataan yang datang di bulan Januari. Hari-hariku di awal Januari jatuh ke titik yang paling berat—belum juga mendapat pekerjaan sampai terasa hopeless dan hilang nafsu makan, sementara jarak di antara kita makin nyata. Aku tahu aku tidak sanggup terus berada terlalu dekat kalau ujungnya cuma menahan sesak sendirian.",
@@ -1194,7 +1529,8 @@
                 label: "Bab VI",
                 indicator: "Bab VI dari VII",
                 title: "Gema Setelah Selesai & Malam 13 Desember di Surabaya",
-                minTrackIdx: 7,
+                specialTrackIdx: 9,
+                minTrackIdx: 9,
                 paragraphs: [
                     "Orang sering mengira kalau perpisahan sudah ditutup baik-baik, semuanya bakal langsung selesai. Ternyata proses pulih tidak pernah berjalan selurus itu.",
                     "Setelah satu setengah bulan menjalani hari-hari yang mulai tenang, datang tanggal 19 Maret 2026—ulang tahunmu yang ke-21. Seperti yang sempat kujujurkan kepadamu waktu itu, seharian aku sempat ragu apakah masih pantas menyapamu, sampai baru berani mengirim ucapan singkat menjelang harimu hampir berakhir. Aku sama sekali tidak menyangka balasanmu datang sehangat itu: “Mas... akhirnya kamu chat aku lagi...” lalu “Maaf... terlalu senang.” Kamu mengaku sering teringat aku tapi takut memulai percakapan duluan.",
@@ -1221,7 +1557,7 @@
                 label: "Bab VII",
                 indicator: "Bab VII dari VII",
                 title: "Satu Nama yang Kusebut dalam Doa",
-                minTrackIdx: 9,
+                minTrackIdx: 12,
                 paragraphs: [
                     "Sejak Januari 2026, kita berhenti menjadi dua orang yang saling berkabar setiap hari dan kembali berjalan sebagai tetangga seperti dulu. Doa-doa baik yang dulu sempat kutulis di surat akhir tahun 2025—tentang urusan magangmu yang dimudahkan dan harapanku segera mendapat pekerjaan—ternyata satu per satu mulai terkabul, hanya saja jalannya memang berjalan terpisah.",
                     "Aku tidak pernah tahu apakah kamu masih ingat website OurRecap2025 yang kubuat setahun lalu ini, atau apakah suatu hari nanti—entah kapan—saat kamu sedang teringat atau kangen, kamu membukanya lagi dan menemukan halaman tersembunyi ini.",
@@ -1244,8 +1580,8 @@
         ];
 
         // Playlist Soundtrack Berurutan Halaman Buku (folder terpisah: assets/audio/buku/).
-        // Mengalir sesuai urutan jika dibaca santai; jika pembaca berpindah cepat ke bab yang punya checkpoint suasana,
-        // lagu akan langsung crossfade ke trek yang cocok tanpa mengganggu bab yang tidak memerlukan ganti lagu.
+        // Lagu bertanda chapterOnly bersifat khusus babnya saja: hanya berputar otomatis saat membuka bab tersebut,
+        // dan dilewati ketika lagu berjalan otomatis, tombol Next/Prev ditekan, serta disembunyikan dari daftar musik reguler.
         const BOOK_PLAYLIST = [
             {
                 src: 'assets/audio/buku/resting-in-your-arms.mp3',
@@ -1256,12 +1592,20 @@
                 src: 'assets/audio/buku/langit-favorit.mp3',
                 title: 'Langit Favorit',
                 artist: 'Luthfi Aulia',
-                volume: 0.32
+                volume: 0.32,
+                chapterOnly: true,
+                chapterLabel: 'Bab I · Masa Kecil',
+                allowedChapters: [1, 2]
             },
             {
                 src: 'assets/audio/buku/lightning-bugs.mp3',
                 title: 'Lightning Bugs',
                 artist: 'Hong Dae Sung'
+            },
+            {
+                src: 'assets/audio/buku/Grandma s Home.mp3',
+                title: "Grandma's Home",
+                artist: 'Jaithep Raroengjai'
             },
             {
                 src: 'assets/audio/buku/moonlike-smile.mp3',
@@ -1272,6 +1616,15 @@
                 src: 'assets/audio/buku/love-theme.mp3',
                 title: 'Love Theme',
                 artist: 'July'
+            },
+            {
+                src: 'assets/audio/buku/ssstik.io_1798394644258.mp3',
+                title: 'Pelangi',
+                artist: 'HIVI!',
+                volume: 0.42,
+                chapterOnly: true,
+                chapterLabel: 'Bab IV · Jembatan Joyoboyo',
+                allowedChapters: [4]
             },
             {
                 src: 'assets/audio/buku/understand.mp3',
@@ -1286,12 +1639,20 @@
             {
                 src: 'assets/audio/buku/take-a-chance-with-me.mp3',
                 title: 'Take A Chance With Me',
-                artist: 'NIKI'
+                artist: 'NIKI',
+                chapterOnly: true,
+                chapterLabel: 'Bab VI · 13 Desember',
+                allowedChapters: [6]
             },
             {
                 src: 'assets/audio/buku/a-touching-story.mp3',
                 title: 'A Touching Story',
                 artist: 'KIM SUNG HWAN'
+            },
+            {
+                src: 'assets/audio/buku/A Moment To Remember.mp3',
+                title: 'A Moment To Remember',
+                artist: 'Min Sol'
             },
             {
                 src: 'assets/audio/buku/after-the-prayer.mp3',
@@ -1365,8 +1726,20 @@
         const bookMusicEl = document.getElementById('bookMusic');
         const bookMusicAltEl = document.getElementById('bookMusicAlt');
         const bookChannels = [bookMusicEl, bookMusicAltEl].filter(Boolean);
+        const bookMusicHud = document.getElementById('book-music-hud');
+        const bookMusicPopup = document.getElementById('book-music-popup');
+        const bookMusicListBtn = document.getElementById('book-music-list-btn');
         const bookMusicBtn = document.getElementById('book-music-btn');
         const bookMusicLabel = document.getElementById('book-music-label');
+        const bmpNowTitle = document.getElementById('bmp-now-title');
+        const bmpNowArtist = document.getElementById('bmp-now-artist');
+        const bmpProgressBar = document.getElementById('bmp-progress-bar');
+        const bmpProgressFill = document.getElementById('bmp-progress-fill');
+        const bmpTimeCur = document.getElementById('bmp-time-cur');
+        const bmpTimeDur = document.getElementById('bmp-time-dur');
+        const bmpToggleBtn = document.getElementById('bmp-toggle-btn');
+        const bmpSceneNote = document.getElementById('bmp-scene-note');
+        const bmpTrackList = document.getElementById('bmp-track-list');
 
         function getActiveBookAudio() {
             return bookChannels[activeAudioSlot] || bookMusicEl;
@@ -1376,12 +1749,185 @@
             return BOOK_PLAYLIST[currentBookTrackIdx] || BOOK_PLAYLIST[0];
         }
 
+        function formatBookTime(sec) {
+            if (!Number.isFinite(sec) || sec < 0) return '0:00';
+            const total = Math.floor(sec);
+            const mins = Math.floor(total / 60);
+            const secs = total % 60;
+            return `${mins}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function getRegularBookTrackEntries() {
+            return BOOK_PLAYLIST
+                .map((tr, idx) => ({ tr, idx }))
+                .filter(({ tr }) => !tr.chapterOnly);
+        }
+
+        function findNextRegularTrackIdx(fromIdx) {
+            const len = BOOK_PLAYLIST.length;
+            if (!len) return { idx: 0, wrapped: false };
+            for (let step = 1; step <= len; step++) {
+                const candidate = (fromIdx + step) % len;
+                if (!BOOK_PLAYLIST[candidate].chapterOnly) {
+                    return { idx: candidate, wrapped: candidate <= fromIdx };
+                }
+            }
+            return { idx: 0, wrapped: true };
+        }
+
+        function findPrevRegularTrackIdx(fromIdx) {
+            const len = BOOK_PLAYLIST.length;
+            if (!len) return { idx: 0, wrapped: false };
+            for (let step = 1; step <= len; step++) {
+                const candidate = ((fromIdx - step) % len + len) % len;
+                if (!BOOK_PLAYLIST[candidate].chapterOnly) {
+                    return { idx: candidate, wrapped: candidate >= fromIdx };
+                }
+            }
+            return { idx: 0, wrapped: true };
+        }
+
         function resolveBookAssetUrl(relPath) {
             try {
                 return new URL(relPath, window.location.href).href;
             } catch (_) {
                 return relPath;
             }
+        }
+
+        function updateBookPopupProgress() {
+            const active = getActiveBookAudio();
+            const cur = active && Number.isFinite(active.currentTime) ? active.currentTime : 0;
+            const dur = active && Number.isFinite(active.duration) && active.duration > 0 ? active.duration : 0;
+            const pct = dur > 0 ? Math.max(0, Math.min(100, (cur / dur) * 100)) : 0;
+            if (bmpProgressFill) bmpProgressFill.style.width = `${pct.toFixed(2)}%`;
+            if (bmpProgressBar) bmpProgressBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+            if (bmpTimeCur) bmpTimeCur.textContent = formatBookTime(cur);
+            if (bmpTimeDur) bmpTimeDur.textContent = formatBookTime(dur);
+        }
+
+        function renderBookPlaylistPopup() {
+            if (!bmpTrackList) return;
+            const active = getActiveBookAudio();
+            const paused = !active || active.paused;
+            const regularEntries = getRegularBookTrackEntries();
+            bmpTrackList.innerHTML = '';
+            regularEntries.forEach(({ tr, idx }, pos) => {
+                const isActive = idx === currentBookTrackIdx;
+                const li = document.createElement('li');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `bmp-track-item${isActive ? ' is-active' : ''}`;
+                btn.setAttribute('aria-current', isActive ? 'true' : 'false');
+                btn.onclick = () => {
+                    playBookTrack(idx, !document.hidden, true);
+                    unlockAltBookChannel();
+                };
+
+                const numEl = document.createElement('span');
+                numEl.className = 'bmp-track-num';
+                numEl.textContent = String(pos + 1).padStart(2, '0');
+
+                const metaEl = document.createElement('span');
+                metaEl.className = 'bmp-track-meta';
+
+                const titleEl = document.createElement('span');
+                titleEl.className = 'bmp-track-title block';
+                titleEl.textContent = tr.title;
+
+                const artistEl = document.createElement('span');
+                artistEl.className = 'bmp-track-artist block';
+                artistEl.textContent = tr.artist;
+
+                metaEl.appendChild(titleEl);
+                metaEl.appendChild(artistEl);
+                btn.appendChild(numEl);
+                btn.appendChild(metaEl);
+
+                if (isActive) {
+                    const badge = document.createElement('span');
+                    badge.className = 'bmp-track-badge';
+                    badge.textContent = paused ? 'Jeda' : 'Diputar';
+                    btn.appendChild(badge);
+                }
+
+                li.appendChild(btn);
+                bmpTrackList.appendChild(li);
+            });
+        }
+
+        function syncBookPopupState() {
+            const active = getActiveBookAudio();
+            const tr = getCurrentBookTrack();
+            const paused = !active || active.paused;
+            if (bmpNowTitle) bmpNowTitle.textContent = tr.title;
+            if (bmpNowArtist) bmpNowArtist.textContent = tr.artist;
+            if (bmpToggleBtn) {
+                bmpToggleBtn.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+                bmpToggleBtn.setAttribute('aria-label', paused ? 'Putar musik' : 'Jeda musik');
+                bmpToggleBtn.title = paused ? 'Putar' : 'Jeda';
+            }
+            if (bmpSceneNote) {
+                if (tr.chapterOnly) {
+                    bmpSceneNote.textContent = `✦ Lagu khusus ${tr.chapterLabel || 'bab ini'} — hanya diputar otomatis di bagiannya dan tidak masuk daftar putar reguler.`;
+                    bmpSceneNote.classList.remove('hidden');
+                } else {
+                    bmpSceneNote.classList.add('hidden');
+                    bmpSceneNote.textContent = '';
+                }
+            }
+            updateBookPopupProgress();
+            renderBookPlaylistPopup();
+        }
+
+        function openBookPlaylistPopup() {
+            if (!bookMusicPopup) return;
+            syncBookPopupState();
+            bookMusicPopup.classList.add('open');
+            bookMusicPopup.setAttribute('aria-hidden', 'false');
+            if (bookMusicListBtn) bookMusicListBtn.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeBookPlaylistPopup() {
+            if (!bookMusicPopup) return;
+            bookMusicPopup.classList.remove('open');
+            bookMusicPopup.setAttribute('aria-hidden', 'true');
+            if (bookMusicListBtn) bookMusicListBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleBookPlaylistPopup() {
+            if (!bookMusicPopup) return;
+            if (bookMusicPopup.classList.contains('open')) closeBookPlaylistPopup();
+            else openBookPlaylistPopup();
+        }
+
+        if (bmpProgressBar) {
+            const seekByClientX = (clientX) => {
+                const active = getActiveBookAudio();
+                if (!active || !Number.isFinite(active.duration) || active.duration <= 0) return;
+                const rect = bmpProgressBar.getBoundingClientRect();
+                if (!rect.width) return;
+                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                active.currentTime = ratio * active.duration;
+                updateBookPopupProgress();
+                syncBookMediaPosition(true);
+            };
+            bmpProgressBar.addEventListener('click', (e) => seekByClientX(e.clientX));
+            bmpProgressBar.addEventListener('keydown', (e) => {
+                const active = getActiveBookAudio();
+                if (!active || !Number.isFinite(active.duration) || active.duration <= 0) return;
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    active.currentTime = Math.min(active.duration, (active.currentTime || 0) + 5);
+                    updateBookPopupProgress();
+                    syncBookMediaPosition(true);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    active.currentTime = Math.max(0, (active.currentTime || 0) - 5);
+                    updateBookPopupProgress();
+                    syncBookMediaPosition(true);
+                }
+            });
         }
 
         function syncBookMediaPosition(force = false) {
@@ -1448,6 +1994,7 @@
                 if (!active || !details || !Number.isFinite(details.seekTime)) return;
                 if (Number.isFinite(active.duration) && active.duration > 0) {
                     active.currentTime = Math.max(0, Math.min(active.duration, details.seekTime));
+                    updateBookPopupProgress();
                     syncBookMediaPosition(true);
                 }
             });
@@ -1456,6 +2003,7 @@
                 if (!active) return;
                 const offset = (details && details.seekOffset) || 10;
                 active.currentTime = Math.max(0, (active.currentTime || 0) - offset);
+                updateBookPopupProgress();
                 syncBookMediaPosition(true);
             });
             setHandler('seekforward', (details) => {
@@ -1463,6 +2011,7 @@
                 if (!active || !Number.isFinite(active.duration)) return;
                 const offset = (details && details.seekOffset) || 10;
                 active.currentTime = Math.min(active.duration, (active.currentTime || 0) + offset);
+                updateBookPopupProgress();
                 syncBookMediaPosition(true);
             });
         }
@@ -1476,7 +2025,14 @@
             bookMusicBtn.classList.toggle('is-paused', paused);
             bookMusicBtn.dataset.trackIdx = String(currentBookTrackIdx);
             bookMusicLabel.textContent = paused ? 'Musik Jeda' : tr.title;
-            bookMusicBtn.title = `${currentBookTrackIdx + 1}/${BOOK_PLAYLIST.length} · ${tr.title} — ${tr.artist}`;
+            if (tr.chapterOnly) {
+                bookMusicBtn.title = `Khusus ${tr.chapterLabel || 'Bab'} · ${tr.title} — ${tr.artist}`;
+            } else {
+                const regularEntries = getRegularBookTrackEntries();
+                const regularPos = regularEntries.findIndex((entry) => entry.idx === currentBookTrackIdx) + 1;
+                bookMusicBtn.title = `${regularPos}/${regularEntries.length} · ${tr.title} — ${tr.artist}`;
+            }
+            syncBookPopupState();
             syncBookMediaSession();
         }
 
@@ -1514,7 +2070,8 @@
                 return;
             }
             bookAltChannelUnlocked = true;
-            const preloadTrack = BOOK_PLAYLIST[(currentBookTrackIdx + 1) % BOOK_PLAYLIST.length] || BOOK_PLAYLIST[0];
+            const nextRegular = findNextRegularTrackIdx(currentBookTrackIdx);
+            const preloadTrack = BOOK_PLAYLIST[nextRegular.idx] || BOOK_PLAYLIST[0];
             if (!(altEl.getAttribute('src') || '')) {
                 altEl.src = preloadTrack.src;
             }
@@ -1621,16 +2178,56 @@
             }
         }
 
-        function syncBookTrackForChapter(chapter) {
-            if (!chapter || chapter.minTrackIdx === null || chapter.minTrackIdx === undefined) return;
-            if (bookPlaylistHasLooped) return;
-            if (currentBookTrackIdx >= chapter.minTrackIdx) return;
+        function switchBookTrackOrQueue(targetIdx) {
             if (bookMusicPausedByUser) {
-                currentBookTrackIdx = chapter.minTrackIdx;
+                currentBookTrackIdx = targetIdx;
                 updateBookMusicUI();
                 return;
             }
-            playBookTrack(chapter.minTrackIdx, !document.hidden);
+            playBookTrack(targetIdx, !document.hidden);
+        }
+
+        function syncBookTrackForChapter(chapter) {
+            if (!chapter) return;
+
+            // 1. Bab dengan lagu paten/khusus (Bab I: Langit Favorit, Bab IV: Pelangi, Bab VI: Take A Chance With Me)
+            if (chapter.specialTrackIdx !== null && chapter.specialTrackIdx !== undefined) {
+                if (currentBookTrackIdx !== chapter.specialTrackIdx) {
+                    switchBookTrackOrQueue(chapter.specialTrackIdx);
+                }
+                return;
+            }
+
+            // 2. Jika sebelumnya sedang memutar lagu khusus bab lain, segera kembali ke lagu reguler yang sesuai
+            const curTr = getCurrentBookTrack();
+            if (curTr && curTr.chapterOnly) {
+                const staysAllowed = Array.isArray(curTr.allowedChapters) && curTr.allowedChapters.includes(chapter.chNum);
+                if (staysAllowed) return;
+                let nextRegularIdx;
+                if (
+                    chapter.minTrackIdx !== null &&
+                    chapter.minTrackIdx !== undefined &&
+                    BOOK_PLAYLIST[chapter.minTrackIdx] &&
+                    !BOOK_PLAYLIST[chapter.minTrackIdx].chapterOnly
+                ) {
+                    nextRegularIdx = chapter.minTrackIdx;
+                } else if (typeof chapter.fallbackTrackIdx === 'number') {
+                    nextRegularIdx = chapter.fallbackTrackIdx;
+                } else if (chapter.chNum === 0) {
+                    nextRegularIdx = 0;
+                } else {
+                    nextRegularIdx = findNextRegularTrackIdx(currentBookTrackIdx).idx;
+                }
+                switchBookTrackOrQueue(nextRegularIdx);
+                return;
+            }
+
+            // 3. Checkpoint pintar untuk pembaca cepat di jalur lagu reguler
+            if (chapter.minTrackIdx === null || chapter.minTrackIdx === undefined) return;
+            if (BOOK_PLAYLIST[chapter.minTrackIdx] && BOOK_PLAYLIST[chapter.minTrackIdx].chapterOnly) return;
+            if (bookPlaylistHasLooped) return;
+            if (currentBookTrackIdx >= chapter.minTrackIdx) return;
+            switchBookTrackOrQueue(chapter.minTrackIdx);
         }
 
         function startBookMusic() {
@@ -1649,14 +2246,17 @@
             const active = getActiveBookAudio();
             if (active && active.currentTime > 3) {
                 active.currentTime = 0;
+                updateBookPopupProgress();
                 syncBookMediaPosition(true);
                 return;
             }
-            playBookTrack(currentBookTrackIdx - 1, !document.hidden, true);
+            const prev = findPrevRegularTrackIdx(currentBookTrackIdx);
+            playBookTrack(prev.idx, !document.hidden, true);
         }
 
         function nextBookTrack() {
-            playBookTrack(currentBookTrackIdx + 1, !document.hidden, true);
+            const next = findNextRegularTrackIdx(currentBookTrackIdx);
+            playBookTrack(next.idx, !document.hidden, true);
         }
 
         function toggleBookMusic() {
@@ -1838,9 +2438,19 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function showCover() { switchView('cover'); }
+        function showCover() {
+            const curTr = getCurrentBookTrack();
+            if (curTr && curTr.chapterOnly) {
+                switchBookTrackOrQueue(0);
+            }
+            switchView('cover');
+        }
 
         function showClosing() {
+            const curTr = getCurrentBookTrack();
+            if (curTr && curTr.chapterOnly) {
+                switchBookTrackOrQueue(12);
+            }
             emitBookEvent('book_finished');
             switchView('closing');
         }
@@ -2206,27 +2816,41 @@
             if (e.key === 'Escape') {
                 if (!tocModal.classList.contains('hidden')) closeToc();
                 if (!photoModal.classList.contains('hidden')) closePhotoModal();
+                if (bookMusicPopup && bookMusicPopup.classList.contains('open')) closeBookPlaylistPopup();
             }
+        });
+        document.addEventListener('click', (e) => {
+            if (!bookMusicPopup || !bookMusicPopup.classList.contains('open')) return;
+            if (bookMusicHud && e.target && bookMusicHud.contains(e.target)) return;
+            closeBookPlaylistPopup();
         });
 
         initTheme();
         initFontSize();
+        syncBookPopupState();
         bookChannels.forEach((ch) => {
             ch.addEventListener('play', updateBookMusicUI);
             ch.addEventListener('pause', updateBookMusicUI);
             ch.addEventListener('loadedmetadata', () => {
-                if (ch === getActiveBookAudio()) syncBookMediaPosition(true);
+                if (ch === getActiveBookAudio()) {
+                    updateBookPopupProgress();
+                    syncBookMediaPosition(true);
+                }
             });
             ch.addEventListener('timeupdate', () => {
-                if (ch === getActiveBookAudio()) syncBookMediaPosition(false);
+                if (ch === getActiveBookAudio()) {
+                    updateBookPopupProgress();
+                    syncBookMediaPosition(false);
+                }
             });
             ch.addEventListener('ended', () => {
                 if (ch !== getActiveBookAudio()) return;
                 if (!bookMusicPausedByUser) {
-                    if (currentBookTrackIdx >= BOOK_PLAYLIST.length - 1) {
+                    const next = findNextRegularTrackIdx(currentBookTrackIdx);
+                    if (next.wrapped) {
                         bookPlaylistHasLooped = true;
                     }
-                    playBookTrack(currentBookTrackIdx + 1, !document.hidden);
+                    playBookTrack(next.idx, !document.hidden);
                 }
             });
         });
@@ -2246,7 +2870,7 @@
             });
         });
         const unlockBookMusicOnce = (e) => {
-            if (e && e.target && e.target.closest && e.target.closest('#book-music-btn, #book-music-next')) return;
+            if (e && e.target && e.target.closest && e.target.closest('#book-music-hud')) return;
             if (!bookMusicPausedByUser && !bookMusicUnlocked) {
                 startBookMusic();
             }
