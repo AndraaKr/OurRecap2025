@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#F8F4EC" id="book-theme-color">
-    <title>Sebelum Benar-Benar Asing</title>
+    <title>Satu Nama di Halaman Terakhir</title>
 
     <!-- Google Fonts: Playfair Display & Lora (Narasi Buku), Plus Jakarta Sans (UI), Caveat (Tulisan Tangan) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,8 +157,8 @@
             </p>
 
             <h1 class="font-display text-[44px] sm:text-6xl font-normal tracking-tight leading-[1.14] text-paper-text dark:text-night-text mb-7">
-                Sebelum
-                <span class="block italic text-paper-accent dark:text-night-accent mt-1.5">Benar-Benar Asing</span>
+                Satu Nama
+                <span class="block italic text-paper-accent dark:text-night-accent mt-1.5">di Halaman Terakhir</span>
             </h1>
 
             <div class="w-14 h-[1px] bg-paper-accent/50 dark:bg-night-accent/50 mx-auto mb-8" aria-hidden="true"></div>
@@ -250,7 +250,7 @@
 
                 <!-- Kaki Halaman Ala Buku Cetak -->
                 <div class="mt-16 pt-6 border-t border-paper-border/70 dark:border-night-border/70 flex items-center justify-between text-xs text-paper-muted/75 dark:text-night-muted/75">
-                    <span id="chapter-running-footer" class="font-serif italic text-[11.5px]">Prolog &nbsp;|&nbsp; Sebelum Benar-Benar Asing</span>
+                    <span id="chapter-running-footer" class="font-serif italic text-[11.5px]">Prolog &nbsp;|&nbsp; Satu Nama di Halaman Terakhir</span>
                     <span class="font-sans text-[10px] tracking-[0.16em] uppercase text-paper-accent/70 dark:text-night-accent/70" id="chapter-running-progress">Prolog</span>
                 </div>
 
@@ -323,7 +323,7 @@
 
         <footer class="relative z-10 w-full max-w-[680px] mx-auto text-center">
             <p class="font-serif italic text-xs text-paper-muted/65 dark:text-night-muted/65">
-                Sebelum Benar-Benar Asing
+                Satu Nama di Halaman Terakhir
             </p>
         </footer>
     </section>
@@ -338,7 +338,7 @@
             <div class="flex items-center justify-between pb-5 mb-5 border-b border-paper-border dark:border-night-border">
                 <div>
                     <p class="font-sans text-[10px] tracking-[0.2em] uppercase text-paper-accent dark:text-night-accent mb-1">
-                        Sebelum Benar-Benar Asing
+                        Satu Nama di Halaman Terakhir
                     </p>
                     <h3 id="toc-heading" class="font-display text-2xl font-normal text-paper-text dark:text-night-text">
                         Daftar Isi
@@ -878,7 +878,7 @@
                     navigator.mediaSession.metadata = new MediaMetadata({
                         title: tr.title,
                         artist: tr.artist,
-                        album: 'Sebelum Benar-Benar Asing',
+                        album: 'Satu Nama di Halaman Terakhir',
                         artwork: [
                             { src: resolveBookAssetUrl('assets/buku/buku-kecil-lomba.jpg'), sizes: '512x512', type: 'image/jpeg' }
                         ]
@@ -1374,7 +1374,7 @@
             const runningProgress = document.getElementById('chapter-running-progress');
             if (runningFooter) {
                 const pageTag = chapter.chNum === 0 ? 'Prolog' : String(chapter.chNum).padStart(2, '0');
-                runningFooter.textContent = `${pageTag}  |  Sebelum Benar-Benar Asing`;
+                runningFooter.textContent = `${pageTag}  |  Satu Nama di Halaman Terakhir`;
             }
             if (runningProgress) {
                 runningProgress.textContent = chapter.chNum === 0 ? 'Prolog' : `${String(chapter.chNum).padStart(2, '0')} / 07`;
