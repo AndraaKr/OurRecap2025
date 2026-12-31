@@ -1662,12 +1662,12 @@
                 artist: 'July'
             },
             {
-                src: 'assets/audio/buku/ssstik.io_1798394644258.mp3',
+                src: 'assets/audio/buku/HIVI Pelangi.mp3',
                 title: 'Pelangi',
                 artist: 'HIVI!',
                 volume: 0.42,
                 chapterOnly: true,
-                chapterLabel: 'Bab IV · Jembatan Joyoboyo',
+                chapterLabel: 'Bab IV · Kalimat yang Tidak Pernah Keluar',
                 allowedChapters: [4]
             },
             {
@@ -2233,44 +2233,15 @@
         function syncBookTrackForChapter(chapter) {
             if (!chapter) return;
 
-            // 1. Bab dengan lagu paten/khusus (Bab I: Langit Favorit, Bab IV: Pelangi, Bab VI: Take A Chance With Me)
+            // Hanya ganti lagu otomatis saat masuk ke 3 bab yang punya lagu paten/khusus:
+            // Bab I (Langit Favorit), Bab IV (Pelangi), dan Bab VI (Take A Chance With Me).
+            // Di bab lain (Prolog, Bab II, III, V, VII), biarkan lagu yang sedang diputar mengalir sampai selesai
+            // lalu otomatis lanjut sesuai urutan daftar musik reguler.
             if (chapter.specialTrackIdx !== null && chapter.specialTrackIdx !== undefined) {
                 if (currentBookTrackIdx !== chapter.specialTrackIdx) {
                     switchBookTrackOrQueue(chapter.specialTrackIdx);
                 }
-                return;
             }
-
-            // 2. Jika sebelumnya sedang memutar lagu khusus bab lain, segera kembali ke lagu reguler yang sesuai
-            const curTr = getCurrentBookTrack();
-            if (curTr && curTr.chapterOnly) {
-                const staysAllowed = Array.isArray(curTr.allowedChapters) && curTr.allowedChapters.includes(chapter.chNum);
-                if (staysAllowed) return;
-                let nextRegularIdx;
-                if (
-                    chapter.minTrackIdx !== null &&
-                    chapter.minTrackIdx !== undefined &&
-                    BOOK_PLAYLIST[chapter.minTrackIdx] &&
-                    !BOOK_PLAYLIST[chapter.minTrackIdx].chapterOnly
-                ) {
-                    nextRegularIdx = chapter.minTrackIdx;
-                } else if (typeof chapter.fallbackTrackIdx === 'number') {
-                    nextRegularIdx = chapter.fallbackTrackIdx;
-                } else if (chapter.chNum === 0) {
-                    nextRegularIdx = 0;
-                } else {
-                    nextRegularIdx = findNextRegularTrackIdx(currentBookTrackIdx).idx;
-                }
-                switchBookTrackOrQueue(nextRegularIdx);
-                return;
-            }
-
-            // 3. Checkpoint pintar untuk pembaca cepat di jalur lagu reguler
-            if (chapter.minTrackIdx === null || chapter.minTrackIdx === undefined) return;
-            if (BOOK_PLAYLIST[chapter.minTrackIdx] && BOOK_PLAYLIST[chapter.minTrackIdx].chapterOnly) return;
-            if (bookPlaylistHasLooped) return;
-            if (currentBookTrackIdx >= chapter.minTrackIdx) return;
-            switchBookTrackOrQueue(chapter.minTrackIdx);
         }
 
         function startBookMusic() {
@@ -2435,18 +2406,10 @@
         }
 
         function showCover() {
-            const curTr = getCurrentBookTrack();
-            if (curTr && curTr.chapterOnly) {
-                switchBookTrackOrQueue(0);
-            }
             switchView('cover');
         }
 
         function showClosing() {
-            const curTr = getCurrentBookTrack();
-            if (curTr && curTr.chapterOnly) {
-                switchBookTrackOrQueue(12);
-            }
             emitBookEvent('book_finished');
             switchView('closing');
         }
