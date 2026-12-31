@@ -7,10 +7,10 @@
     <meta name="theme-color" content="#F8F4EC" id="book-theme-color">
     <title>Satu Nama di Halaman Terakhir</title>
 
-    <!-- Google Fonts: Playfair Display & Lora (Narasi Buku), Plus Jakarta Sans (UI), Caveat (Tulisan Tangan) -->
+    <!-- Google Fonts: Cormorant Garamond (Judul Buku Klasik), Charm (Huruf Awal Bab), Lora (Narasi), Plus Jakarta Sans (UI), Caveat (Tulisan Tangan) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Charm:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -22,7 +22,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['"Playfair Display"', 'Georgia', 'serif'],
+                        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        dropcap: ['"Charm"', '"Cormorant Garamond"', 'Georgia', 'serif'],
                         serif: ['"Lora"', 'Georgia', 'serif'],
                         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
                         handwriting: ['"Caveat"', 'cursive'],
@@ -59,6 +60,26 @@
         button, a { touch-action: manipulation; }
         body.page-enter { opacity: 0; }
         body.page-ready { opacity: 1; transition: opacity 0.65s ease, background-color 0.5s ease, color 0.5s ease; }
+
+        /* Huruf pertama besar (drop cap) bergaya kaligrafi buku klasik yang halus */
+        .book-dropcap::first-letter {
+            font-family: "Charm", "Cormorant Garamond", Georgia, serif;
+            font-weight: 400;
+            font-size: 3.45rem;
+            line-height: 0.8;
+            float: left;
+            padding: 0.14rem 0.68rem 0.08rem 0.06rem;
+            color: #8C5A4F;
+        }
+        .dark .book-dropcap::first-letter {
+            color: #C69C8E;
+        }
+        @media (min-width: 640px) {
+            .book-dropcap::first-letter {
+                font-size: 3.85rem;
+                padding: 0.16rem 0.78rem 0.08rem 0.08rem;
+            }
+        }
 
         /* Tekstur kertas buku hangat & pencahayaan lembut */
         .paper-canvas {
@@ -924,9 +945,9 @@
                 untuk Anggi
             </p>
 
-            <h1 class="font-display text-[44px] sm:text-6xl font-normal tracking-tight leading-[1.14] text-paper-text dark:text-night-text mb-7">
+            <h1 class="font-display text-[50px] sm:text-[68px] font-medium tracking-[-0.01em] leading-[1.08] text-paper-text dark:text-night-text mb-7">
                 Satu Nama
-                <span class="block italic text-paper-accent dark:text-night-accent mt-1.5">di Halaman Terakhir</span>
+                <span class="block italic font-normal text-paper-accent dark:text-night-accent mt-1">di Halaman Terakhir</span>
             </h1>
 
             <div class="w-14 h-[1px] bg-paper-accent/50 dark:bg-night-accent/50 mx-auto mb-8" aria-hidden="true"></div>
@@ -997,7 +1018,7 @@
                         <p id="chapter-number" class="font-sans text-[11px] tracking-[0.22em] uppercase text-paper-accent dark:text-night-accent mb-3">
                             Prolog
                         </p>
-                        <h2 id="chapter-title" class="font-display text-3xl sm:text-[40px] font-normal leading-[1.2] text-paper-text dark:text-night-text mb-6"></h2>
+                        <h2 id="chapter-title" class="font-display italic text-[35px] sm:text-[46px] font-medium leading-[1.16] text-paper-text dark:text-night-text mb-6"></h2>
                         <div class="w-10 h-[1.5px] bg-paper-accent/45 dark:bg-night-accent/45" aria-hidden="true"></div>
                     </div>
 
@@ -2484,7 +2505,7 @@
                 }
                 const p = document.createElement('p');
                 if (!dropCapUsed) {
-                    p.className = 'first-letter:font-display first-letter:text-5xl first-letter:float-left first-letter:mr-3 first-letter:leading-[0.85] first-letter:text-paper-accent dark:first-letter:text-night-accent';
+                    p.className = 'book-dropcap';
                     dropCapUsed = true;
                 }
                 p.textContent = text;
