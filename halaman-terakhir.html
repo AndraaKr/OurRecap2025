@@ -409,7 +409,7 @@
             border-color: rgba(22, 19, 20, 0.45);
         }
 
-        /* 5. Brass-Rimmed Paper Ruler Font Size Control */
+        /* 5. Brass-Rimmed Paper Ruler Zoom Control */
         .fp-size-group {
             display: inline-flex;
             align-items: center;
@@ -425,16 +425,6 @@
             background: linear-gradient(180deg, rgba(34, 31, 35, 0.92), rgba(24, 22, 26, 0.92));
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
         }
-        .fp-size-group .font-size-btn {
-            border-radius: 4px;
-            min-width: 26px;
-            height: 24px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.2s ease, color 0.2s ease, transform 0.16s ease;
-        }
-        .fp-size-group .font-size-btn:active { transform: scale(0.92); }
 
         /* 6. Concave-Notched Traveler's Notes Page-Turn Cards (Reader Footer) */
         .fp-ticket-prev,
@@ -906,7 +896,7 @@
     <!-- ===================================================================== -->
     <!-- 1. HALAMAN SAMPUL PEMBUKA (COVER VIEW)                                -->
     <!-- ===================================================================== -->
-    <section id="cover-view" class="relative z-10 min-h-screen overflow-hidden flex flex-col justify-between px-6 sm:px-10 pt-7 sm:pt-10 pb-20 sm:pb-10 transition-opacity duration-700 opacity-100">
+    <section id="cover-view" class="relative z-10 min-h-[100dvh] overflow-hidden flex flex-col justify-between px-6 sm:px-10 pt-7 sm:pt-10 pb-24 sm:pb-10 transition-opacity duration-700 opacity-100">
         <!-- Sapuan Tinta Organik Halus di Sudut Layar -->
         <svg class="pointer-events-none select-none absolute top-0 right-0 w-64 sm:w-[390px] h-auto text-paper-text dark:text-night-accent" viewBox="0 0 320 280" fill="none" aria-hidden="true">
             <path d="M320 0 L320 218 C286 196, 260 204, 238 176 C214 146, 222 114, 192 94 C164 76, 140 82, 118 52 C100 28, 104 12, 88 0 Z" fill="currentColor" class="opacity-[0.04] dark:opacity-[0.06]" />
@@ -915,19 +905,6 @@
         <svg class="pointer-events-none select-none absolute bottom-0 left-0 w-52 sm:w-80 h-auto text-paper-accent dark:text-night-accent opacity-[0.045] dark:opacity-[0.06]" viewBox="0 0 240 160" fill="none" aria-hidden="true">
             <path d="M0 160 L0 52 C28 60, 46 44, 70 70 C92 94, 118 86, 146 114 C168 136, 186 144, 212 160 Z" fill="currentColor" />
         </svg>
-
-        <!-- Ephemera Sudut Kanan Atas (Foto Asli): Perangko Mawar, Mawar Kering & Washi Tape Script -->
-        <div class="ephemera-sway pointer-events-none select-none absolute top-[72px] right-2.5 sm:top-20 sm:right-10 w-[104px] h-[126px] sm:w-[146px] sm:h-[172px] opacity-[0.9] dark:opacity-[0.68]" aria-hidden="true">
-            <img src="assets/ephemera/stamp-roses.png" alt="" class="absolute top-1 right-0 w-[52px] sm:w-[72px] h-auto rotate-[10deg] drop-shadow-[0_6px_12px_rgba(40,24,14,0.2)]" />
-            <img src="assets/ephemera/rose-dried.png" alt="" class="absolute top-5 left-2 w-[52px] sm:w-[72px] h-auto -rotate-[18deg] drop-shadow-[0_6px_12px_rgba(40,24,14,0.22)]" />
-            <img src="assets/ephemera/washi-script.png" alt="" class="absolute bottom-5 left-3 w-[64px] sm:w-[88px] h-auto -rotate-[16deg] opacity-90 drop-shadow-[0_3px_6px_rgba(40,24,14,0.18)]" />
-        </div>
-
-        <!-- Ephemera Sudut Kiri Bawah (Foto Asli): Hati Kraft Bersegel Lilin & Kunci Kuningan Antik -->
-        <div class="ephemera-float pointer-events-none select-none absolute bottom-[102px] left-3 sm:bottom-10 sm:left-10 w-[104px] h-[78px] sm:w-[152px] sm:h-[112px] opacity-[0.92] dark:opacity-[0.74]" aria-hidden="true">
-            <img src="assets/ephemera/kraft-wax-heart.png" alt="" class="absolute top-0 left-0 w-[62px] sm:w-[90px] h-auto -rotate-[10deg] drop-shadow-[0_6px_14px_rgba(44,28,16,0.22)]" />
-            <img src="assets/ephemera/brass-key.png" alt="" class="absolute -bottom-1 right-1 w-[34px] sm:w-[48px] h-auto rotate-[62deg] drop-shadow-[0_5px_10px_rgba(44,28,16,0.24)]" />
-        </div>
 
         <!-- Baris Atas Sampul: Kembali ke Rekap & Toggle Tema -->
         <header class="relative z-10 w-full max-w-[680px] mx-auto flex items-center justify-between gap-2">
@@ -985,9 +962,9 @@
     <section id="reader-view" class="relative z-10 hidden flex-col min-h-screen transition-opacity duration-700 opacity-0">
         <!-- Sticky Header Minimalis -->
         <header class="sticky top-0 z-30 bg-paper-bg/95 dark:bg-night-bg/95 backdrop-blur-md border-b border-paper-border/75 dark:border-night-border/75 transition-colors duration-500">
-            <div class="w-full max-w-[720px] mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div class="w-full max-w-[720px] mx-auto px-4 sm:px-8 h-14 sm:h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 <!-- Kiri: Tombol Daftar Isi (Washi-Taped Tag) -->
-                <button type="button" onclick="openToc()" class="fp-washi-tag py-1.5 px-3 font-sans text-[10px] sm:text-[11px] font-medium tracking-[0.11em] uppercase whitespace-nowrap">
+                <button type="button" onclick="openToc()" class="fp-washi-tag justify-self-start py-1.5 px-3 font-sans text-[10px] sm:text-[11px] font-medium tracking-[0.11em] uppercase whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h12m-12 5.25h16.5" />
                     </svg>
@@ -999,14 +976,8 @@
                     Prolog
                 </div>
 
-                <!-- Kanan: Kontrol Ukuran Huruf & Perangko Toggle Tema -->
-                <div class="flex items-center gap-2 sm:gap-2.5">
-                    <div class="fp-size-group" role="group" aria-label="Ukuran huruf bacaan">
-                        <button type="button" data-size="small" onclick="setFontSize('small')" title="Huruf Kecil" class="font-size-btn px-2 py-1 font-sans text-[11px]">K</button>
-                        <button type="button" data-size="medium" onclick="setFontSize('medium')" title="Huruf Sedang" class="font-size-btn px-2 py-1 font-sans text-[11px]">S</button>
-                        <button type="button" data-size="large" onclick="setFontSize('large')" title="Huruf Besar" class="font-size-btn px-2 py-1 font-sans text-[11px]">B</button>
-                    </div>
-
+                <!-- Kanan: Perangko Toggle Tema -->
+                <div class="flex items-center justify-end">
                     <button type="button" onclick="toggleTheme()" aria-label="Ganti tema baca" title="Ganti mode Kertas / Malam" class="fp-stamp-icon w-8 h-8 font-sans text-xs">
                         <span class="theme-icon text-sm leading-none" aria-hidden="true">&#9790;</span>
                     </button>
@@ -1680,7 +1651,6 @@
         // State Aplikasi
         let currentChapterIndex = 0;
         let currentView = 'cover';
-        let currentFontSize = 'medium';
         let bookMusicPausedByUser = false;
         let bookMusicUnlocked = false;
         let bookAltChannelUnlocked = false;
@@ -2367,53 +2337,6 @@
             });
         }
 
-        function initFontSize() {
-            try {
-                const savedSize = localStorage.getItem('satu-nama-fontsize');
-                if (savedSize && ['small', 'medium', 'large'].includes(savedSize)) {
-                    currentFontSize = savedSize;
-                }
-            } catch (err) {}
-            applyFontSizeUI();
-        }
-
-        function setFontSize(size) {
-            if (!['small', 'medium', 'large'].includes(size)) return;
-            currentFontSize = size;
-            try {
-                localStorage.setItem('satu-nama-fontsize', size);
-            } catch (err) {}
-            applyFontSizeUI();
-            updateReadingProgress();
-        }
-
-        function applyFontSizeUI() {
-            chapterBody.classList.remove(
-                'text-[15px]', 'sm:text-[16px]', 'leading-[1.85]',
-                'text-[16.5px]', 'sm:text-[17.5px]', 'leading-[1.95]',
-                'text-[18.5px]', 'sm:text-[20px]', 'leading-[2.05]'
-            );
-
-            if (currentFontSize === 'small') {
-                chapterBody.classList.add('text-[15px]', 'sm:text-[16px]', 'leading-[1.85]');
-            } else if (currentFontSize === 'large') {
-                chapterBody.classList.add('text-[18.5px]', 'sm:text-[20px]', 'leading-[2.05]');
-            } else {
-                chapterBody.classList.add('text-[16.5px]', 'sm:text-[17.5px]', 'leading-[1.95]');
-            }
-
-            document.querySelectorAll('.font-size-btn').forEach(btn => {
-                const isSelected = btn.getAttribute('data-size') === currentFontSize;
-                if (isSelected) {
-                    btn.classList.add('bg-paper-accent', 'text-paper-bg', 'dark:bg-night-accent', 'dark:text-night-bg', 'font-semibold');
-                    btn.classList.remove('text-paper-muted', 'dark:text-night-muted');
-                } else {
-                    btn.classList.remove('bg-paper-accent', 'text-paper-bg', 'dark:bg-night-accent', 'dark:text-night-bg', 'font-semibold');
-                    btn.classList.add('text-paper-muted', 'dark:text-night-muted');
-                }
-            });
-        }
-
         function switchView(targetView) {
             const views = { cover: coverView, reader: readerView, closing: closingView };
             Object.keys(views).forEach(key => {
@@ -2835,7 +2758,6 @@
         });
 
         initTheme();
-        initFontSize();
         syncBookPopupState();
         bookChannels.forEach((ch) => {
             ch.addEventListener('play', updateBookMusicUI);
